@@ -585,7 +585,7 @@ static void check_canceled_message(void) {
   for (size_t i = 0; i < 27; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Aiq Canceled Message: 36 bytes ------------------------------------------ */
+/* ---- Aiq Cancelled Message: 37 bytes ----------------------------------------- */
 
 typedef struct {
   uint8_t timestamp[8];                        /* bytes 0 to 7 */
@@ -595,10 +595,11 @@ typedef struct {
   uint8_t quantity_prevented_from_trading[4];  /* bytes 27 to 30 */
   uint8_t execution_price[4];                  /* bytes 31 to 34 */
   uint8_t liquidity_flag;                      /* byte 35 */
-} AiqCanceledMessage;
+  uint8_t aiq_strategy;                        /* byte 36 */
+} AiqCancelledMessage;
 
-/* any Aiq Canceled Message at all: every byte one the checker chooses */
-static void any_aiq_canceled_message(AiqCanceledMessage *record) {
+/* any Aiq Cancelled Message at all: every byte one the checker chooses */
+static void any_aiq_cancelled_message(AiqCancelledMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
   for (size_t i = 0; i < 14; i++) { record->order_token[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->decrement_shares[i] = arbitrary(); }
@@ -606,10 +607,11 @@ static void any_aiq_canceled_message(AiqCanceledMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->quantity_prevented_from_trading[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->execution_price[i] = arbitrary(); }
   record->liquidity_flag = arbitrary();
+  record->aiq_strategy = arbitrary();
 }
 
-/* Aiq Canceled Message to the wire: 36 bytes from at, returning where the next byte goes */
-static size_t encode_aiq_canceled_message(const AiqCanceledMessage *record, uint8_t *wire, size_t at) {
+/* Aiq Cancelled Message to the wire: 37 bytes from at, returning where the next byte goes */
+static size_t encode_aiq_cancelled_message(const AiqCancelledMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
   for (size_t i = 0; i < 14; i++) { wire[at++] = record->order_token[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->decrement_shares[i]; }
@@ -617,12 +619,13 @@ static size_t encode_aiq_canceled_message(const AiqCanceledMessage *record, uint
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->quantity_prevented_from_trading[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->execution_price[i]; }
   wire[at++] = record->liquidity_flag;
+  wire[at++] = record->aiq_strategy;
 
   return at;
 }
 
-/* Aiq Canceled Message off the wire: 36 bytes from at, returning where the next byte lies */
-static size_t decode_aiq_canceled_message(AiqCanceledMessage *record, const uint8_t *wire, size_t at) {
+/* Aiq Cancelled Message off the wire: 37 bytes from at, returning where the next byte lies */
+static size_t decode_aiq_cancelled_message(AiqCancelledMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
   for (size_t i = 0; i < 14; i++) { record->order_token[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->decrement_shares[i] = wire[at++]; }
@@ -630,12 +633,13 @@ static size_t decode_aiq_canceled_message(AiqCanceledMessage *record, const uint
   for (size_t i = 0; i < 4; i++) { record->quantity_prevented_from_trading[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->execution_price[i] = wire[at++]; }
   record->liquidity_flag = wire[at++];
+  record->aiq_strategy = wire[at++];
 
   return at;
 }
 
-/* what was read of Aiq Canceled Message is what was written, byte for byte */
-static void equal_aiq_canceled_message(const AiqCanceledMessage *read, const AiqCanceledMessage *written) {
+/* what was read of Aiq Cancelled Message is what was written, byte for byte */
+static void equal_aiq_cancelled_message(const AiqCancelledMessage *read, const AiqCancelledMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
   for (size_t i = 0; i < 14; i++) { assert(read->order_token[i] == written->order_token[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->decrement_shares[i] == written->decrement_shares[i]); }
@@ -643,24 +647,25 @@ static void equal_aiq_canceled_message(const AiqCanceledMessage *read, const Aiq
   for (size_t i = 0; i < 4; i++) { assert(read->quantity_prevented_from_trading[i] == written->quantity_prevented_from_trading[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->execution_price[i] == written->execution_price[i]); }
   assert(read->liquidity_flag == written->liquidity_flag);
+  assert(read->aiq_strategy == written->aiq_strategy);
 }
 
-/* Aiq Canceled Message: written and read back, then read and written back */
-static void check_aiq_canceled_message(void) {
-  AiqCanceledMessage sent;
-  AiqCanceledMessage got;
-  uint8_t wire[36];
-  uint8_t again[36];
+/* Aiq Cancelled Message: written and read back, then read and written back */
+static void check_aiq_cancelled_message(void) {
+  AiqCancelledMessage sent;
+  AiqCancelledMessage got;
+  uint8_t wire[37];
+  uint8_t again[37];
 
-  any_aiq_canceled_message(&sent);
-  assert(encode_aiq_canceled_message(&sent, wire, 0) == 36);
-  assert(decode_aiq_canceled_message(&got, wire, 0) == 36);
-  equal_aiq_canceled_message(&got, &sent);
+  any_aiq_cancelled_message(&sent);
+  assert(encode_aiq_cancelled_message(&sent, wire, 0) == 37);
+  assert(decode_aiq_cancelled_message(&got, wire, 0) == 37);
+  equal_aiq_cancelled_message(&got, &sent);
 
-  for (size_t i = 0; i < 36; i++) { wire[i] = arbitrary(); }
-  assert(decode_aiq_canceled_message(&got, wire, 0) == 36);
-  assert(encode_aiq_canceled_message(&got, again, 0) == 36);
-  for (size_t i = 0; i < 36; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 37; i++) { wire[i] = arbitrary(); }
+  assert(decode_aiq_cancelled_message(&got, wire, 0) == 37);
+  assert(encode_aiq_cancelled_message(&got, again, 0) == 37);
+  for (size_t i = 0; i < 37; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Executed Message: 39 bytes ---------------------------------------------- */
@@ -1105,7 +1110,7 @@ static void checks(void) {
   check_accepted_message();
   check_replaced_message();
   check_canceled_message();
-  check_aiq_canceled_message();
+  check_aiq_cancelled_message();
   check_executed_message();
   check_broken_trade_message();
   check_rejected_message();

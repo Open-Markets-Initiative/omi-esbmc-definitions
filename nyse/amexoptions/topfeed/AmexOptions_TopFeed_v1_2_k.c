@@ -380,9 +380,10 @@ typedef struct {
   uint8_t prev_close_volume[4];  /* bytes 28 to 31 */
   uint8_t price_resolution;      /* byte 32 */
   uint8_t round_lot;             /* byte 33 */
-  uint8_t reserved_2[2];         /* bytes 34 to 35 */
-  uint8_t second_reserved_2[2];  /* bytes 36 to 37 */
-  uint8_t third_reserved_2[2];   /* bytes 38 to 39 */
+  uint8_t mpv[2];                /* bytes 34 to 35 */
+  uint8_t unit_of_trade[2];      /* bytes 36 to 37 */
+  uint8_t late_close_eligible;   /* byte 38 */
+  uint8_t eth_eligible;          /* byte 39 */
 } SymbolIndexMappingMessage;
 
 /* any Symbol Index Mapping Message at all: every byte one the checker chooses */
@@ -400,9 +401,10 @@ static void any_symbol_index_mapping_message(SymbolIndexMappingMessage *record) 
   for (size_t i = 0; i < 4; i++) { record->prev_close_volume[i] = arbitrary(); }
   record->price_resolution = arbitrary();
   record->round_lot = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->second_reserved_2[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->third_reserved_2[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->mpv[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->unit_of_trade[i] = arbitrary(); }
+  record->late_close_eligible = arbitrary();
+  record->eth_eligible = arbitrary();
 }
 
 /* Symbol Index Mapping Message to the wire: 40 bytes from at, returning where the next byte goes */
@@ -420,9 +422,10 @@ static size_t encode_symbol_index_mapping_message(const SymbolIndexMappingMessag
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->prev_close_volume[i]; }
   wire[at++] = record->price_resolution;
   wire[at++] = record->round_lot;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->reserved_2[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->second_reserved_2[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->third_reserved_2[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->mpv[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->unit_of_trade[i]; }
+  wire[at++] = record->late_close_eligible;
+  wire[at++] = record->eth_eligible;
 
   return at;
 }
@@ -442,9 +445,10 @@ static size_t decode_symbol_index_mapping_message(SymbolIndexMappingMessage *rec
   for (size_t i = 0; i < 4; i++) { record->prev_close_volume[i] = wire[at++]; }
   record->price_resolution = wire[at++];
   record->round_lot = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->second_reserved_2[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->third_reserved_2[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->mpv[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->unit_of_trade[i] = wire[at++]; }
+  record->late_close_eligible = wire[at++];
+  record->eth_eligible = wire[at++];
 
   return at;
 }
@@ -464,9 +468,10 @@ static void equal_symbol_index_mapping_message(const SymbolIndexMappingMessage *
   for (size_t i = 0; i < 4; i++) { assert(read->prev_close_volume[i] == written->prev_close_volume[i]); }
   assert(read->price_resolution == written->price_resolution);
   assert(read->round_lot == written->round_lot);
-  for (size_t i = 0; i < 2; i++) { assert(read->reserved_2[i] == written->reserved_2[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->second_reserved_2[i] == written->second_reserved_2[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->third_reserved_2[i] == written->third_reserved_2[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->mpv[i] == written->mpv[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->unit_of_trade[i] == written->unit_of_trade[i]); }
+  assert(read->late_close_eligible == written->late_close_eligible);
+  assert(read->eth_eligible == written->eth_eligible);
 }
 
 /* Symbol Index Mapping Message: written and read back, then read and written back */
@@ -793,7 +798,7 @@ typedef struct {
   uint8_t series_index[4];                /* bytes 8 to 11 */
   uint8_t series_seq_num[4];              /* bytes 12 to 15 */
   uint8_t series_status;                  /* byte 16 */
-  uint8_t market_state;                   /* byte 17 */
+  uint8_t options_status_market_state;    /* byte 17 */
   uint8_t options_status_halt_condition;  /* byte 18 */
 } OptionsStatusMessage;
 
@@ -804,7 +809,7 @@ static void any_options_status_message(OptionsStatusMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = arbitrary(); }
   record->series_status = arbitrary();
-  record->market_state = arbitrary();
+  record->options_status_market_state = arbitrary();
   record->options_status_halt_condition = arbitrary();
 }
 
@@ -815,7 +820,7 @@ static size_t encode_options_status_message(const OptionsStatusMessage *record, 
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_seq_num[i]; }
   wire[at++] = record->series_status;
-  wire[at++] = record->market_state;
+  wire[at++] = record->options_status_market_state;
   wire[at++] = record->options_status_halt_condition;
 
   return at;
@@ -828,7 +833,7 @@ static size_t decode_options_status_message(OptionsStatusMessage *record, const 
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = wire[at++]; }
   record->series_status = wire[at++];
-  record->market_state = wire[at++];
+  record->options_status_market_state = wire[at++];
   record->options_status_halt_condition = wire[at++];
 
   return at;
@@ -841,7 +846,7 @@ static void equal_options_status_message(const OptionsStatusMessage *read, const
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_seq_num[i] == written->series_seq_num[i]); }
   assert(read->series_status == written->series_status);
-  assert(read->market_state == written->market_state);
+  assert(read->options_status_market_state == written->options_status_market_state);
   assert(read->options_status_halt_condition == written->options_status_halt_condition);
 }
 

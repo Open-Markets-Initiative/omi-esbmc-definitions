@@ -1129,6 +1129,80 @@ static void check_inner_header(void) {
   for (size_t i = 0; i < 40; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Quick Acknowledgement Message: 22 bytes --------------------------------- */
+
+/* Immediate acknowledgement of a trimmed order entry, modification or cancellation request, answered on the separate port of the gateway router server */
+typedef struct {
+  uint8_t transaction_code[2];  /* bytes 0 to 1 */
+  uint8_t trader_id[4];         /* bytes 2 to 5 */
+  uint8_t timestamp[8];         /* bytes 6 to 13 */
+  uint8_t reference[4];         /* bytes 14 to 17 */
+  uint8_t error_code[2];        /* bytes 18 to 19 */
+  uint8_t message_length[2];    /* bytes 20 to 21 */
+} QuickAcknowledgementMessage;
+
+/* any Quick Acknowledgement Message at all: every byte one the checker chooses */
+static void any_quick_acknowledgement_message(QuickAcknowledgementMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->transaction_code[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->trader_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->reference[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->error_code[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->message_length[i] = arbitrary(); }
+}
+
+/* Quick Acknowledgement Message to the wire: 22 bytes from at, returning where the next byte goes */
+static size_t encode_quick_acknowledgement_message(const QuickAcknowledgementMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->transaction_code[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->trader_id[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->reference[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->error_code[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->message_length[i]; }
+
+  return at;
+}
+
+/* Quick Acknowledgement Message off the wire: 22 bytes from at, returning where the next byte lies */
+static size_t decode_quick_acknowledgement_message(QuickAcknowledgementMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->transaction_code[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->trader_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->reference[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->error_code[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->message_length[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Quick Acknowledgement Message is what was written, byte for byte */
+static void equal_quick_acknowledgement_message(const QuickAcknowledgementMessage *read, const QuickAcknowledgementMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->transaction_code[i] == written->transaction_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->trader_id[i] == written->trader_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->reference[i] == written->reference[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->error_code[i] == written->error_code[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
+}
+
+/* Quick Acknowledgement Message: written and read back, then read and written back */
+static void check_quick_acknowledgement_message(void) {
+  QuickAcknowledgementMessage sent;
+  QuickAcknowledgementMessage got;
+  uint8_t wire[22];
+  uint8_t again[22];
+
+  any_quick_acknowledgement_message(&sent);
+  assert(encode_quick_acknowledgement_message(&sent, wire, 0) == 22);
+  assert(decode_quick_acknowledgement_message(&got, wire, 0) == 22);
+  equal_quick_acknowledgement_message(&got, &sent);
+
+  for (size_t i = 0; i < 22; i++) { wire[i] = arbitrary(); }
+  assert(decode_quick_acknowledgement_message(&got, wire, 0) == 22);
+  assert(encode_quick_acknowledgement_message(&got, again, 0) == 22);
+  for (size_t i = 0; i < 22; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- What esbmc checks ------------------------------------------------------- */
 
 /* every record of the protocol, each on its own buffers */
@@ -1150,6 +1224,7 @@ static void checks(void) {
   check_user_unlock_requested_response_message();
   check_trade_modification_cancellation_status_response_message();
   check_inner_header();
+  check_quick_acknowledgement_message();
 }
 
 int main(void) {

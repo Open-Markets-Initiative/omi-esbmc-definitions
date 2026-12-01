@@ -20,7 +20,7 @@
  *
  * What this definition does not state, and the model does:
  *   - a length prefix framing what follows
- *   - a field of no fixed width
+ *   - a field read in bits
  *
  * License: MIT No Attribution
  */

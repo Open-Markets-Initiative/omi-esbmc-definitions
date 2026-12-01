@@ -1,4 +1,4 @@
-// jnx/jnxbonds/pts/JnxBonds_Pts_v2_01_Server.c
+// jnx/jnxequities/pts/JnxEquities_Pts_Ouch_v2_01_Server.c
 /*
  * Japannext Securities
  *
@@ -653,83 +653,78 @@ static void check_order_aiq_canceled_message(void) {
   for (size_t i = 0; i < 26; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Order Executed With Counter Party Message: 41 bytes --------------------- */
+/* ---- Order Executed Message: 29 bytes ---------------------------------------- */
 
-/* An Order Executed with Counter Party Message denotes that all or part of an order has been executed */
+/* An Order Executed Message denotes that all or part of an order has been executed */
 typedef struct {
   uint8_t timestamp[8];          /* bytes 0 to 7 */
   uint8_t order_token[4];        /* bytes 8 to 11 */
   uint8_t executed_quantity[4];  /* bytes 12 to 15 */
   uint8_t execution_price[4];    /* bytes 16 to 19 */
   uint8_t liquidity_indicator;   /* byte 20 */
-  uint8_t counter_party[12];     /* bytes 21 to 32 */
-  uint8_t match_number[8];       /* bytes 33 to 40 */
-} OrderExecutedWithCounterPartyMessage;
+  uint8_t match_number[8];       /* bytes 21 to 28 */
+} OrderExecutedMessage;
 
-/* any Order Executed With Counter Party Message at all: every byte one the checker chooses */
-static void any_order_executed_with_counter_party_message(OrderExecutedWithCounterPartyMessage *record) {
+/* any Order Executed Message at all: every byte one the checker chooses */
+static void any_order_executed_message(OrderExecutedMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->order_token[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->executed_quantity[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->execution_price[i] = arbitrary(); }
   record->liquidity_indicator = arbitrary();
-  for (size_t i = 0; i < 12; i++) { record->counter_party[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->match_number[i] = arbitrary(); }
 }
 
-/* Order Executed With Counter Party Message to the wire: 41 bytes from at, returning where the next byte goes */
-static size_t encode_order_executed_with_counter_party_message(const OrderExecutedWithCounterPartyMessage *record, uint8_t *wire, size_t at) {
+/* Order Executed Message to the wire: 29 bytes from at, returning where the next byte goes */
+static size_t encode_order_executed_message(const OrderExecutedMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_token[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->executed_quantity[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->execution_price[i]; }
   wire[at++] = record->liquidity_indicator;
-  for (size_t i = 0; i < 12; i++) { wire[at++] = record->counter_party[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->match_number[i]; }
 
   return at;
 }
 
-/* Order Executed With Counter Party Message off the wire: 41 bytes from at, returning where the next byte lies */
-static size_t decode_order_executed_with_counter_party_message(OrderExecutedWithCounterPartyMessage *record, const uint8_t *wire, size_t at) {
+/* Order Executed Message off the wire: 29 bytes from at, returning where the next byte lies */
+static size_t decode_order_executed_message(OrderExecutedMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->order_token[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->executed_quantity[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->execution_price[i] = wire[at++]; }
   record->liquidity_indicator = wire[at++];
-  for (size_t i = 0; i < 12; i++) { record->counter_party[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->match_number[i] = wire[at++]; }
 
   return at;
 }
 
-/* what was read of Order Executed With Counter Party Message is what was written, byte for byte */
-static void equal_order_executed_with_counter_party_message(const OrderExecutedWithCounterPartyMessage *read, const OrderExecutedWithCounterPartyMessage *written) {
+/* what was read of Order Executed Message is what was written, byte for byte */
+static void equal_order_executed_message(const OrderExecutedMessage *read, const OrderExecutedMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->order_token[i] == written->order_token[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->executed_quantity[i] == written->executed_quantity[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->execution_price[i] == written->execution_price[i]); }
   assert(read->liquidity_indicator == written->liquidity_indicator);
-  for (size_t i = 0; i < 12; i++) { assert(read->counter_party[i] == written->counter_party[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->match_number[i] == written->match_number[i]); }
 }
 
-/* Order Executed With Counter Party Message: written and read back, then read and written back */
-static void check_order_executed_with_counter_party_message(void) {
-  OrderExecutedWithCounterPartyMessage sent;
-  OrderExecutedWithCounterPartyMessage got;
-  uint8_t wire[41];
-  uint8_t again[41];
+/* Order Executed Message: written and read back, then read and written back */
+static void check_order_executed_message(void) {
+  OrderExecutedMessage sent;
+  OrderExecutedMessage got;
+  uint8_t wire[29];
+  uint8_t again[29];
 
-  any_order_executed_with_counter_party_message(&sent);
-  assert(encode_order_executed_with_counter_party_message(&sent, wire, 0) == 41);
-  assert(decode_order_executed_with_counter_party_message(&got, wire, 0) == 41);
-  equal_order_executed_with_counter_party_message(&got, &sent);
+  any_order_executed_message(&sent);
+  assert(encode_order_executed_message(&sent, wire, 0) == 29);
+  assert(decode_order_executed_message(&got, wire, 0) == 29);
+  equal_order_executed_message(&got, &sent);
 
-  for (size_t i = 0; i < 41; i++) { wire[i] = arbitrary(); }
-  assert(decode_order_executed_with_counter_party_message(&got, wire, 0) == 41);
-  assert(encode_order_executed_with_counter_party_message(&got, again, 0) == 41);
-  for (size_t i = 0; i < 41; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 29; i++) { wire[i] = arbitrary(); }
+  assert(decode_order_executed_message(&got, wire, 0) == 29);
+  assert(encode_order_executed_message(&got, again, 0) == 29);
+  for (size_t i = 0; i < 29; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Order Rejected Message: 13 bytes ---------------------------------------- */
@@ -803,7 +798,7 @@ static void checks(void) {
   check_order_replaced_message();
   check_order_canceled_message();
   check_order_aiq_canceled_message();
-  check_order_executed_with_counter_party_message();
+  check_order_executed_message();
   check_order_rejected_message();
 }
 

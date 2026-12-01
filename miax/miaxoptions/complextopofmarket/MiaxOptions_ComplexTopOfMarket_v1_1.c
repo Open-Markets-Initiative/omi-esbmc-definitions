@@ -367,7 +367,7 @@ static void check_system_state_message(void) {
   for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Compact Complex Top Of Market Bid Message: 13 bytes --------------------- */
+/* ---- Compact Complex Top Of Market Bid Message: 15 bytes --------------------- */
 
 /* This is the message format that will be used to disseminate each side of the MIAX Complex Top of Market for options with low Net Price and small aggregate MIAX Best Bid or Offer (MBBO) size */
 typedef struct {
@@ -375,7 +375,8 @@ typedef struct {
   uint8_t strategy_id[4];                 /* bytes 4 to 7 */
   uint8_t compact_price[2];               /* bytes 8 to 9 */
   uint8_t compact_size[2];                /* bytes 10 to 11 */
-  uint8_t top_of_market_quote_condition;  /* byte 12 */
+  uint8_t reserved_2[2];                  /* bytes 12 to 13 */
+  uint8_t top_of_market_quote_condition;  /* byte 14 */
 } CompactComplexTopOfMarketBidMessage;
 
 /* any Compact Complex Top Of Market Bid Message at all: every byte one the checker chooses */
@@ -384,26 +385,29 @@ static void any_compact_complex_top_of_market_bid_message(CompactComplexTopOfMar
   for (size_t i = 0; i < 4; i++) { record->strategy_id[i] = arbitrary(); }
   for (size_t i = 0; i < 2; i++) { record->compact_price[i] = arbitrary(); }
   for (size_t i = 0; i < 2; i++) { record->compact_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = arbitrary(); }
   record->top_of_market_quote_condition = arbitrary();
 }
 
-/* Compact Complex Top Of Market Bid Message to the wire: 13 bytes from at, returning where the next byte goes */
+/* Compact Complex Top Of Market Bid Message to the wire: 15 bytes from at, returning where the next byte goes */
 static size_t encode_compact_complex_top_of_market_bid_message(const CompactComplexTopOfMarketBidMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->nanoseconds[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->strategy_id[i]; }
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->compact_price[i]; }
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->compact_size[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->reserved_2[i]; }
   wire[at++] = record->top_of_market_quote_condition;
 
   return at;
 }
 
-/* Compact Complex Top Of Market Bid Message off the wire: 13 bytes from at, returning where the next byte lies */
+/* Compact Complex Top Of Market Bid Message off the wire: 15 bytes from at, returning where the next byte lies */
 static size_t decode_compact_complex_top_of_market_bid_message(CompactComplexTopOfMarketBidMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->nanoseconds[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->strategy_id[i] = wire[at++]; }
   for (size_t i = 0; i < 2; i++) { record->compact_price[i] = wire[at++]; }
   for (size_t i = 0; i < 2; i++) { record->compact_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = wire[at++]; }
   record->top_of_market_quote_condition = wire[at++];
 
   return at;
@@ -415,6 +419,7 @@ static void equal_compact_complex_top_of_market_bid_message(const CompactComplex
   for (size_t i = 0; i < 4; i++) { assert(read->strategy_id[i] == written->strategy_id[i]); }
   for (size_t i = 0; i < 2; i++) { assert(read->compact_price[i] == written->compact_price[i]); }
   for (size_t i = 0; i < 2; i++) { assert(read->compact_size[i] == written->compact_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->reserved_2[i] == written->reserved_2[i]); }
   assert(read->top_of_market_quote_condition == written->top_of_market_quote_condition);
 }
 
@@ -422,18 +427,18 @@ static void equal_compact_complex_top_of_market_bid_message(const CompactComplex
 static void check_compact_complex_top_of_market_bid_message(void) {
   CompactComplexTopOfMarketBidMessage sent;
   CompactComplexTopOfMarketBidMessage got;
-  uint8_t wire[13];
-  uint8_t again[13];
+  uint8_t wire[15];
+  uint8_t again[15];
 
   any_compact_complex_top_of_market_bid_message(&sent);
-  assert(encode_compact_complex_top_of_market_bid_message(&sent, wire, 0) == 13);
-  assert(decode_compact_complex_top_of_market_bid_message(&got, wire, 0) == 13);
+  assert(encode_compact_complex_top_of_market_bid_message(&sent, wire, 0) == 15);
+  assert(decode_compact_complex_top_of_market_bid_message(&got, wire, 0) == 15);
   equal_compact_complex_top_of_market_bid_message(&got, &sent);
 
-  for (size_t i = 0; i < 13; i++) { wire[i] = arbitrary(); }
-  assert(decode_compact_complex_top_of_market_bid_message(&got, wire, 0) == 13);
-  assert(encode_compact_complex_top_of_market_bid_message(&got, again, 0) == 13);
-  for (size_t i = 0; i < 13; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 15; i++) { wire[i] = arbitrary(); }
+  assert(decode_compact_complex_top_of_market_bid_message(&got, wire, 0) == 15);
+  assert(encode_compact_complex_top_of_market_bid_message(&got, again, 0) == 15);
+  for (size_t i = 0; i < 15; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Compact Complex Top Of Market Offer Message: 15 bytes ------------------- */

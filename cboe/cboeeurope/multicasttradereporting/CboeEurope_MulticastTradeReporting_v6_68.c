@@ -640,23 +640,23 @@ static void check_order_executed_at_price_size_message(void) {
 
 /* Reduce Size messages are sent when a visible order on the Cboe book is partially reduced. */
 typedef struct {
-  uint8_t time_offset[4];           /* bytes 0 to 3 */
-  uint8_t order_id[8];              /* bytes 4 to 11 */
-  uint8_t canceled_shares_long[4];  /* bytes 12 to 15 */
+  uint8_t time_offset[4];            /* bytes 0 to 3 */
+  uint8_t order_id[8];               /* bytes 4 to 11 */
+  uint8_t cancelled_shares_long[4];  /* bytes 12 to 15 */
 } ReduceSizeLongMessage;
 
 /* any Reduce Size Long Message at all: every byte one the checker chooses */
 static void any_reduce_size_long_message(ReduceSizeLongMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->canceled_shares_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_shares_long[i] = arbitrary(); }
 }
 
 /* Reduce Size Long Message to the wire: 16 bytes from at, returning where the next byte goes */
 static size_t encode_reduce_size_long_message(const ReduceSizeLongMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->canceled_shares_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cancelled_shares_long[i]; }
 
   return at;
 }
@@ -665,7 +665,7 @@ static size_t encode_reduce_size_long_message(const ReduceSizeLongMessage *recor
 static size_t decode_reduce_size_long_message(ReduceSizeLongMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->canceled_shares_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_shares_long[i] = wire[at++]; }
 
   return at;
 }
@@ -674,7 +674,7 @@ static size_t decode_reduce_size_long_message(ReduceSizeLongMessage *record, con
 static void equal_reduce_size_long_message(const ReduceSizeLongMessage *read, const ReduceSizeLongMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->canceled_shares_long[i] == written->canceled_shares_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cancelled_shares_long[i] == written->cancelled_shares_long[i]); }
 }
 
 /* Reduce Size Long Message: written and read back, then read and written back */
@@ -699,23 +699,23 @@ static void check_reduce_size_long_message(void) {
 
 /* Reduce Size messages are sent when a visible order on the Cboe book is partially reduced */
 typedef struct {
-  uint8_t time_offset[4];            /* bytes 0 to 3 */
-  uint8_t order_id[8];               /* bytes 4 to 11 */
-  uint8_t canceled_shares_short[2];  /* bytes 12 to 13 */
+  uint8_t time_offset[4];             /* bytes 0 to 3 */
+  uint8_t order_id[8];                /* bytes 4 to 11 */
+  uint8_t cancelled_shares_short[2];  /* bytes 12 to 13 */
 } ReduceSizeShortMessage;
 
 /* any Reduce Size Short Message at all: every byte one the checker chooses */
 static void any_reduce_size_short_message(ReduceSizeShortMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->canceled_shares_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->cancelled_shares_short[i] = arbitrary(); }
 }
 
 /* Reduce Size Short Message to the wire: 14 bytes from at, returning where the next byte goes */
 static size_t encode_reduce_size_short_message(const ReduceSizeShortMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->canceled_shares_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->cancelled_shares_short[i]; }
 
   return at;
 }
@@ -724,7 +724,7 @@ static size_t encode_reduce_size_short_message(const ReduceSizeShortMessage *rec
 static size_t decode_reduce_size_short_message(ReduceSizeShortMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->canceled_shares_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->cancelled_shares_short[i] = wire[at++]; }
 
   return at;
 }
@@ -733,7 +733,7 @@ static size_t decode_reduce_size_short_message(ReduceSizeShortMessage *record, c
 static void equal_reduce_size_short_message(const ReduceSizeShortMessage *read, const ReduceSizeShortMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->canceled_shares_short[i] == written->canceled_shares_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->cancelled_shares_short[i] == written->cancelled_shares_short[i]); }
 }
 
 /* Reduce Size Short Message: written and read back, then read and written back */
@@ -884,7 +884,7 @@ static void check_modify_order_short_message(void) {
 
 /* ---- Delete Order Message: 12 bytes ------------------------------------------ */
 
-/* The Delete Order message is sent whenever an open order is completely canceled. The Order Id refers to the Order Id of the original Add Order message. */
+/* The Delete Order message is sent whenever an open order is completely cancelled. The Order Id refers to the Order Id of the original Add Order message. */
 typedef struct {
   uint8_t time_offset[4];  /* bytes 0 to 3 */
   uint8_t order_id[8];     /* bytes 4 to 11 */
@@ -1475,6 +1475,60 @@ static void check_trade_unknown_symbol_message(void) {
   for (size_t i = 0; i < 70; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Trade Break Message: 12 bytes ------------------------------------------- */
+
+/* Trade Break. Laid out by the Trade Break message example (Appendix): 14 bytes, Time Offset then Execution Id */
+typedef struct {
+  uint8_t time_offset[4];   /* bytes 0 to 3 */
+  uint8_t execution_id[8];  /* bytes 4 to 11 */
+} TradeBreakMessage;
+
+/* any Trade Break Message at all: every byte one the checker chooses */
+static void any_trade_break_message(TradeBreakMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->execution_id[i] = arbitrary(); }
+}
+
+/* Trade Break Message to the wire: 12 bytes from at, returning where the next byte goes */
+static size_t encode_trade_break_message(const TradeBreakMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->execution_id[i]; }
+
+  return at;
+}
+
+/* Trade Break Message off the wire: 12 bytes from at, returning where the next byte lies */
+static size_t decode_trade_break_message(TradeBreakMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->execution_id[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Trade Break Message is what was written, byte for byte */
+static void equal_trade_break_message(const TradeBreakMessage *read, const TradeBreakMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->execution_id[i] == written->execution_id[i]); }
+}
+
+/* Trade Break Message: written and read back, then read and written back */
+static void check_trade_break_message(void) {
+  TradeBreakMessage sent;
+  TradeBreakMessage got;
+  uint8_t wire[12];
+  uint8_t again[12];
+
+  any_trade_break_message(&sent);
+  assert(encode_trade_break_message(&sent, wire, 0) == 12);
+  assert(decode_trade_break_message(&got, wire, 0) == 12);
+  equal_trade_break_message(&got, &sent);
+
+  for (size_t i = 0; i < 12; i++) { wire[i] = arbitrary(); }
+  assert(decode_trade_break_message(&got, wire, 0) == 12);
+  assert(encode_trade_break_message(&got, again, 0) == 12);
+  for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- End Of Session: 4 bytes ------------------------------------------------- */
 
 /* The End of Session message is sent for each unit when the unit shuts down */
@@ -2055,6 +2109,7 @@ static void checks(void) {
   check_extended_trade_flags();
   check_trade_extended_message();
   check_trade_unknown_symbol_message();
+  check_trade_break_message();
   check_end_of_session();
   check_transaction_begin_message();
   check_transaction_end_message();

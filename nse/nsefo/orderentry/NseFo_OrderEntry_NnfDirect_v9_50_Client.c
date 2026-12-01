@@ -673,7 +673,7 @@ static void check_contract_desc(void) {
 
 /* ---- Trade Inquiry Message: 194 bytes ---------------------------------------- */
 
-/* Trade modification and cancellation requests, the cancellation response and the trade error, all carried in the shared trade structure. Transaction Code in the header names the operation */
+/* Trade modification and cancellation requests in the shared trade structure, which the exchange also answers in (TRADE_CANCEL_OUT 5441, TRADE_ERROR 2223). Transaction Code in the header names the operation */
 typedef struct {
   uint8_t token_no[4];              /* bytes 0 to 3 */
   ContractDesc contract_desc;       /* bytes 4 to 31 */
@@ -1208,6 +1208,55 @@ static void check_user_address_unlock_request_message(void) {
   for (size_t i = 0; i < 74; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Exchange Portfolio Request Message: 4 bytes ----------------------------- */
+
+/* Requests the exchange defined portfolios updated since a time */
+typedef struct {
+  uint8_t last_update_dt_time[4];  /* bytes 0 to 3 */
+} ExchangePortfolioRequestMessage;
+
+/* any Exchange Portfolio Request Message at all: every byte one the checker chooses */
+static void any_exchange_portfolio_request_message(ExchangePortfolioRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->last_update_dt_time[i] = arbitrary(); }
+}
+
+/* Exchange Portfolio Request Message to the wire: 4 bytes from at, returning where the next byte goes */
+static size_t encode_exchange_portfolio_request_message(const ExchangePortfolioRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->last_update_dt_time[i]; }
+
+  return at;
+}
+
+/* Exchange Portfolio Request Message off the wire: 4 bytes from at, returning where the next byte lies */
+static size_t decode_exchange_portfolio_request_message(ExchangePortfolioRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->last_update_dt_time[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Exchange Portfolio Request Message is what was written, byte for byte */
+static void equal_exchange_portfolio_request_message(const ExchangePortfolioRequestMessage *read, const ExchangePortfolioRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->last_update_dt_time[i] == written->last_update_dt_time[i]); }
+}
+
+/* Exchange Portfolio Request Message: written and read back, then read and written back */
+static void check_exchange_portfolio_request_message(void) {
+  ExchangePortfolioRequestMessage sent;
+  ExchangePortfolioRequestMessage got;
+  uint8_t wire[4];
+  uint8_t again[4];
+
+  any_exchange_portfolio_request_message(&sent);
+  assert(encode_exchange_portfolio_request_message(&sent, wire, 0) == 4);
+  assert(decode_exchange_portfolio_request_message(&got, wire, 0) == 4);
+  equal_exchange_portfolio_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 4; i++) { wire[i] = arbitrary(); }
+  assert(decode_exchange_portfolio_request_message(&got, wire, 0) == 4);
+  assert(encode_exchange_portfolio_request_message(&got, again, 0) == 4);
+  for (size_t i = 0; i < 4; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Contract Desc Tr: 26 bytes ---------------------------------------------- */
 
 /* CONTRACT_DESC_TR */
@@ -1367,6 +1416,7 @@ static void checks(void) {
   check_collateral_user_status_change_request_message();
   check_user_trade_modify_cancel_status_change_request_message();
   check_user_address_unlock_request_message();
+  check_exchange_portfolio_request_message();
   check_contract_desc_tr();
   check_quick_acknowledgement_message();
 }

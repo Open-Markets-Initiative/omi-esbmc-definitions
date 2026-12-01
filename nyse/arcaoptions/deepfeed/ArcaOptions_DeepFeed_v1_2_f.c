@@ -1498,68 +1498,103 @@ static void check_options_delete_order_message(void) {
   for (size_t i = 0; i < 21; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Options Order Execution Message: 17 bytes ------------------------------- */
+/* ---- Options Order Execution Message: 38 bytes ------------------------------- */
 
 /* An Options Order Execution message is sent when an order is partially or fully executed. */
 typedef struct {
-  uint8_t series_index[4];    /* bytes 0 to 3 */
-  uint8_t series_seq_num[4];  /* bytes 4 to 7 */
-  uint8_t order_id[8];        /* bytes 8 to 15 */
-  uint8_t reserved_1;         /* byte 16 */
+  uint8_t source_time_ns[4];  /* bytes 0 to 3 */
+  uint8_t series_index[4];    /* bytes 4 to 7 */
+  uint8_t series_seq_num[4];  /* bytes 8 to 11 */
+  uint8_t order_id[8];        /* bytes 12 to 19 */
+  uint8_t trade_id[4];        /* bytes 20 to 23 */
+  uint8_t price[4];           /* bytes 24 to 27 */
+  uint8_t volume[4];          /* bytes 28 to 31 */
+  uint8_t printable_flag;     /* byte 32 */
+  uint8_t reserved_1;         /* byte 33 */
+  uint8_t trade_cond_1;       /* byte 34 */
+  uint8_t reserved_3[3];      /* bytes 35 to 37 */
 } OptionsOrderExecutionMessage;
 
 /* any Options Order Execution Message at all: every byte one the checker chooses */
 static void any_options_order_execution_message(OptionsOrderExecutionMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->trade_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
+  record->printable_flag = arbitrary();
   record->reserved_1 = arbitrary();
+  record->trade_cond_1 = arbitrary();
+  for (size_t i = 0; i < 3; i++) { record->reserved_3[i] = arbitrary(); }
 }
 
-/* Options Order Execution Message to the wire: 17 bytes from at, returning where the next byte goes */
+/* Options Order Execution Message to the wire: 38 bytes from at, returning where the next byte goes */
 static size_t encode_options_order_execution_message(const OptionsOrderExecutionMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_seq_num[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->trade_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
+  wire[at++] = record->printable_flag;
   wire[at++] = record->reserved_1;
+  wire[at++] = record->trade_cond_1;
+  for (size_t i = 0; i < 3; i++) { wire[at++] = record->reserved_3[i]; }
 
   return at;
 }
 
-/* Options Order Execution Message off the wire: 17 bytes from at, returning where the next byte lies */
+/* Options Order Execution Message off the wire: 38 bytes from at, returning where the next byte lies */
 static size_t decode_options_order_execution_message(OptionsOrderExecutionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->trade_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
+  record->printable_flag = wire[at++];
   record->reserved_1 = wire[at++];
+  record->trade_cond_1 = wire[at++];
+  for (size_t i = 0; i < 3; i++) { record->reserved_3[i] = wire[at++]; }
 
   return at;
 }
 
 /* what was read of Options Order Execution Message is what was written, byte for byte */
 static void equal_options_order_execution_message(const OptionsOrderExecutionMessage *read, const OptionsOrderExecutionMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_seq_num[i] == written->series_seq_num[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->trade_id[i] == written->trade_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
+  assert(read->printable_flag == written->printable_flag);
   assert(read->reserved_1 == written->reserved_1);
+  assert(read->trade_cond_1 == written->trade_cond_1);
+  for (size_t i = 0; i < 3; i++) { assert(read->reserved_3[i] == written->reserved_3[i]); }
 }
 
 /* Options Order Execution Message: written and read back, then read and written back */
 static void check_options_order_execution_message(void) {
   OptionsOrderExecutionMessage sent;
   OptionsOrderExecutionMessage got;
-  uint8_t wire[17];
-  uint8_t again[17];
+  uint8_t wire[38];
+  uint8_t again[38];
 
   any_options_order_execution_message(&sent);
-  assert(encode_options_order_execution_message(&sent, wire, 0) == 17);
-  assert(decode_options_order_execution_message(&got, wire, 0) == 17);
+  assert(encode_options_order_execution_message(&sent, wire, 0) == 38);
+  assert(decode_options_order_execution_message(&got, wire, 0) == 38);
   equal_options_order_execution_message(&got, &sent);
 
-  for (size_t i = 0; i < 17; i++) { wire[i] = arbitrary(); }
-  assert(decode_options_order_execution_message(&got, wire, 0) == 17);
-  assert(encode_options_order_execution_message(&got, again, 0) == 17);
-  for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 38; i++) { wire[i] = arbitrary(); }
+  assert(decode_options_order_execution_message(&got, wire, 0) == 38);
+  assert(encode_options_order_execution_message(&got, again, 0) == 38);
+  for (size_t i = 0; i < 38; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Options Replace Order Message: 39 bytes --------------------------------- */
@@ -1656,31 +1691,33 @@ static void check_options_replace_order_message(void) {
   for (size_t i = 0; i < 39; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Options Imbalance Message: 57 bytes ------------------------------------- */
+/* ---- Options Imbalance Message: 61 bytes ------------------------------------- */
 
 /* Options Imbalance messages are published once a second during opening and re-opening auctions to update price and volume information. */
 typedef struct {
-  uint8_t source_time_ns[4];                   /* bytes 0 to 3 */
-  uint8_t series_index[4];                     /* bytes 4 to 7 */
-  uint8_t series_seq_num[4];                   /* bytes 8 to 11 */
-  uint8_t reserved_4[4];                       /* bytes 12 to 15 */
-  uint8_t paired_qty[4];                       /* bytes 16 to 19 */
-  uint8_t total_imbalance_qty[4];              /* bytes 20 to 23 */
-  uint8_t market_imbalance_qty[4];             /* bytes 24 to 27 */
-  uint8_t reserved_2[2];                       /* bytes 28 to 29 */
-  uint8_t auction_type;                        /* byte 30 */
-  uint8_t imbalance_side;                      /* byte 31 */
-  uint8_t continuous_book_clearing_price[4];   /* bytes 32 to 35 */
-  uint8_t auction_interest_clearing_price[4];  /* bytes 36 to 39 */
-  uint8_t second_reserved_4[4];                /* bytes 40 to 43 */
-  uint8_t indicative_match_price[4];           /* bytes 44 to 47 */
-  uint8_t upper_collar[4];                     /* bytes 48 to 51 */
-  uint8_t lower_collar[4];                     /* bytes 52 to 55 */
-  uint8_t auction_status;                      /* byte 56 */
+  uint8_t source_time[4];                      /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];                   /* bytes 4 to 7 */
+  uint8_t series_index[4];                     /* bytes 8 to 11 */
+  uint8_t series_seq_num[4];                   /* bytes 12 to 15 */
+  uint8_t reserved_4[4];                       /* bytes 16 to 19 */
+  uint8_t paired_qty[4];                       /* bytes 20 to 23 */
+  uint8_t total_imbalance_qty[4];              /* bytes 24 to 27 */
+  uint8_t market_imbalance_qty[4];             /* bytes 28 to 31 */
+  uint8_t reserved_2[2];                       /* bytes 32 to 33 */
+  uint8_t auction_type;                        /* byte 34 */
+  uint8_t imbalance_side;                      /* byte 35 */
+  uint8_t continuous_book_clearing_price[4];   /* bytes 36 to 39 */
+  uint8_t auction_interest_clearing_price[4];  /* bytes 40 to 43 */
+  uint8_t second_reserved_4[4];                /* bytes 44 to 47 */
+  uint8_t indicative_match_price[4];           /* bytes 48 to 51 */
+  uint8_t upper_collar[4];                     /* bytes 52 to 55 */
+  uint8_t lower_collar[4];                     /* bytes 56 to 59 */
+  uint8_t auction_status;                      /* byte 60 */
 } OptionsImbalanceMessage;
 
 /* any Options Imbalance Message at all: every byte one the checker chooses */
 static void any_options_imbalance_message(OptionsImbalanceMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = arbitrary(); }
@@ -1700,8 +1737,9 @@ static void any_options_imbalance_message(OptionsImbalanceMessage *record) {
   record->auction_status = arbitrary();
 }
 
-/* Options Imbalance Message to the wire: 57 bytes from at, returning where the next byte goes */
+/* Options Imbalance Message to the wire: 61 bytes from at, returning where the next byte goes */
 static size_t encode_options_imbalance_message(const OptionsImbalanceMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_seq_num[i]; }
@@ -1723,8 +1761,9 @@ static size_t encode_options_imbalance_message(const OptionsImbalanceMessage *re
   return at;
 }
 
-/* Options Imbalance Message off the wire: 57 bytes from at, returning where the next byte lies */
+/* Options Imbalance Message off the wire: 61 bytes from at, returning where the next byte lies */
 static size_t decode_options_imbalance_message(OptionsImbalanceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = wire[at++]; }
@@ -1748,6 +1787,7 @@ static size_t decode_options_imbalance_message(OptionsImbalanceMessage *record, 
 
 /* what was read of Options Imbalance Message is what was written, byte for byte */
 static void equal_options_imbalance_message(const OptionsImbalanceMessage *read, const OptionsImbalanceMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_seq_num[i] == written->series_seq_num[i]); }
@@ -1771,38 +1811,40 @@ static void equal_options_imbalance_message(const OptionsImbalanceMessage *read,
 static void check_options_imbalance_message(void) {
   OptionsImbalanceMessage sent;
   OptionsImbalanceMessage got;
-  uint8_t wire[57];
-  uint8_t again[57];
+  uint8_t wire[61];
+  uint8_t again[61];
 
   any_options_imbalance_message(&sent);
-  assert(encode_options_imbalance_message(&sent, wire, 0) == 57);
-  assert(decode_options_imbalance_message(&got, wire, 0) == 57);
+  assert(encode_options_imbalance_message(&sent, wire, 0) == 61);
+  assert(decode_options_imbalance_message(&got, wire, 0) == 61);
   equal_options_imbalance_message(&got, &sent);
 
-  for (size_t i = 0; i < 57; i++) { wire[i] = arbitrary(); }
-  assert(decode_options_imbalance_message(&got, wire, 0) == 57);
-  assert(encode_options_imbalance_message(&got, again, 0) == 57);
-  for (size_t i = 0; i < 57; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 61; i++) { wire[i] = arbitrary(); }
+  assert(decode_options_imbalance_message(&got, wire, 0) == 61);
+  assert(encode_options_imbalance_message(&got, again, 0) == 61);
+  for (size_t i = 0; i < 61; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Options Add Order Refresh Message: 36 bytes ----------------------------- */
+/* ---- Options Add Order Refresh Message: 40 bytes ----------------------------- */
 
 /* See the Pillar Common Client Specification for details on Time Reference and Symbol/Series Index Mapping messages, and Order ID and Price field formats. */
 typedef struct {
-  uint8_t source_time_ns[4];  /* bytes 0 to 3 */
-  uint8_t series_index[4];    /* bytes 4 to 7 */
-  uint8_t series_seq_num[4];  /* bytes 8 to 11 */
-  uint8_t order_id[8];        /* bytes 12 to 19 */
-  uint8_t price[4];           /* bytes 20 to 23 */
-  uint8_t volume[4];          /* bytes 24 to 27 */
-  uint8_t side;               /* byte 28 */
-  uint8_t firm_id[5];         /* bytes 29 to 33 */
-  uint8_t reserved_1;         /* byte 34 */
-  uint8_t cust_indicator;     /* byte 35 */
+  uint8_t source_time[4];     /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
+  uint8_t series_index[4];    /* bytes 8 to 11 */
+  uint8_t series_seq_num[4];  /* bytes 12 to 15 */
+  uint8_t order_id[8];        /* bytes 16 to 23 */
+  uint8_t price[4];           /* bytes 24 to 27 */
+  uint8_t volume[4];          /* bytes 28 to 31 */
+  uint8_t side;               /* byte 32 */
+  uint8_t firm_id[5];         /* bytes 33 to 37 */
+  uint8_t reserved_1;         /* byte 38 */
+  uint8_t cust_indicator;     /* byte 39 */
 } OptionsAddOrderRefreshMessage;
 
 /* any Options Add Order Refresh Message at all: every byte one the checker chooses */
 static void any_options_add_order_refresh_message(OptionsAddOrderRefreshMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = arbitrary(); }
@@ -1815,8 +1857,9 @@ static void any_options_add_order_refresh_message(OptionsAddOrderRefreshMessage 
   record->cust_indicator = arbitrary();
 }
 
-/* Options Add Order Refresh Message to the wire: 36 bytes from at, returning where the next byte goes */
+/* Options Add Order Refresh Message to the wire: 40 bytes from at, returning where the next byte goes */
 static size_t encode_options_add_order_refresh_message(const OptionsAddOrderRefreshMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_seq_num[i]; }
@@ -1831,8 +1874,9 @@ static size_t encode_options_add_order_refresh_message(const OptionsAddOrderRefr
   return at;
 }
 
-/* Options Add Order Refresh Message off the wire: 36 bytes from at, returning where the next byte lies */
+/* Options Add Order Refresh Message off the wire: 40 bytes from at, returning where the next byte lies */
 static size_t decode_options_add_order_refresh_message(OptionsAddOrderRefreshMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = wire[at++]; }
@@ -1849,6 +1893,7 @@ static size_t decode_options_add_order_refresh_message(OptionsAddOrderRefreshMes
 
 /* what was read of Options Add Order Refresh Message is what was written, byte for byte */
 static void equal_options_add_order_refresh_message(const OptionsAddOrderRefreshMessage *read, const OptionsAddOrderRefreshMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_seq_num[i] == written->series_seq_num[i]); }
@@ -1865,39 +1910,41 @@ static void equal_options_add_order_refresh_message(const OptionsAddOrderRefresh
 static void check_options_add_order_refresh_message(void) {
   OptionsAddOrderRefreshMessage sent;
   OptionsAddOrderRefreshMessage got;
-  uint8_t wire[36];
-  uint8_t again[36];
+  uint8_t wire[40];
+  uint8_t again[40];
 
   any_options_add_order_refresh_message(&sent);
-  assert(encode_options_add_order_refresh_message(&sent, wire, 0) == 36);
-  assert(decode_options_add_order_refresh_message(&got, wire, 0) == 36);
+  assert(encode_options_add_order_refresh_message(&sent, wire, 0) == 40);
+  assert(decode_options_add_order_refresh_message(&got, wire, 0) == 40);
   equal_options_add_order_refresh_message(&got, &sent);
 
-  for (size_t i = 0; i < 36; i++) { wire[i] = arbitrary(); }
-  assert(decode_options_add_order_refresh_message(&got, wire, 0) == 36);
-  assert(encode_options_add_order_refresh_message(&got, again, 0) == 36);
-  for (size_t i = 0; i < 36; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 40; i++) { wire[i] = arbitrary(); }
+  assert(decode_options_add_order_refresh_message(&got, wire, 0) == 40);
+  assert(encode_options_add_order_refresh_message(&got, again, 0) == 40);
+  for (size_t i = 0; i < 40; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Options Series Rfq Message: 36 bytes ------------------------------------ */
+/* ---- Options Series Rfq Message: 40 bytes ------------------------------------ */
 
 /* The Request for outright series RFQ data is published for outright series. */
 typedef struct {
-  uint8_t source_time_ns[4];  /* bytes 0 to 3 */
-  uint8_t series_index[4];    /* bytes 4 to 7 */
-  uint8_t series_seq_num[4];  /* bytes 8 to 11 */
-  uint8_t side;               /* byte 12 */
-  uint8_t type;               /* byte 13 */
-  uint8_t capacity;           /* byte 14 */
-  uint8_t total_quantity[4];  /* bytes 15 to 18 */
-  uint8_t working_price[4];   /* bytes 19 to 22 */
-  uint8_t participant[4];     /* bytes 23 to 26 */
-  uint8_t auction_id[8];      /* bytes 27 to 34 */
-  uint8_t rfq_status;         /* byte 35 */
+  uint8_t source_time[4];     /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
+  uint8_t series_index[4];    /* bytes 8 to 11 */
+  uint8_t series_seq_num[4];  /* bytes 12 to 15 */
+  uint8_t side;               /* byte 16 */
+  uint8_t type;               /* byte 17 */
+  uint8_t capacity;           /* byte 18 */
+  uint8_t total_quantity[4];  /* bytes 19 to 22 */
+  uint8_t working_price[4];   /* bytes 23 to 26 */
+  uint8_t participant[4];     /* bytes 27 to 30 */
+  uint8_t auction_id[8];      /* bytes 31 to 38 */
+  uint8_t rfq_status;         /* byte 39 */
 } OptionsSeriesRfqMessage;
 
 /* any Options Series Rfq Message at all: every byte one the checker chooses */
 static void any_options_series_rfq_message(OptionsSeriesRfqMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = arbitrary(); }
@@ -1911,8 +1958,9 @@ static void any_options_series_rfq_message(OptionsSeriesRfqMessage *record) {
   record->rfq_status = arbitrary();
 }
 
-/* Options Series Rfq Message to the wire: 36 bytes from at, returning where the next byte goes */
+/* Options Series Rfq Message to the wire: 40 bytes from at, returning where the next byte goes */
 static size_t encode_options_series_rfq_message(const OptionsSeriesRfqMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_seq_num[i]; }
@@ -1928,8 +1976,9 @@ static size_t encode_options_series_rfq_message(const OptionsSeriesRfqMessage *r
   return at;
 }
 
-/* Options Series Rfq Message off the wire: 36 bytes from at, returning where the next byte lies */
+/* Options Series Rfq Message off the wire: 40 bytes from at, returning where the next byte lies */
 static size_t decode_options_series_rfq_message(OptionsSeriesRfqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_seq_num[i] = wire[at++]; }
@@ -1947,6 +1996,7 @@ static size_t decode_options_series_rfq_message(OptionsSeriesRfqMessage *record,
 
 /* what was read of Options Series Rfq Message is what was written, byte for byte */
 static void equal_options_series_rfq_message(const OptionsSeriesRfqMessage *read, const OptionsSeriesRfqMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_seq_num[i] == written->series_seq_num[i]); }
@@ -1964,18 +2014,18 @@ static void equal_options_series_rfq_message(const OptionsSeriesRfqMessage *read
 static void check_options_series_rfq_message(void) {
   OptionsSeriesRfqMessage sent;
   OptionsSeriesRfqMessage got;
-  uint8_t wire[36];
-  uint8_t again[36];
+  uint8_t wire[40];
+  uint8_t again[40];
 
   any_options_series_rfq_message(&sent);
-  assert(encode_options_series_rfq_message(&sent, wire, 0) == 36);
-  assert(decode_options_series_rfq_message(&got, wire, 0) == 36);
+  assert(encode_options_series_rfq_message(&sent, wire, 0) == 40);
+  assert(decode_options_series_rfq_message(&got, wire, 0) == 40);
   equal_options_series_rfq_message(&got, &sent);
 
-  for (size_t i = 0; i < 36; i++) { wire[i] = arbitrary(); }
-  assert(decode_options_series_rfq_message(&got, wire, 0) == 36);
-  assert(encode_options_series_rfq_message(&got, again, 0) == 36);
-  for (size_t i = 0; i < 36; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 40; i++) { wire[i] = arbitrary(); }
+  assert(decode_options_series_rfq_message(&got, wire, 0) == 40);
+  assert(encode_options_series_rfq_message(&got, again, 0) == 40);
+  for (size_t i = 0; i < 40; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Options Non Displayed Trade Message: 30 bytes --------------------------- */
@@ -2215,21 +2265,23 @@ static void check_options_trade_cancel_message(void) {
   for (size_t i = 0; i < 16; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Options Outright Series Summary Message: 28 bytes ----------------------- */
+/* ---- Options Outright Series Summary Message: 32 bytes ----------------------- */
 
 /* The outright series summary message is published every 60 seconds, on a separate multicast channel from the main feed. */
 typedef struct {
-  uint8_t source_time_ns[4];  /* bytes 0 to 3 */
-  uint8_t series_index[4];    /* bytes 4 to 7 */
-  uint8_t high_price[4];      /* bytes 8 to 11 */
-  uint8_t low_price[4];       /* bytes 12 to 15 */
-  uint8_t open[4];            /* bytes 16 to 19 */
-  uint8_t close[4];           /* bytes 20 to 23 */
-  uint8_t total_volume[4];    /* bytes 24 to 27 */
+  uint8_t source_time[4];     /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
+  uint8_t series_index[4];    /* bytes 8 to 11 */
+  uint8_t high_price[4];      /* bytes 12 to 15 */
+  uint8_t low_price[4];       /* bytes 16 to 19 */
+  uint8_t open[4];            /* bytes 20 to 23 */
+  uint8_t close[4];           /* bytes 24 to 27 */
+  uint8_t total_volume[4];    /* bytes 28 to 31 */
 } OptionsOutrightSeriesSummaryMessage;
 
 /* any Options Outright Series Summary Message at all: every byte one the checker chooses */
 static void any_options_outright_series_summary_message(OptionsOutrightSeriesSummaryMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->high_price[i] = arbitrary(); }
@@ -2239,8 +2291,9 @@ static void any_options_outright_series_summary_message(OptionsOutrightSeriesSum
   for (size_t i = 0; i < 4; i++) { record->total_volume[i] = arbitrary(); }
 }
 
-/* Options Outright Series Summary Message to the wire: 28 bytes from at, returning where the next byte goes */
+/* Options Outright Series Summary Message to the wire: 32 bytes from at, returning where the next byte goes */
 static size_t encode_options_outright_series_summary_message(const OptionsOutrightSeriesSummaryMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->series_index[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->high_price[i]; }
@@ -2252,8 +2305,9 @@ static size_t encode_options_outright_series_summary_message(const OptionsOutrig
   return at;
 }
 
-/* Options Outright Series Summary Message off the wire: 28 bytes from at, returning where the next byte lies */
+/* Options Outright Series Summary Message off the wire: 32 bytes from at, returning where the next byte lies */
 static size_t decode_options_outright_series_summary_message(OptionsOutrightSeriesSummaryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->series_index[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->high_price[i] = wire[at++]; }
@@ -2267,6 +2321,7 @@ static size_t decode_options_outright_series_summary_message(OptionsOutrightSeri
 
 /* what was read of Options Outright Series Summary Message is what was written, byte for byte */
 static void equal_options_outright_series_summary_message(const OptionsOutrightSeriesSummaryMessage *read, const OptionsOutrightSeriesSummaryMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->series_index[i] == written->series_index[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->high_price[i] == written->high_price[i]); }
@@ -2280,18 +2335,18 @@ static void equal_options_outright_series_summary_message(const OptionsOutrightS
 static void check_options_outright_series_summary_message(void) {
   OptionsOutrightSeriesSummaryMessage sent;
   OptionsOutrightSeriesSummaryMessage got;
-  uint8_t wire[28];
-  uint8_t again[28];
+  uint8_t wire[32];
+  uint8_t again[32];
 
   any_options_outright_series_summary_message(&sent);
-  assert(encode_options_outright_series_summary_message(&sent, wire, 0) == 28);
-  assert(decode_options_outright_series_summary_message(&got, wire, 0) == 28);
+  assert(encode_options_outright_series_summary_message(&sent, wire, 0) == 32);
+  assert(decode_options_outright_series_summary_message(&got, wire, 0) == 32);
   equal_options_outright_series_summary_message(&got, &sent);
 
-  for (size_t i = 0; i < 28; i++) { wire[i] = arbitrary(); }
-  assert(decode_options_outright_series_summary_message(&got, wire, 0) == 28);
-  assert(encode_options_outright_series_summary_message(&got, again, 0) == 28);
-  for (size_t i = 0; i < 28; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_options_outright_series_summary_message(&got, wire, 0) == 32);
+  assert(encode_options_outright_series_summary_message(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- What esbmc checks ------------------------------------------------------- */

@@ -822,7 +822,7 @@ static void check_market_wide_circuit_breaker_status_message(void) {
   for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Auction Status Message: 63 bytes ---------------------------------------- */
+/* ---- Auction Status Message: 124 bytes --------------------------------------- */
 
 /* The Auction Status message is used when a Participant in a Cta eligible security */
 typedef struct {
@@ -840,7 +840,7 @@ typedef struct {
   uint8_t short_sale_restriction_indicator;         /* byte 59 */
   uint8_t primary_listing_market_participant_id;    /* byte 60 */
   uint8_t financial_status_indicator;               /* byte 61 */
-  uint8_t future;                                   /* byte 62 */
+  uint8_t reserved_62[62];                          /* bytes 62 to 123 */
 } AuctionStatusMessage;
 
 /* any Auction Status Message at all: every byte one the checker chooses */
@@ -859,10 +859,10 @@ static void any_auction_status_message(AuctionStatusMessage *record) {
   record->short_sale_restriction_indicator = arbitrary();
   record->primary_listing_market_participant_id = arbitrary();
   record->financial_status_indicator = arbitrary();
-  record->future = arbitrary();
+  for (size_t i = 0; i < 62; i++) { record->reserved_62[i] = arbitrary(); }
 }
 
-/* Auction Status Message to the wire: 63 bytes from at, returning where the next byte goes */
+/* Auction Status Message to the wire: 124 bytes from at, returning where the next byte goes */
 static size_t encode_auction_status_message(const AuctionStatusMessage *record, uint8_t *wire, size_t at) {
   wire[at++] = record->participant_id;
   at = encode_participant_timestamp(&record->participant_timestamp, wire, at);
@@ -878,12 +878,12 @@ static size_t encode_auction_status_message(const AuctionStatusMessage *record, 
   wire[at++] = record->short_sale_restriction_indicator;
   wire[at++] = record->primary_listing_market_participant_id;
   wire[at++] = record->financial_status_indicator;
-  wire[at++] = record->future;
+  for (size_t i = 0; i < 62; i++) { wire[at++] = record->reserved_62[i]; }
 
   return at;
 }
 
-/* Auction Status Message off the wire: 63 bytes from at, returning where the next byte lies */
+/* Auction Status Message off the wire: 124 bytes from at, returning where the next byte lies */
 static size_t decode_auction_status_message(AuctionStatusMessage *record, const uint8_t *wire, size_t at) {
   record->participant_id = wire[at++];
   at = decode_participant_timestamp(&record->participant_timestamp, wire, at);
@@ -899,7 +899,7 @@ static size_t decode_auction_status_message(AuctionStatusMessage *record, const 
   record->short_sale_restriction_indicator = wire[at++];
   record->primary_listing_market_participant_id = wire[at++];
   record->financial_status_indicator = wire[at++];
-  record->future = wire[at++];
+  for (size_t i = 0; i < 62; i++) { record->reserved_62[i] = wire[at++]; }
 
   return at;
 }
@@ -920,25 +920,25 @@ static void equal_auction_status_message(const AuctionStatusMessage *read, const
   assert(read->short_sale_restriction_indicator == written->short_sale_restriction_indicator);
   assert(read->primary_listing_market_participant_id == written->primary_listing_market_participant_id);
   assert(read->financial_status_indicator == written->financial_status_indicator);
-  assert(read->future == written->future);
+  for (size_t i = 0; i < 62; i++) { assert(read->reserved_62[i] == written->reserved_62[i]); }
 }
 
 /* Auction Status Message: written and read back, then read and written back */
 static void check_auction_status_message(void) {
   AuctionStatusMessage sent;
   AuctionStatusMessage got;
-  uint8_t wire[63];
-  uint8_t again[63];
+  uint8_t wire[124];
+  uint8_t again[124];
 
   any_auction_status_message(&sent);
-  assert(encode_auction_status_message(&sent, wire, 0) == 63);
-  assert(decode_auction_status_message(&got, wire, 0) == 63);
+  assert(encode_auction_status_message(&sent, wire, 0) == 124);
+  assert(decode_auction_status_message(&got, wire, 0) == 124);
   equal_auction_status_message(&got, &sent);
 
-  for (size_t i = 0; i < 63; i++) { wire[i] = arbitrary(); }
-  assert(decode_auction_status_message(&got, wire, 0) == 63);
-  assert(encode_auction_status_message(&got, again, 0) == 63);
-  for (size_t i = 0; i < 63; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 124; i++) { wire[i] = arbitrary(); }
+  assert(decode_auction_status_message(&got, wire, 0) == 124);
+  assert(encode_auction_status_message(&got, again, 0) == 124);
+  for (size_t i = 0; i < 124; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Adf Timestamp: 8 bytes -------------------------------------------------- */

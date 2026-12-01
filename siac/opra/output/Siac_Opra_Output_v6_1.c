@@ -519,6 +519,65 @@ static void check_equity_and_index_end_of_day_summary_message(void) {
   for (size_t i = 0; i < 69; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Control Message: 9 bytes ------------------------------------------------ */
+
+/* Control message */
+typedef struct {
+  uint8_t message_indicator;                /* byte 0 */
+  uint8_t transaction_id[4];                /* bytes 1 to 4 */
+  uint8_t participant_reference_number[4];  /* bytes 5 to 8 */
+} ControlMessage;
+
+/* any Control Message at all: every byte one the checker chooses */
+static void any_control_message(ControlMessage *record) {
+  record->message_indicator = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->transaction_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->participant_reference_number[i] = arbitrary(); }
+}
+
+/* Control Message to the wire: 9 bytes from at, returning where the next byte goes */
+static size_t encode_control_message(const ControlMessage *record, uint8_t *wire, size_t at) {
+  wire[at++] = record->message_indicator;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->transaction_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->participant_reference_number[i]; }
+
+  return at;
+}
+
+/* Control Message off the wire: 9 bytes from at, returning where the next byte lies */
+static size_t decode_control_message(ControlMessage *record, const uint8_t *wire, size_t at) {
+  record->message_indicator = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->transaction_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->participant_reference_number[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Control Message is what was written, byte for byte */
+static void equal_control_message(const ControlMessage *read, const ControlMessage *written) {
+  assert(read->message_indicator == written->message_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(read->transaction_id[i] == written->transaction_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->participant_reference_number[i] == written->participant_reference_number[i]); }
+}
+
+/* Control Message: written and read back, then read and written back */
+static void check_control_message(void) {
+  ControlMessage sent;
+  ControlMessage got;
+  uint8_t wire[9];
+  uint8_t again[9];
+
+  any_control_message(&sent);
+  assert(encode_control_message(&sent, wire, 0) == 9);
+  assert(decode_control_message(&got, wire, 0) == 9);
+  equal_control_message(&got, &sent);
+
+  for (size_t i = 0; i < 9; i++) { wire[i] = arbitrary(); }
+  assert(decode_control_message(&got, wire, 0) == 9);
+  assert(encode_control_message(&got, again, 0) == 9);
+  for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Underlying Value Last Sale Message: 24 bytes ---------------------------- */
 
 /* Underlying Value last sale Message */
@@ -603,7 +662,7 @@ static void check_underlying_value_last_sale_message(void) {
   for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Underlying Value Bid And Offer Message: 28 bytes ------------------------ */
+/* ---- Underlying Value Bid And Offer Message: 24 bytes ------------------------ */
 
 /* Underlying value bid and offer message */
 typedef struct {
@@ -614,7 +673,7 @@ typedef struct {
   uint8_t reserved_1;                       /* byte 14 */
   uint8_t index_value_denominator_code;     /* byte 15 */
   uint8_t bid_index_value[4];               /* bytes 16 to 19 */
-  uint8_t offer_index_value[8];             /* bytes 20 to 27 */
+  uint8_t offer_index_value[4];             /* bytes 20 to 23 */
 } UnderlyingValueBidAndOfferMessage;
 
 /* any Underlying Value Bid And Offer Message at all: every byte one the checker chooses */
@@ -626,10 +685,10 @@ static void any_underlying_value_bid_and_offer_message(UnderlyingValueBidAndOffe
   record->reserved_1 = arbitrary();
   record->index_value_denominator_code = arbitrary();
   for (size_t i = 0; i < 4; i++) { record->bid_index_value[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->offer_index_value[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->offer_index_value[i] = arbitrary(); }
 }
 
-/* Underlying Value Bid And Offer Message to the wire: 28 bytes from at, returning where the next byte goes */
+/* Underlying Value Bid And Offer Message to the wire: 24 bytes from at, returning where the next byte goes */
 static size_t encode_underlying_value_bid_and_offer_message(const UnderlyingValueBidAndOfferMessage *record, uint8_t *wire, size_t at) {
   wire[at++] = record->message_indicator;
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->transaction_id[i]; }
@@ -638,12 +697,12 @@ static size_t encode_underlying_value_bid_and_offer_message(const UnderlyingValu
   wire[at++] = record->reserved_1;
   wire[at++] = record->index_value_denominator_code;
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_index_value[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->offer_index_value[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->offer_index_value[i]; }
 
   return at;
 }
 
-/* Underlying Value Bid And Offer Message off the wire: 28 bytes from at, returning where the next byte lies */
+/* Underlying Value Bid And Offer Message off the wire: 24 bytes from at, returning where the next byte lies */
 static size_t decode_underlying_value_bid_and_offer_message(UnderlyingValueBidAndOfferMessage *record, const uint8_t *wire, size_t at) {
   record->message_indicator = wire[at++];
   for (size_t i = 0; i < 4; i++) { record->transaction_id[i] = wire[at++]; }
@@ -652,7 +711,7 @@ static size_t decode_underlying_value_bid_and_offer_message(UnderlyingValueBidAn
   record->reserved_1 = wire[at++];
   record->index_value_denominator_code = wire[at++];
   for (size_t i = 0; i < 4; i++) { record->bid_index_value[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->offer_index_value[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->offer_index_value[i] = wire[at++]; }
 
   return at;
 }
@@ -666,25 +725,25 @@ static void equal_underlying_value_bid_and_offer_message(const UnderlyingValueBi
   assert(read->reserved_1 == written->reserved_1);
   assert(read->index_value_denominator_code == written->index_value_denominator_code);
   for (size_t i = 0; i < 4; i++) { assert(read->bid_index_value[i] == written->bid_index_value[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->offer_index_value[i] == written->offer_index_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->offer_index_value[i] == written->offer_index_value[i]); }
 }
 
 /* Underlying Value Bid And Offer Message: written and read back, then read and written back */
 static void check_underlying_value_bid_and_offer_message(void) {
   UnderlyingValueBidAndOfferMessage sent;
   UnderlyingValueBidAndOfferMessage got;
-  uint8_t wire[28];
-  uint8_t again[28];
+  uint8_t wire[24];
+  uint8_t again[24];
 
   any_underlying_value_bid_and_offer_message(&sent);
-  assert(encode_underlying_value_bid_and_offer_message(&sent, wire, 0) == 28);
-  assert(decode_underlying_value_bid_and_offer_message(&got, wire, 0) == 28);
+  assert(encode_underlying_value_bid_and_offer_message(&sent, wire, 0) == 24);
+  assert(decode_underlying_value_bid_and_offer_message(&got, wire, 0) == 24);
   equal_underlying_value_bid_and_offer_message(&got, &sent);
 
-  for (size_t i = 0; i < 28; i++) { wire[i] = arbitrary(); }
-  assert(decode_underlying_value_bid_and_offer_message(&got, wire, 0) == 28);
-  assert(encode_underlying_value_bid_and_offer_message(&got, again, 0) == 28);
-  for (size_t i = 0; i < 28; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 24; i++) { wire[i] = arbitrary(); }
+  assert(decode_underlying_value_bid_and_offer_message(&got, wire, 0) == 24);
+  assert(encode_underlying_value_bid_and_offer_message(&got, again, 0) == 24);
+  for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- What esbmc checks ------------------------------------------------------- */
@@ -696,6 +755,7 @@ static void checks(void) {
   check_equity_and_index_last_sale_message();
   check_open_interest_message();
   check_equity_and_index_end_of_day_summary_message();
+  check_control_message();
   check_underlying_value_last_sale_message();
   check_underlying_value_bid_and_offer_message();
 }

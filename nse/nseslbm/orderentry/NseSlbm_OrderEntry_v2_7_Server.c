@@ -25,6 +25,7 @@
  *   - a Composite rule
  *   - a field read in bits
  *   - a length prefix framing what follows
+ *   - a Conversion rule
  *
  * License: MIT No Attribution
  */
@@ -868,14 +869,14 @@ static void check_error_response_message(void) {
 
 /* Sent as GR_RESPONSE with the allocated gateway server, its session key and the cryptographic key and vector */
 typedef struct {
-  uint8_t box_id[2];                                   /* bytes 0 to 1 */
-  uint8_t broker_id[5];                                /* bytes 2 to 6 */
-  uint8_t filler;                                      /* byte 7 */
-  uint8_t ip_address[16];                              /* bytes 8 to 23 */
-  uint8_t port[4];                                     /* bytes 24 to 27 */
-  uint8_t session_key[8];                              /* bytes 28 to 35 */
-  uint8_t cryptographic_key[32];                       /* bytes 36 to 67 */
-  uint8_t cryptographic_iv_initialization_vector[16];  /* bytes 68 to 83 */
+  uint8_t box_id[2];              /* bytes 0 to 1 */
+  uint8_t broker_id[5];           /* bytes 2 to 6 */
+  uint8_t filler;                 /* byte 7 */
+  uint8_t ip_address[16];         /* bytes 8 to 23 */
+  uint8_t port[4];                /* bytes 24 to 27 */
+  uint8_t session_key[8];         /* bytes 28 to 35 */
+  uint8_t cryptographic_key[32];  /* bytes 36 to 67 */
+  uint8_t cryptographic_iv[16];   /* bytes 68 to 83 */
 } GatewayRouterResponseMessage;
 
 /* any Gateway Router Response Message at all: every byte one the checker chooses */
@@ -887,7 +888,7 @@ static void any_gateway_router_response_message(GatewayRouterResponseMessage *re
   for (size_t i = 0; i < 4; i++) { record->port[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->session_key[i] = arbitrary(); }
   for (size_t i = 0; i < 32; i++) { record->cryptographic_key[i] = arbitrary(); }
-  for (size_t i = 0; i < 16; i++) { record->cryptographic_iv_initialization_vector[i] = arbitrary(); }
+  for (size_t i = 0; i < 16; i++) { record->cryptographic_iv[i] = arbitrary(); }
 }
 
 /* Gateway Router Response Message to the wire: 84 bytes from at, returning where the next byte goes */
@@ -899,7 +900,7 @@ static size_t encode_gateway_router_response_message(const GatewayRouterResponse
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->port[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->session_key[i]; }
   for (size_t i = 0; i < 32; i++) { wire[at++] = record->cryptographic_key[i]; }
-  for (size_t i = 0; i < 16; i++) { wire[at++] = record->cryptographic_iv_initialization_vector[i]; }
+  for (size_t i = 0; i < 16; i++) { wire[at++] = record->cryptographic_iv[i]; }
 
   return at;
 }
@@ -913,7 +914,7 @@ static size_t decode_gateway_router_response_message(GatewayRouterResponseMessag
   for (size_t i = 0; i < 4; i++) { record->port[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->session_key[i] = wire[at++]; }
   for (size_t i = 0; i < 32; i++) { record->cryptographic_key[i] = wire[at++]; }
-  for (size_t i = 0; i < 16; i++) { record->cryptographic_iv_initialization_vector[i] = wire[at++]; }
+  for (size_t i = 0; i < 16; i++) { record->cryptographic_iv[i] = wire[at++]; }
 
   return at;
 }
@@ -927,7 +928,7 @@ static void equal_gateway_router_response_message(const GatewayRouterResponseMes
   for (size_t i = 0; i < 4; i++) { assert(read->port[i] == written->port[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->session_key[i] == written->session_key[i]); }
   for (size_t i = 0; i < 32; i++) { assert(read->cryptographic_key[i] == written->cryptographic_key[i]); }
-  for (size_t i = 0; i < 16; i++) { assert(read->cryptographic_iv_initialization_vector[i] == written->cryptographic_iv_initialization_vector[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(read->cryptographic_iv[i] == written->cryptographic_iv[i]); }
 }
 
 /* Gateway Router Response Message: written and read back, then read and written back */

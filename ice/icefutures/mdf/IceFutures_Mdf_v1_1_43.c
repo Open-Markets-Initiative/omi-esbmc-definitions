@@ -23,6 +23,7 @@
  *   - a run filling what frames it
  *   - a field read in bits
  *   - a run counted by a field
+ *   - a length prefix framing what follows
  *
  * License: MIT No Attribution
  */
@@ -1828,70 +1829,6 @@ static void check_new_expiry_message(void) {
   for (size_t i = 0; i < 515; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Fragment Wrapper Message: 15 bytes -------------------------------------- */
-
-/* When multicast messages become too large to fit within a single packet, their serialized content will be split into byte fragments and sent within this Fragment Wrapper Message */
-typedef struct {
-  uint8_t total_length[2];     /* bytes 0 to 1 */
-  uint8_t fragment_offset[2];  /* bytes 2 to 3 */
-  uint8_t fragment_length[2];  /* bytes 4 to 5 */
-  uint8_t fragment_bytes[9];   /* bytes 6 to 14 */
-} FragmentWrapperMessage;
-
-/* any Fragment Wrapper Message at all: every byte one the checker chooses */
-static void any_fragment_wrapper_message(FragmentWrapperMessage *record) {
-  for (size_t i = 0; i < 2; i++) { record->total_length[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->fragment_offset[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->fragment_length[i] = arbitrary(); }
-  for (size_t i = 0; i < 9; i++) { record->fragment_bytes[i] = arbitrary(); }
-}
-
-/* Fragment Wrapper Message to the wire: 15 bytes from at, returning where the next byte goes */
-static size_t encode_fragment_wrapper_message(const FragmentWrapperMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->total_length[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->fragment_offset[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->fragment_length[i]; }
-  for (size_t i = 0; i < 9; i++) { wire[at++] = record->fragment_bytes[i]; }
-
-  return at;
-}
-
-/* Fragment Wrapper Message off the wire: 15 bytes from at, returning where the next byte lies */
-static size_t decode_fragment_wrapper_message(FragmentWrapperMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 2; i++) { record->total_length[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->fragment_offset[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->fragment_length[i] = wire[at++]; }
-  for (size_t i = 0; i < 9; i++) { record->fragment_bytes[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Fragment Wrapper Message is what was written, byte for byte */
-static void equal_fragment_wrapper_message(const FragmentWrapperMessage *read, const FragmentWrapperMessage *written) {
-  for (size_t i = 0; i < 2; i++) { assert(read->total_length[i] == written->total_length[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->fragment_offset[i] == written->fragment_offset[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->fragment_length[i] == written->fragment_length[i]); }
-  for (size_t i = 0; i < 9; i++) { assert(read->fragment_bytes[i] == written->fragment_bytes[i]); }
-}
-
-/* Fragment Wrapper Message: written and read back, then read and written back */
-static void check_fragment_wrapper_message(void) {
-  FragmentWrapperMessage sent;
-  FragmentWrapperMessage got;
-  uint8_t wire[15];
-  uint8_t again[15];
-
-  any_fragment_wrapper_message(&sent);
-  assert(encode_fragment_wrapper_message(&sent, wire, 0) == 15);
-  assert(decode_fragment_wrapper_message(&got, wire, 0) == 15);
-  equal_fragment_wrapper_message(&got, &sent);
-
-  for (size_t i = 0; i < 15; i++) { wire[i] = arbitrary(); }
-  assert(decode_fragment_wrapper_message(&got, wire, 0) == 15);
-  assert(encode_fragment_wrapper_message(&got, again, 0) == 15);
-  for (size_t i = 0; i < 15; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Market Snapshot Order Message: 41 bytes --------------------------------- */
 
 /* This message is for orders in snapshot only. It is different from the order message for incremental updates. */
@@ -3420,7 +3357,6 @@ static void checks(void) {
   check_strip_info_message();
   check_interval_price_limit_notification_message();
   check_new_expiry_message();
-  check_fragment_wrapper_message();
   check_market_snapshot_order_message();
   check_add_or_modify_order_message();
   check_delete_order_message();

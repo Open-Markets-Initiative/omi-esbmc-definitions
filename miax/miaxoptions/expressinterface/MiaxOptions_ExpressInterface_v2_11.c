@@ -22,6 +22,7 @@
  *   - a run filling what frames it
  *   - a length prefix framing what follows
  *   - a run counted by a field
+ *   - a field read in bits
  *
  * License: MIT No Attribution
  */
@@ -2235,90 +2236,6 @@ static void check_simple_mass_quote_cancel_response(void) {
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Mass Liquidity Cancel Request Simple And Complex: 37 bytes -------------- */
-
-/* Firms can use this message format to request the cancelation of all simple quotes and simple/complex eQuotes for an MPID, or all simple quotes and simple/complex eQuotes for an MPID for all series and/or strategies for an underlying */
-typedef struct {
-  uint8_t client_message_id[4];   /* bytes 0 to 3 */
-  uint8_t mpid[4];                /* bytes 4 to 7 */
-  uint8_t client_send_time[8];    /* bytes 8 to 15 */
-  uint8_t underlying_symbol[11];  /* bytes 16 to 26 */
-  uint8_t simple_mass_cancel;     /* byte 27 */
-  uint8_t complex_mass_cancel;    /* byte 28 */
-  uint8_t slap_codes;             /* byte 29 */
-  uint8_t reserved_7[7];          /* bytes 30 to 36 */
-} MassLiquidityCancelRequestSimpleAndComplex;
-
-/* any Mass Liquidity Cancel Request Simple And Complex at all: every byte one the checker chooses */
-static void any_mass_liquidity_cancel_request_simple_and_complex(MassLiquidityCancelRequestSimpleAndComplex *record) {
-  for (size_t i = 0; i < 4; i++) { record->client_message_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->client_send_time[i] = arbitrary(); }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = arbitrary(); }
-  record->simple_mass_cancel = arbitrary();
-  record->complex_mass_cancel = arbitrary();
-  record->slap_codes = arbitrary();
-  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = arbitrary(); }
-}
-
-/* Mass Liquidity Cancel Request Simple And Complex to the wire: 37 bytes from at, returning where the next byte goes */
-static size_t encode_mass_liquidity_cancel_request_simple_and_complex(const MassLiquidityCancelRequestSimpleAndComplex *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_message_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->client_send_time[i]; }
-  for (size_t i = 0; i < 11; i++) { wire[at++] = record->underlying_symbol[i]; }
-  wire[at++] = record->simple_mass_cancel;
-  wire[at++] = record->complex_mass_cancel;
-  wire[at++] = record->slap_codes;
-  for (size_t i = 0; i < 7; i++) { wire[at++] = record->reserved_7[i]; }
-
-  return at;
-}
-
-/* Mass Liquidity Cancel Request Simple And Complex off the wire: 37 bytes from at, returning where the next byte lies */
-static size_t decode_mass_liquidity_cancel_request_simple_and_complex(MassLiquidityCancelRequestSimpleAndComplex *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->client_message_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->client_send_time[i] = wire[at++]; }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = wire[at++]; }
-  record->simple_mass_cancel = wire[at++];
-  record->complex_mass_cancel = wire[at++];
-  record->slap_codes = wire[at++];
-  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Mass Liquidity Cancel Request Simple And Complex is what was written, byte for byte */
-static void equal_mass_liquidity_cancel_request_simple_and_complex(const MassLiquidityCancelRequestSimpleAndComplex *read, const MassLiquidityCancelRequestSimpleAndComplex *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->client_message_id[i] == written->client_message_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->client_send_time[i] == written->client_send_time[i]); }
-  for (size_t i = 0; i < 11; i++) { assert(read->underlying_symbol[i] == written->underlying_symbol[i]); }
-  assert(read->simple_mass_cancel == written->simple_mass_cancel);
-  assert(read->complex_mass_cancel == written->complex_mass_cancel);
-  assert(read->slap_codes == written->slap_codes);
-  for (size_t i = 0; i < 7; i++) { assert(read->reserved_7[i] == written->reserved_7[i]); }
-}
-
-/* Mass Liquidity Cancel Request Simple And Complex: written and read back, then read and written back */
-static void check_mass_liquidity_cancel_request_simple_and_complex(void) {
-  MassLiquidityCancelRequestSimpleAndComplex sent;
-  MassLiquidityCancelRequestSimpleAndComplex got;
-  uint8_t wire[37];
-  uint8_t again[37];
-
-  any_mass_liquidity_cancel_request_simple_and_complex(&sent);
-  assert(encode_mass_liquidity_cancel_request_simple_and_complex(&sent, wire, 0) == 37);
-  assert(decode_mass_liquidity_cancel_request_simple_and_complex(&got, wire, 0) == 37);
-  equal_mass_liquidity_cancel_request_simple_and_complex(&got, &sent);
-
-  for (size_t i = 0; i < 37; i++) { wire[i] = arbitrary(); }
-  assert(decode_mass_liquidity_cancel_request_simple_and_complex(&got, wire, 0) == 37);
-  assert(encode_mass_liquidity_cancel_request_simple_and_complex(&got, again, 0) == 37);
-  for (size_t i = 0; i < 37; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Mass Liquidity Cancel Response: 10 bytes -------------------------------- */
 
 /* This message format will be used to inform the firm about the status of their previous Mass Liquidity Cancel Request. */
@@ -2499,85 +2416,6 @@ static void check_simple_quote_protection_reset_response(void) {
   assert(decode_simple_quote_protection_reset_response(&got, wire, 0) == 9);
   assert(encode_simple_quote_protection_reset_response(&got, again, 0) == 9);
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Liquidity Protection Reset Request: 29 bytes ---------------------------- */
-
-/* Following a quote protection being engaged for a given MPID and underlying, firms must use this message format to reset their Complex Liquidity Protection and/or Simple Liquidity Protection in order to start submitting new simple or complex liquidities for any strategy of the specified underlying and/or products of the specified underlying. */
-typedef struct {
-  uint8_t client_message_id[4];     /* bytes 0 to 3 */
-  uint8_t mpid[4];                  /* bytes 4 to 7 */
-  uint8_t underlying_symbol[11];    /* bytes 8 to 18 */
-  uint8_t simple_liquidity_reset;   /* byte 19 */
-  uint8_t complex_liquidity_reset;  /* byte 20 */
-  uint8_t slap_codes;               /* byte 21 */
-  uint8_t reserved_7[7];            /* bytes 22 to 28 */
-} LiquidityProtectionResetRequest;
-
-/* any Liquidity Protection Reset Request at all: every byte one the checker chooses */
-static void any_liquidity_protection_reset_request(LiquidityProtectionResetRequest *record) {
-  for (size_t i = 0; i < 4; i++) { record->client_message_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = arbitrary(); }
-  record->simple_liquidity_reset = arbitrary();
-  record->complex_liquidity_reset = arbitrary();
-  record->slap_codes = arbitrary();
-  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = arbitrary(); }
-}
-
-/* Liquidity Protection Reset Request to the wire: 29 bytes from at, returning where the next byte goes */
-static size_t encode_liquidity_protection_reset_request(const LiquidityProtectionResetRequest *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_message_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
-  for (size_t i = 0; i < 11; i++) { wire[at++] = record->underlying_symbol[i]; }
-  wire[at++] = record->simple_liquidity_reset;
-  wire[at++] = record->complex_liquidity_reset;
-  wire[at++] = record->slap_codes;
-  for (size_t i = 0; i < 7; i++) { wire[at++] = record->reserved_7[i]; }
-
-  return at;
-}
-
-/* Liquidity Protection Reset Request off the wire: 29 bytes from at, returning where the next byte lies */
-static size_t decode_liquidity_protection_reset_request(LiquidityProtectionResetRequest *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->client_message_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = wire[at++]; }
-  record->simple_liquidity_reset = wire[at++];
-  record->complex_liquidity_reset = wire[at++];
-  record->slap_codes = wire[at++];
-  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Liquidity Protection Reset Request is what was written, byte for byte */
-static void equal_liquidity_protection_reset_request(const LiquidityProtectionResetRequest *read, const LiquidityProtectionResetRequest *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->client_message_id[i] == written->client_message_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
-  for (size_t i = 0; i < 11; i++) { assert(read->underlying_symbol[i] == written->underlying_symbol[i]); }
-  assert(read->simple_liquidity_reset == written->simple_liquidity_reset);
-  assert(read->complex_liquidity_reset == written->complex_liquidity_reset);
-  assert(read->slap_codes == written->slap_codes);
-  for (size_t i = 0; i < 7; i++) { assert(read->reserved_7[i] == written->reserved_7[i]); }
-}
-
-/* Liquidity Protection Reset Request: written and read back, then read and written back */
-static void check_liquidity_protection_reset_request(void) {
-  LiquidityProtectionResetRequest sent;
-  LiquidityProtectionResetRequest got;
-  uint8_t wire[29];
-  uint8_t again[29];
-
-  any_liquidity_protection_reset_request(&sent);
-  assert(encode_liquidity_protection_reset_request(&sent, wire, 0) == 29);
-  assert(decode_liquidity_protection_reset_request(&got, wire, 0) == 29);
-  equal_liquidity_protection_reset_request(&got, &sent);
-
-  for (size_t i = 0; i < 29; i++) { wire[i] = arbitrary(); }
-  assert(decode_liquidity_protection_reset_request(&got, wire, 0) == 29);
-  assert(encode_liquidity_protection_reset_request(&got, again, 0) == 29);
-  for (size_t i = 0; i < 29; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Liquidity Protection Reset Response: 10 bytes --------------------------- */
@@ -2910,80 +2748,6 @@ static void check_complex_liquidity_protection_trigger_notification(void) {
   for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Slap Protection Trigger Notification: 35 bytes -------------------------- */
-
-/* This message format will be used to notify firms when SLAP protection is triggered for an MPID and Underlying. */
-typedef struct {
-  uint8_t notification_time[8];   /* bytes 0 to 7 */
-  uint8_t mpid[4];                /* bytes 8 to 11 */
-  uint8_t underlying_symbol[11];  /* bytes 12 to 22 */
-  uint8_t requested_slap_codes;   /* byte 23 */
-  uint8_t triggered_slap_codes;   /* byte 24 */
-  uint8_t reserved_10[10];        /* bytes 25 to 34 */
-} SlapProtectionTriggerNotification;
-
-/* any Slap Protection Trigger Notification at all: every byte one the checker chooses */
-static void any_slap_protection_trigger_notification(SlapProtectionTriggerNotification *record) {
-  for (size_t i = 0; i < 8; i++) { record->notification_time[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = arbitrary(); }
-  record->requested_slap_codes = arbitrary();
-  record->triggered_slap_codes = arbitrary();
-  for (size_t i = 0; i < 10; i++) { record->reserved_10[i] = arbitrary(); }
-}
-
-/* Slap Protection Trigger Notification to the wire: 35 bytes from at, returning where the next byte goes */
-static size_t encode_slap_protection_trigger_notification(const SlapProtectionTriggerNotification *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->notification_time[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
-  for (size_t i = 0; i < 11; i++) { wire[at++] = record->underlying_symbol[i]; }
-  wire[at++] = record->requested_slap_codes;
-  wire[at++] = record->triggered_slap_codes;
-  for (size_t i = 0; i < 10; i++) { wire[at++] = record->reserved_10[i]; }
-
-  return at;
-}
-
-/* Slap Protection Trigger Notification off the wire: 35 bytes from at, returning where the next byte lies */
-static size_t decode_slap_protection_trigger_notification(SlapProtectionTriggerNotification *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { record->notification_time[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
-  for (size_t i = 0; i < 11; i++) { record->underlying_symbol[i] = wire[at++]; }
-  record->requested_slap_codes = wire[at++];
-  record->triggered_slap_codes = wire[at++];
-  for (size_t i = 0; i < 10; i++) { record->reserved_10[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Slap Protection Trigger Notification is what was written, byte for byte */
-static void equal_slap_protection_trigger_notification(const SlapProtectionTriggerNotification *read, const SlapProtectionTriggerNotification *written) {
-  for (size_t i = 0; i < 8; i++) { assert(read->notification_time[i] == written->notification_time[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
-  for (size_t i = 0; i < 11; i++) { assert(read->underlying_symbol[i] == written->underlying_symbol[i]); }
-  assert(read->requested_slap_codes == written->requested_slap_codes);
-  assert(read->triggered_slap_codes == written->triggered_slap_codes);
-  for (size_t i = 0; i < 10; i++) { assert(read->reserved_10[i] == written->reserved_10[i]); }
-}
-
-/* Slap Protection Trigger Notification: written and read back, then read and written back */
-static void check_slap_protection_trigger_notification(void) {
-  SlapProtectionTriggerNotification sent;
-  SlapProtectionTriggerNotification got;
-  uint8_t wire[35];
-  uint8_t again[35];
-
-  any_slap_protection_trigger_notification(&sent);
-  assert(encode_slap_protection_trigger_notification(&sent, wire, 0) == 35);
-  assert(decode_slap_protection_trigger_notification(&got, wire, 0) == 35);
-  equal_slap_protection_trigger_notification(&got, &sent);
-
-  for (size_t i = 0; i < 35; i++) { wire[i] = arbitrary(); }
-  assert(decode_slap_protection_trigger_notification(&got, wire, 0) == 35);
-  assert(encode_slap_protection_trigger_notification(&got, again, 0) == 35);
-  for (size_t i = 0; i < 35; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Login Request: 35 bytes ------------------------------------------------- */
 
 /* The SesM client uses this packet to allow the server to authenticate the client and to convey to the server the last sequenced packet that the client received */
@@ -3202,17 +2966,14 @@ static void checks(void) {
   check_complex_enhanced_quote_e_quote_message();
   check_simple_mass_quote_cancel_request();
   check_simple_mass_quote_cancel_response();
-  check_mass_liquidity_cancel_request_simple_and_complex();
   check_mass_liquidity_cancel_response();
   check_simple_quote_protection_reset_request();
   check_simple_quote_protection_reset_response();
-  check_liquidity_protection_reset_request();
   check_liquidity_protection_reset_response();
   check_single_side_liquidity_protection_reset_request();
   check_single_side_liquidity_protection_reset_response();
   check_simple_quote_protection_trigger_notification();
   check_complex_liquidity_protection_trigger_notification();
-  check_slap_protection_trigger_notification();
   check_login_request();
   check_login_response();
   check_retransmission_request();

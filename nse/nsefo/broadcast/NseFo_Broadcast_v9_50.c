@@ -24,7 +24,6 @@
  *   - a field read in bits
  *   - a Composite rule
  *   - a run of a stated number of entries
- *   - the dispatch that chooses a message by its type
  *
  * License: MIT No Attribution
  */
@@ -569,6 +568,405 @@ static void check_turnover_limit_exceeded_body(void) {
   for (size_t i = 0; i < 58; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Turnover Exceeded Message: 58 bytes ------------------------------------- */
+
+/* Broadcast when a broker's turnover limit is exceeded or the broker is reactivated */
+typedef struct {
+  TurnoverLimitExceededBody turnover_limit_exceeded_body;  /* bytes 0 to 57 */
+} TurnoverExceededMessage;
+
+/* any Turnover Exceeded Message at all: every byte one the checker chooses */
+static void any_turnover_exceeded_message(TurnoverExceededMessage *record) {
+  any_turnover_limit_exceeded_body(&record->turnover_limit_exceeded_body);
+}
+
+/* Turnover Exceeded Message to the wire: 58 bytes from at, returning where the next byte goes */
+static size_t encode_turnover_exceeded_message(const TurnoverExceededMessage *record, uint8_t *wire, size_t at) {
+  at = encode_turnover_limit_exceeded_body(&record->turnover_limit_exceeded_body, wire, at);
+
+  return at;
+}
+
+/* Turnover Exceeded Message off the wire: 58 bytes from at, returning where the next byte lies */
+static size_t decode_turnover_exceeded_message(TurnoverExceededMessage *record, const uint8_t *wire, size_t at) {
+  at = decode_turnover_limit_exceeded_body(&record->turnover_limit_exceeded_body, wire, at);
+
+  return at;
+}
+
+/* what was read of Turnover Exceeded Message is what was written, byte for byte */
+static void equal_turnover_exceeded_message(const TurnoverExceededMessage *read, const TurnoverExceededMessage *written) {
+  equal_turnover_limit_exceeded_body(&read->turnover_limit_exceeded_body, &written->turnover_limit_exceeded_body);
+}
+
+/* Turnover Exceeded Message: written and read back, then read and written back */
+static void check_turnover_exceeded_message(void) {
+  TurnoverExceededMessage sent;
+  TurnoverExceededMessage got;
+  uint8_t wire[58];
+  uint8_t again[58];
+
+  any_turnover_exceeded_message(&sent);
+  assert(encode_turnover_exceeded_message(&sent, wire, 0) == 58);
+  assert(decode_turnover_exceeded_message(&got, wire, 0) == 58);
+  equal_turnover_exceeded_message(&got, &sent);
+
+  for (size_t i = 0; i < 58; i++) { wire[i] = arbitrary(); }
+  assert(decode_turnover_exceeded_message(&got, wire, 0) == 58);
+  assert(encode_turnover_exceeded_message(&got, again, 0) == 58);
+  for (size_t i = 0; i < 58; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Sec Info 1: 30 bytes ---------------------------------------------------- */
+
+/* SecInfo1 */
+typedef struct {
+  uint8_t instrument_name[6];  /* bytes 0 to 5 */
+  uint8_t symbol[10];          /* bytes 6 to 15 */
+  uint8_t series[2];           /* bytes 16 to 17 */
+  uint8_t expiry_date[4];      /* bytes 18 to 21 */
+  uint8_t strike_price[4];     /* bytes 22 to 25 */
+  uint8_t option_type[2];      /* bytes 26 to 27 */
+  uint8_t ca_level[2];         /* bytes 28 to 29 */
+} SecInfo1;
+
+/* any Sec Info 1 at all: every byte one the checker chooses */
+static void any_sec_info1(SecInfo1 *record) {
+  for (size_t i = 0; i < 6; i++) { record->instrument_name[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->symbol[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->series[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->expiry_date[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->strike_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->option_type[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ca_level[i] = arbitrary(); }
+}
+
+/* Sec Info 1 to the wire: 30 bytes from at, returning where the next byte goes */
+static size_t encode_sec_info1(const SecInfo1 *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->instrument_name[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->symbol[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->series[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->expiry_date[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->strike_price[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->option_type[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ca_level[i]; }
+
+  return at;
+}
+
+/* Sec Info 1 off the wire: 30 bytes from at, returning where the next byte lies */
+static size_t decode_sec_info1(SecInfo1 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { record->instrument_name[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->symbol[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->series[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->expiry_date[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->strike_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->option_type[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ca_level[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Sec Info 1 is what was written, byte for byte */
+static void equal_sec_info1(const SecInfo1 *read, const SecInfo1 *written) {
+  for (size_t i = 0; i < 6; i++) { assert(read->instrument_name[i] == written->instrument_name[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->symbol[i] == written->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->series[i] == written->series[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->expiry_date[i] == written->expiry_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->strike_price[i] == written->strike_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->option_type[i] == written->option_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ca_level[i] == written->ca_level[i]); }
+}
+
+/* Sec Info 1: written and read back, then read and written back */
+static void check_sec_info1(void) {
+  SecInfo1 sent;
+  SecInfo1 got;
+  uint8_t wire[30];
+  uint8_t again[30];
+
+  any_sec_info1(&sent);
+  assert(encode_sec_info1(&sent, wire, 0) == 30);
+  assert(decode_sec_info1(&got, wire, 0) == 30);
+  equal_sec_info1(&got, &sent);
+
+  for (size_t i = 0; i < 30; i++) { wire[i] = arbitrary(); }
+  assert(decode_sec_info1(&got, wire, 0) == 30);
+  assert(encode_sec_info1(&got, again, 0) == 30);
+  for (size_t i = 0; i < 30; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Sec Info 2: 30 bytes ---------------------------------------------------- */
+
+/* SecInfo2 */
+typedef struct {
+  uint8_t instrument_name[6];  /* bytes 0 to 5 */
+  uint8_t symbol[10];          /* bytes 6 to 15 */
+  uint8_t series[2];           /* bytes 16 to 17 */
+  uint8_t expiry_date[4];      /* bytes 18 to 21 */
+  uint8_t strike_price[4];     /* bytes 22 to 25 */
+  uint8_t option_type[2];      /* bytes 26 to 27 */
+  uint8_t ca_level[2];         /* bytes 28 to 29 */
+} SecInfo2;
+
+/* any Sec Info 2 at all: every byte one the checker chooses */
+static void any_sec_info2(SecInfo2 *record) {
+  for (size_t i = 0; i < 6; i++) { record->instrument_name[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->symbol[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->series[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->expiry_date[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->strike_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->option_type[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ca_level[i] = arbitrary(); }
+}
+
+/* Sec Info 2 to the wire: 30 bytes from at, returning where the next byte goes */
+static size_t encode_sec_info2(const SecInfo2 *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->instrument_name[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->symbol[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->series[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->expiry_date[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->strike_price[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->option_type[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ca_level[i]; }
+
+  return at;
+}
+
+/* Sec Info 2 off the wire: 30 bytes from at, returning where the next byte lies */
+static size_t decode_sec_info2(SecInfo2 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { record->instrument_name[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->symbol[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->series[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->expiry_date[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->strike_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->option_type[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ca_level[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Sec Info 2 is what was written, byte for byte */
+static void equal_sec_info2(const SecInfo2 *read, const SecInfo2 *written) {
+  for (size_t i = 0; i < 6; i++) { assert(read->instrument_name[i] == written->instrument_name[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->symbol[i] == written->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->series[i] == written->series[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->expiry_date[i] == written->expiry_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->strike_price[i] == written->strike_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->option_type[i] == written->option_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ca_level[i] == written->ca_level[i]); }
+}
+
+/* Sec Info 2: written and read back, then read and written back */
+static void check_sec_info2(void) {
+  SecInfo2 sent;
+  SecInfo2 got;
+  uint8_t wire[30];
+  uint8_t again[30];
+
+  any_sec_info2(&sent);
+  assert(encode_sec_info2(&sent, wire, 0) == 30);
+  assert(decode_sec_info2(&got, wire, 0) == 30);
+  equal_sec_info2(&got, &sent);
+
+  for (size_t i = 0; i < 30; i++) { wire[i] = arbitrary(); }
+  assert(decode_sec_info2(&got, wire, 0) == 30);
+  assert(encode_sec_info2(&got, again, 0) == 30);
+  for (size_t i = 0; i < 30; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- St Market Status: 8 bytes ----------------------------------------------- */
+
+/* ST_MARKET_STATUS */
+typedef struct {
+  uint8_t market_status_normal[2];   /* bytes 0 to 1 */
+  uint8_t market_status_oddlot[2];   /* bytes 2 to 3 */
+  uint8_t market_status_spot[2];     /* bytes 4 to 5 */
+  uint8_t market_status_auction[2];  /* bytes 6 to 7 */
+} StMarketStatus;
+
+/* any St Market Status at all: every byte one the checker chooses */
+static void any_st_market_status(StMarketStatus *record) {
+  for (size_t i = 0; i < 2; i++) { record->market_status_normal[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->market_status_oddlot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->market_status_spot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->market_status_auction[i] = arbitrary(); }
+}
+
+/* St Market Status to the wire: 8 bytes from at, returning where the next byte goes */
+static size_t encode_st_market_status(const StMarketStatus *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_status_normal[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_status_oddlot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_status_spot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_status_auction[i]; }
+
+  return at;
+}
+
+/* St Market Status off the wire: 8 bytes from at, returning where the next byte lies */
+static size_t decode_st_market_status(StMarketStatus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->market_status_normal[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->market_status_oddlot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->market_status_spot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->market_status_auction[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of St Market Status is what was written, byte for byte */
+static void equal_st_market_status(const StMarketStatus *read, const StMarketStatus *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->market_status_normal[i] == written->market_status_normal[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->market_status_oddlot[i] == written->market_status_oddlot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->market_status_spot[i] == written->market_status_spot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->market_status_auction[i] == written->market_status_auction[i]); }
+}
+
+/* St Market Status: written and read back, then read and written back */
+static void check_st_market_status(void) {
+  StMarketStatus sent;
+  StMarketStatus got;
+  uint8_t wire[8];
+  uint8_t again[8];
+
+  any_st_market_status(&sent);
+  assert(encode_st_market_status(&sent, wire, 0) == 8);
+  assert(decode_st_market_status(&got, wire, 0) == 8);
+  equal_st_market_status(&got, &sent);
+
+  for (size_t i = 0; i < 8; i++) { wire[i] = arbitrary(); }
+  assert(decode_st_market_status(&got, wire, 0) == 8);
+  assert(encode_st_market_status(&got, again, 0) == 8);
+  for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- St Ex Market Status: 8 bytes -------------------------------------------- */
+
+/* ST_EX_MARKET_STATUS */
+typedef struct {
+  uint8_t ex_market_status_normal[2];   /* bytes 0 to 1 */
+  uint8_t ex_market_status_oddlot[2];   /* bytes 2 to 3 */
+  uint8_t ex_market_status_spot[2];     /* bytes 4 to 5 */
+  uint8_t ex_market_status_auction[2];  /* bytes 6 to 7 */
+} StExMarketStatus;
+
+/* any St Ex Market Status at all: every byte one the checker chooses */
+static void any_st_ex_market_status(StExMarketStatus *record) {
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_normal[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_oddlot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_spot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_auction[i] = arbitrary(); }
+}
+
+/* St Ex Market Status to the wire: 8 bytes from at, returning where the next byte goes */
+static size_t encode_st_ex_market_status(const StExMarketStatus *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ex_market_status_normal[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ex_market_status_oddlot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ex_market_status_spot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ex_market_status_auction[i]; }
+
+  return at;
+}
+
+/* St Ex Market Status off the wire: 8 bytes from at, returning where the next byte lies */
+static size_t decode_st_ex_market_status(StExMarketStatus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_normal[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_oddlot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_spot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ex_market_status_auction[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of St Ex Market Status is what was written, byte for byte */
+static void equal_st_ex_market_status(const StExMarketStatus *read, const StExMarketStatus *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->ex_market_status_normal[i] == written->ex_market_status_normal[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ex_market_status_oddlot[i] == written->ex_market_status_oddlot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ex_market_status_spot[i] == written->ex_market_status_spot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ex_market_status_auction[i] == written->ex_market_status_auction[i]); }
+}
+
+/* St Ex Market Status: written and read back, then read and written back */
+static void check_st_ex_market_status(void) {
+  StExMarketStatus sent;
+  StExMarketStatus got;
+  uint8_t wire[8];
+  uint8_t again[8];
+
+  any_st_ex_market_status(&sent);
+  assert(encode_st_ex_market_status(&sent, wire, 0) == 8);
+  assert(decode_st_ex_market_status(&got, wire, 0) == 8);
+  equal_st_ex_market_status(&got, &sent);
+
+  for (size_t i = 0; i < 8; i++) { wire[i] = arbitrary(); }
+  assert(decode_st_ex_market_status(&got, wire, 0) == 8);
+  assert(encode_st_ex_market_status(&got, again, 0) == 8);
+  for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- St Pl Market Status: 8 bytes -------------------------------------------- */
+
+/* ST_PL_MARKET_STATUS */
+typedef struct {
+  uint8_t pl_market_status_normal[2];   /* bytes 0 to 1 */
+  uint8_t pl_market_status_oddlot[2];   /* bytes 2 to 3 */
+  uint8_t pl_market_status_spot[2];     /* bytes 4 to 5 */
+  uint8_t pl_market_status_auction[2];  /* bytes 6 to 7 */
+} StPlMarketStatus;
+
+/* any St Pl Market Status at all: every byte one the checker chooses */
+static void any_st_pl_market_status(StPlMarketStatus *record) {
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_normal[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_oddlot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_spot[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_auction[i] = arbitrary(); }
+}
+
+/* St Pl Market Status to the wire: 8 bytes from at, returning where the next byte goes */
+static size_t encode_st_pl_market_status(const StPlMarketStatus *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->pl_market_status_normal[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->pl_market_status_oddlot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->pl_market_status_spot[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->pl_market_status_auction[i]; }
+
+  return at;
+}
+
+/* St Pl Market Status off the wire: 8 bytes from at, returning where the next byte lies */
+static size_t decode_st_pl_market_status(StPlMarketStatus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_normal[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_oddlot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_spot[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->pl_market_status_auction[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of St Pl Market Status is what was written, byte for byte */
+static void equal_st_pl_market_status(const StPlMarketStatus *read, const StPlMarketStatus *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->pl_market_status_normal[i] == written->pl_market_status_normal[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->pl_market_status_oddlot[i] == written->pl_market_status_oddlot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->pl_market_status_spot[i] == written->pl_market_status_spot[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->pl_market_status_auction[i] == written->pl_market_status_auction[i]); }
+}
+
+/* St Pl Market Status: written and read back, then read and written back */
+static void check_st_pl_market_status(void) {
+  StPlMarketStatus sent;
+  StPlMarketStatus got;
+  uint8_t wire[8];
+  uint8_t again[8];
+
+  any_st_pl_market_status(&sent);
+  assert(encode_st_pl_market_status(&sent, wire, 0) == 8);
+  assert(decode_st_pl_market_status(&got, wire, 0) == 8);
+  equal_st_pl_market_status(&got, &sent);
+
+  for (size_t i = 0; i < 8; i++) { wire[i] = arbitrary(); }
+  assert(decode_st_pl_market_status(&got, wire, 0) == 8);
+  assert(encode_st_pl_market_status(&got, again, 0) == 8);
+  for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- What esbmc checks ------------------------------------------------------- */
 
 /* every record of the protocol, each on its own buffers */
@@ -579,6 +977,12 @@ static void checks(void) {
   check_instrument_master_change_message();
   check_participant_master_change_message();
   check_turnover_limit_exceeded_body();
+  check_turnover_exceeded_message();
+  check_sec_info1();
+  check_sec_info2();
+  check_st_market_status();
+  check_st_ex_market_status();
+  check_st_pl_market_status();
 }
 
 int main(void) {

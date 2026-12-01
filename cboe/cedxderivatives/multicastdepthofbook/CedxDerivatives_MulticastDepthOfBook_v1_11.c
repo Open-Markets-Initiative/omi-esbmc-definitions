@@ -641,23 +641,23 @@ static void check_order_executed_at_price_size_message(void) {
 
 /* Reduce Size messages are sent when a visible order on the Cboe book is partially reduced. */
 typedef struct {
-  uint8_t time_offset[4];              /* bytes 0 to 3 */
-  uint8_t order_id[8];                 /* bytes 4 to 11 */
-  uint8_t canceled_contracts_long[4];  /* bytes 12 to 15 */
+  uint8_t time_offset[4];               /* bytes 0 to 3 */
+  uint8_t order_id[8];                  /* bytes 4 to 11 */
+  uint8_t cancelled_contracts_long[4];  /* bytes 12 to 15 */
 } ReduceSizeLongMessage;
 
 /* any Reduce Size Long Message at all: every byte one the checker chooses */
 static void any_reduce_size_long_message(ReduceSizeLongMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->canceled_contracts_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_contracts_long[i] = arbitrary(); }
 }
 
 /* Reduce Size Long Message to the wire: 16 bytes from at, returning where the next byte goes */
 static size_t encode_reduce_size_long_message(const ReduceSizeLongMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->canceled_contracts_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cancelled_contracts_long[i]; }
 
   return at;
 }
@@ -666,7 +666,7 @@ static size_t encode_reduce_size_long_message(const ReduceSizeLongMessage *recor
 static size_t decode_reduce_size_long_message(ReduceSizeLongMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->canceled_contracts_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_contracts_long[i] = wire[at++]; }
 
   return at;
 }
@@ -675,7 +675,7 @@ static size_t decode_reduce_size_long_message(ReduceSizeLongMessage *record, con
 static void equal_reduce_size_long_message(const ReduceSizeLongMessage *read, const ReduceSizeLongMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->canceled_contracts_long[i] == written->canceled_contracts_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cancelled_contracts_long[i] == written->cancelled_contracts_long[i]); }
 }
 
 /* Reduce Size Long Message: written and read back, then read and written back */
@@ -700,23 +700,23 @@ static void check_reduce_size_long_message(void) {
 
 /* Reduce Size messages are sent when a visible order on the Cboe book is partially reduced */
 typedef struct {
-  uint8_t time_offset[4];               /* bytes 0 to 3 */
-  uint8_t order_id[8];                  /* bytes 4 to 11 */
-  uint8_t canceled_contracts_short[2];  /* bytes 12 to 13 */
+  uint8_t time_offset[4];                /* bytes 0 to 3 */
+  uint8_t order_id[8];                   /* bytes 4 to 11 */
+  uint8_t cancelled_contracts_short[2];  /* bytes 12 to 13 */
 } ReduceSizeShortMessage;
 
 /* any Reduce Size Short Message at all: every byte one the checker chooses */
 static void any_reduce_size_short_message(ReduceSizeShortMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->canceled_contracts_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->cancelled_contracts_short[i] = arbitrary(); }
 }
 
 /* Reduce Size Short Message to the wire: 14 bytes from at, returning where the next byte goes */
 static size_t encode_reduce_size_short_message(const ReduceSizeShortMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->canceled_contracts_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->cancelled_contracts_short[i]; }
 
   return at;
 }
@@ -725,7 +725,7 @@ static size_t encode_reduce_size_short_message(const ReduceSizeShortMessage *rec
 static size_t decode_reduce_size_short_message(ReduceSizeShortMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->canceled_contracts_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->cancelled_contracts_short[i] = wire[at++]; }
 
   return at;
 }
@@ -734,7 +734,7 @@ static size_t decode_reduce_size_short_message(ReduceSizeShortMessage *record, c
 static void equal_reduce_size_short_message(const ReduceSizeShortMessage *read, const ReduceSizeShortMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->canceled_contracts_short[i] == written->canceled_contracts_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->cancelled_contracts_short[i] == written->cancelled_contracts_short[i]); }
 }
 
 /* Reduce Size Short Message: written and read back, then read and written back */

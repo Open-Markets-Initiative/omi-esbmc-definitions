@@ -23,6 +23,7 @@
  *   - the dispatch that chooses a message by its type
  *   - a run counted by a field
  *   - a field of no fixed width
+ *   - a field present only on a condition
  *   - a length prefix framing what follows
  *
  * License: MIT No Attribution
@@ -2778,90 +2779,6 @@ static void check_sequence_acknowledgement_message(void) {
   for (size_t i = 0; i < 26; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Participant Input Warning Message: 42 bytes ----------------------------- */
-
-/* Participant Input Warning Message (aW). Sent when an inbound quote message would exceed odd-lot price-level limits. Carries the unprocessed price levels as attachments whose form is selected by olAttachmenType (2=Short, 3=Long, 5=ADF MPID). The attached price levels are not enumerated as Pdf.xml groups in this version — extend in a follow-up release when the loader's value-gated Optional rules are wired through Edits.xml. */
-typedef struct {
-  uint8_t orig[2];                 /* bytes 0 to 1 */
-  uint8_t sip_time[8];             /* bytes 2 to 9 */
-  uint8_t feed_sequence[8];        /* bytes 10 to 17 */
-  uint8_t part_token[8];           /* bytes 18 to 25 */
-  uint8_t warning_code[2];         /* bytes 26 to 27 */
-  uint8_t symbol_long[11];         /* bytes 28 to 38 */
-  uint8_t ol_attachmen_type;       /* byte 39 */
-  uint8_t ol_attachment_count[2];  /* bytes 40 to 41 */
-} ParticipantInputWarningMessage;
-
-/* any Participant Input Warning Message at all: every byte one the checker chooses */
-static void any_participant_input_warning_message(ParticipantInputWarningMessage *record) {
-  for (size_t i = 0; i < 2; i++) { record->orig[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->sip_time[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->feed_sequence[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->part_token[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->warning_code[i] = arbitrary(); }
-  for (size_t i = 0; i < 11; i++) { record->symbol_long[i] = arbitrary(); }
-  record->ol_attachmen_type = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->ol_attachment_count[i] = arbitrary(); }
-}
-
-/* Participant Input Warning Message to the wire: 42 bytes from at, returning where the next byte goes */
-static size_t encode_participant_input_warning_message(const ParticipantInputWarningMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->orig[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sip_time[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->feed_sequence[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->part_token[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->warning_code[i]; }
-  for (size_t i = 0; i < 11; i++) { wire[at++] = record->symbol_long[i]; }
-  wire[at++] = record->ol_attachmen_type;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ol_attachment_count[i]; }
-
-  return at;
-}
-
-/* Participant Input Warning Message off the wire: 42 bytes from at, returning where the next byte lies */
-static size_t decode_participant_input_warning_message(ParticipantInputWarningMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 2; i++) { record->orig[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->sip_time[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->feed_sequence[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->part_token[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->warning_code[i] = wire[at++]; }
-  for (size_t i = 0; i < 11; i++) { record->symbol_long[i] = wire[at++]; }
-  record->ol_attachmen_type = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->ol_attachment_count[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Participant Input Warning Message is what was written, byte for byte */
-static void equal_participant_input_warning_message(const ParticipantInputWarningMessage *read, const ParticipantInputWarningMessage *written) {
-  for (size_t i = 0; i < 2; i++) { assert(read->orig[i] == written->orig[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->sip_time[i] == written->sip_time[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->feed_sequence[i] == written->feed_sequence[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->part_token[i] == written->part_token[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->warning_code[i] == written->warning_code[i]); }
-  for (size_t i = 0; i < 11; i++) { assert(read->symbol_long[i] == written->symbol_long[i]); }
-  assert(read->ol_attachmen_type == written->ol_attachmen_type);
-  for (size_t i = 0; i < 2; i++) { assert(read->ol_attachment_count[i] == written->ol_attachment_count[i]); }
-}
-
-/* Participant Input Warning Message: written and read back, then read and written back */
-static void check_participant_input_warning_message(void) {
-  ParticipantInputWarningMessage sent;
-  ParticipantInputWarningMessage got;
-  uint8_t wire[42];
-  uint8_t again[42];
-
-  any_participant_input_warning_message(&sent);
-  assert(encode_participant_input_warning_message(&sent, wire, 0) == 42);
-  assert(decode_participant_input_warning_message(&got, wire, 0) == 42);
-  equal_participant_input_warning_message(&got, &sent);
-
-  for (size_t i = 0; i < 42; i++) { wire[i] = arbitrary(); }
-  assert(decode_participant_input_warning_message(&got, wire, 0) == 42);
-  assert(encode_participant_input_warning_message(&got, again, 0) == 42);
-  for (size_t i = 0; i < 42; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Start Of Day Message: 10 bytes ------------------------------------------ */
 
 /* Start Of Day Message (cE). SIP signals it is open and ready to receive messages from participants. */
@@ -3212,7 +3129,6 @@ static void checks(void) {
   check_return_market_closed_message();
   check_reject_message();
   check_sequence_acknowledgement_message();
-  check_participant_input_warning_message();
   check_start_of_day_message();
   check_end_of_day_message();
   check_sequence_inquiry_response_message();

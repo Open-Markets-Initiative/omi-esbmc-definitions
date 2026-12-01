@@ -2087,26 +2087,34 @@ static void check_prior_day_trade_cancel_error_message(void) {
   for (size_t i = 0; i < 64; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Fractional Prior Day Trade Correction Message: 67 bytes ----------------- */
+/* ---- Fractional Prior Day Trade Correction Message: 99 bytes ----------------- */
 
 /* Used to correct a transaction originally reported on a trading day earlier than the current trading day. Volume is represented as a fractional value */
 typedef struct {
-  uint8_t participant_id;                                  /* byte 0 */
-  Timestamp1 timestamp_1;                                  /* bytes 1 to 8 */
-  uint8_t message_id;                                      /* byte 9 */
-  uint8_t transaction_id[4];                               /* bytes 10 to 13 */
-  uint8_t participant_reference_number[8];                 /* bytes 14 to 21 */
-  uint8_t security_symbol[11];                             /* bytes 22 to 32 */
-  uint8_t instrument_type;                                 /* byte 33 */
-  SaleCondition4 sale_condition_4;                         /* bytes 34 to 37 */
-  uint8_t trade_price[8];                                  /* bytes 38 to 45 */
-  uint8_t fractional_trade_volume[8];                      /* bytes 46 to 53 */
-  uint8_t sellers_sale_days;                               /* byte 54 */
-  uint8_t stop_stock_indicator;                            /* byte 55 */
-  uint8_t trade_through_exempt_indicator;                  /* byte 56 */
-  uint8_t short_sale_restriction_indicator;                /* byte 57 */
-  uint8_t trade_reporting_facility_id;                     /* byte 58 */
-  PriorDayTradeDateAndTime prior_day_trade_date_and_time;  /* bytes 59 to 66 */
+  uint8_t participant_id;                                                     /* byte 0 */
+  Timestamp1 timestamp_1;                                                     /* bytes 1 to 8 */
+  uint8_t message_id;                                                         /* byte 9 */
+  uint8_t transaction_id[4];                                                  /* bytes 10 to 13 */
+  uint8_t participant_reference_number[8];                                    /* bytes 14 to 21 */
+  uint8_t security_symbol[11];                                                /* bytes 22 to 32 */
+  uint8_t instrument_type;                                                    /* byte 33 */
+  uint8_t corrected_sale_condition[4];                                        /* bytes 34 to 37 */
+  uint8_t corrected_trade_price[8];                                           /* bytes 38 to 45 */
+  uint8_t corrected_fractional_trade_volume[8];                               /* bytes 46 to 53 */
+  uint8_t corrected_sellers_sale_days;                                        /* byte 54 */
+  uint8_t corrected_stop_stock_indicator;                                     /* byte 55 */
+  uint8_t corrected_trade_through_exempt_indicator;                           /* byte 56 */
+  uint8_t corrected_short_sale_restriction_indicator;                         /* byte 57 */
+  CorrectedPriorDayTradeDateAndTime corrected_prior_day_trade_date_and_time;  /* bytes 58 to 65 */
+  uint8_t trade_reporting_facility_id;                                        /* byte 66 */
+  uint8_t original_sale_condition[4];                                         /* bytes 67 to 70 */
+  uint8_t original_trade_price[8];                                            /* bytes 71 to 78 */
+  uint8_t original_fractional_trade_volume[8];                                /* bytes 79 to 86 */
+  uint8_t original_sellers_sale_days;                                         /* byte 87 */
+  uint8_t original_stop_stock_indicator;                                      /* byte 88 */
+  uint8_t original_trade_through_exempt_indicator;                            /* byte 89 */
+  uint8_t original_short_sale_restriction_indicator;                          /* byte 90 */
+  OriginalPriorDayTradeDateAndTime original_prior_day_trade_date_and_time;    /* bytes 91 to 98 */
 } FractionalPriorDayTradeCorrectionMessage;
 
 /* any Fractional Prior Day Trade Correction Message at all: every byte one the checker chooses */
@@ -2118,18 +2126,26 @@ static void any_fractional_prior_day_trade_correction_message(FractionalPriorDay
   for (size_t i = 0; i < 8; i++) { record->participant_reference_number[i] = arbitrary(); }
   for (size_t i = 0; i < 11; i++) { record->security_symbol[i] = arbitrary(); }
   record->instrument_type = arbitrary();
-  any_sale_condition4(&record->sale_condition_4);
-  for (size_t i = 0; i < 8; i++) { record->trade_price[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->fractional_trade_volume[i] = arbitrary(); }
-  record->sellers_sale_days = arbitrary();
-  record->stop_stock_indicator = arbitrary();
-  record->trade_through_exempt_indicator = arbitrary();
-  record->short_sale_restriction_indicator = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->corrected_sale_condition[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->corrected_trade_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->corrected_fractional_trade_volume[i] = arbitrary(); }
+  record->corrected_sellers_sale_days = arbitrary();
+  record->corrected_stop_stock_indicator = arbitrary();
+  record->corrected_trade_through_exempt_indicator = arbitrary();
+  record->corrected_short_sale_restriction_indicator = arbitrary();
+  any_corrected_prior_day_trade_date_and_time(&record->corrected_prior_day_trade_date_and_time);
   record->trade_reporting_facility_id = arbitrary();
-  any_prior_day_trade_date_and_time(&record->prior_day_trade_date_and_time);
+  for (size_t i = 0; i < 4; i++) { record->original_sale_condition[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->original_trade_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->original_fractional_trade_volume[i] = arbitrary(); }
+  record->original_sellers_sale_days = arbitrary();
+  record->original_stop_stock_indicator = arbitrary();
+  record->original_trade_through_exempt_indicator = arbitrary();
+  record->original_short_sale_restriction_indicator = arbitrary();
+  any_original_prior_day_trade_date_and_time(&record->original_prior_day_trade_date_and_time);
 }
 
-/* Fractional Prior Day Trade Correction Message to the wire: 67 bytes from at, returning where the next byte goes */
+/* Fractional Prior Day Trade Correction Message to the wire: 99 bytes from at, returning where the next byte goes */
 static size_t encode_fractional_prior_day_trade_correction_message(const FractionalPriorDayTradeCorrectionMessage *record, uint8_t *wire, size_t at) {
   wire[at++] = record->participant_id;
   at = encode_timestamp1(&record->timestamp_1, wire, at);
@@ -2138,20 +2154,28 @@ static size_t encode_fractional_prior_day_trade_correction_message(const Fractio
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->participant_reference_number[i]; }
   for (size_t i = 0; i < 11; i++) { wire[at++] = record->security_symbol[i]; }
   wire[at++] = record->instrument_type;
-  at = encode_sale_condition4(&record->sale_condition_4, wire, at);
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->trade_price[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->fractional_trade_volume[i]; }
-  wire[at++] = record->sellers_sale_days;
-  wire[at++] = record->stop_stock_indicator;
-  wire[at++] = record->trade_through_exempt_indicator;
-  wire[at++] = record->short_sale_restriction_indicator;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->corrected_sale_condition[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->corrected_trade_price[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->corrected_fractional_trade_volume[i]; }
+  wire[at++] = record->corrected_sellers_sale_days;
+  wire[at++] = record->corrected_stop_stock_indicator;
+  wire[at++] = record->corrected_trade_through_exempt_indicator;
+  wire[at++] = record->corrected_short_sale_restriction_indicator;
+  at = encode_corrected_prior_day_trade_date_and_time(&record->corrected_prior_day_trade_date_and_time, wire, at);
   wire[at++] = record->trade_reporting_facility_id;
-  at = encode_prior_day_trade_date_and_time(&record->prior_day_trade_date_and_time, wire, at);
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->original_sale_condition[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->original_trade_price[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->original_fractional_trade_volume[i]; }
+  wire[at++] = record->original_sellers_sale_days;
+  wire[at++] = record->original_stop_stock_indicator;
+  wire[at++] = record->original_trade_through_exempt_indicator;
+  wire[at++] = record->original_short_sale_restriction_indicator;
+  at = encode_original_prior_day_trade_date_and_time(&record->original_prior_day_trade_date_and_time, wire, at);
 
   return at;
 }
 
-/* Fractional Prior Day Trade Correction Message off the wire: 67 bytes from at, returning where the next byte lies */
+/* Fractional Prior Day Trade Correction Message off the wire: 99 bytes from at, returning where the next byte lies */
 static size_t decode_fractional_prior_day_trade_correction_message(FractionalPriorDayTradeCorrectionMessage *record, const uint8_t *wire, size_t at) {
   record->participant_id = wire[at++];
   at = decode_timestamp1(&record->timestamp_1, wire, at);
@@ -2160,15 +2184,23 @@ static size_t decode_fractional_prior_day_trade_correction_message(FractionalPri
   for (size_t i = 0; i < 8; i++) { record->participant_reference_number[i] = wire[at++]; }
   for (size_t i = 0; i < 11; i++) { record->security_symbol[i] = wire[at++]; }
   record->instrument_type = wire[at++];
-  at = decode_sale_condition4(&record->sale_condition_4, wire, at);
-  for (size_t i = 0; i < 8; i++) { record->trade_price[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->fractional_trade_volume[i] = wire[at++]; }
-  record->sellers_sale_days = wire[at++];
-  record->stop_stock_indicator = wire[at++];
-  record->trade_through_exempt_indicator = wire[at++];
-  record->short_sale_restriction_indicator = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->corrected_sale_condition[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->corrected_trade_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->corrected_fractional_trade_volume[i] = wire[at++]; }
+  record->corrected_sellers_sale_days = wire[at++];
+  record->corrected_stop_stock_indicator = wire[at++];
+  record->corrected_trade_through_exempt_indicator = wire[at++];
+  record->corrected_short_sale_restriction_indicator = wire[at++];
+  at = decode_corrected_prior_day_trade_date_and_time(&record->corrected_prior_day_trade_date_and_time, wire, at);
   record->trade_reporting_facility_id = wire[at++];
-  at = decode_prior_day_trade_date_and_time(&record->prior_day_trade_date_and_time, wire, at);
+  for (size_t i = 0; i < 4; i++) { record->original_sale_condition[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->original_trade_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->original_fractional_trade_volume[i] = wire[at++]; }
+  record->original_sellers_sale_days = wire[at++];
+  record->original_stop_stock_indicator = wire[at++];
+  record->original_trade_through_exempt_indicator = wire[at++];
+  record->original_short_sale_restriction_indicator = wire[at++];
+  at = decode_original_prior_day_trade_date_and_time(&record->original_prior_day_trade_date_and_time, wire, at);
 
   return at;
 }
@@ -2182,33 +2214,41 @@ static void equal_fractional_prior_day_trade_correction_message(const Fractional
   for (size_t i = 0; i < 8; i++) { assert(read->participant_reference_number[i] == written->participant_reference_number[i]); }
   for (size_t i = 0; i < 11; i++) { assert(read->security_symbol[i] == written->security_symbol[i]); }
   assert(read->instrument_type == written->instrument_type);
-  equal_sale_condition4(&read->sale_condition_4, &written->sale_condition_4);
-  for (size_t i = 0; i < 8; i++) { assert(read->trade_price[i] == written->trade_price[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->fractional_trade_volume[i] == written->fractional_trade_volume[i]); }
-  assert(read->sellers_sale_days == written->sellers_sale_days);
-  assert(read->stop_stock_indicator == written->stop_stock_indicator);
-  assert(read->trade_through_exempt_indicator == written->trade_through_exempt_indicator);
-  assert(read->short_sale_restriction_indicator == written->short_sale_restriction_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(read->corrected_sale_condition[i] == written->corrected_sale_condition[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->corrected_trade_price[i] == written->corrected_trade_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->corrected_fractional_trade_volume[i] == written->corrected_fractional_trade_volume[i]); }
+  assert(read->corrected_sellers_sale_days == written->corrected_sellers_sale_days);
+  assert(read->corrected_stop_stock_indicator == written->corrected_stop_stock_indicator);
+  assert(read->corrected_trade_through_exempt_indicator == written->corrected_trade_through_exempt_indicator);
+  assert(read->corrected_short_sale_restriction_indicator == written->corrected_short_sale_restriction_indicator);
+  equal_corrected_prior_day_trade_date_and_time(&read->corrected_prior_day_trade_date_and_time, &written->corrected_prior_day_trade_date_and_time);
   assert(read->trade_reporting_facility_id == written->trade_reporting_facility_id);
-  equal_prior_day_trade_date_and_time(&read->prior_day_trade_date_and_time, &written->prior_day_trade_date_and_time);
+  for (size_t i = 0; i < 4; i++) { assert(read->original_sale_condition[i] == written->original_sale_condition[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->original_trade_price[i] == written->original_trade_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->original_fractional_trade_volume[i] == written->original_fractional_trade_volume[i]); }
+  assert(read->original_sellers_sale_days == written->original_sellers_sale_days);
+  assert(read->original_stop_stock_indicator == written->original_stop_stock_indicator);
+  assert(read->original_trade_through_exempt_indicator == written->original_trade_through_exempt_indicator);
+  assert(read->original_short_sale_restriction_indicator == written->original_short_sale_restriction_indicator);
+  equal_original_prior_day_trade_date_and_time(&read->original_prior_day_trade_date_and_time, &written->original_prior_day_trade_date_and_time);
 }
 
 /* Fractional Prior Day Trade Correction Message: written and read back, then read and written back */
 static void check_fractional_prior_day_trade_correction_message(void) {
   FractionalPriorDayTradeCorrectionMessage sent;
   FractionalPriorDayTradeCorrectionMessage got;
-  uint8_t wire[67];
-  uint8_t again[67];
+  uint8_t wire[99];
+  uint8_t again[99];
 
   any_fractional_prior_day_trade_correction_message(&sent);
-  assert(encode_fractional_prior_day_trade_correction_message(&sent, wire, 0) == 67);
-  assert(decode_fractional_prior_day_trade_correction_message(&got, wire, 0) == 67);
+  assert(encode_fractional_prior_day_trade_correction_message(&sent, wire, 0) == 99);
+  assert(decode_fractional_prior_day_trade_correction_message(&got, wire, 0) == 99);
   equal_fractional_prior_day_trade_correction_message(&got, &sent);
 
-  for (size_t i = 0; i < 67; i++) { wire[i] = arbitrary(); }
-  assert(decode_fractional_prior_day_trade_correction_message(&got, wire, 0) == 67);
-  assert(encode_fractional_prior_day_trade_correction_message(&got, again, 0) == 67);
-  for (size_t i = 0; i < 67; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 99; i++) { wire[i] = arbitrary(); }
+  assert(decode_fractional_prior_day_trade_correction_message(&got, wire, 0) == 99);
+  assert(encode_fractional_prior_day_trade_correction_message(&got, again, 0) == 99);
+  for (size_t i = 0; i < 99; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Fractional Prior Day Trade Message: 67 bytes ---------------------------- */

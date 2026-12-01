@@ -20,6 +20,7 @@
  *
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
+ *   - a field read in bits
  *   - a field present only on a condition
  *
  * License: MIT No Attribution
@@ -887,80 +888,6 @@ static void check_consolidated_symbol_clear_message(void) {
   for (size_t i = 0; i < 18; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Consolidated Trading Session Change Message: 19 bytes ------------------- */
-
-/* This message is sent on both the BBO feed and the Trades feed from the Arca market only. */
-typedef struct {
-  uint8_t source_time[4];     /* bytes 0 to 3 */
-  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
-  uint8_t symbol_index[4];    /* bytes 8 to 11 */
-  uint8_t symbol_seq_num[4];  /* bytes 12 to 15 */
-  uint8_t trade_session;      /* byte 16 */
-  uint8_t market_id[2];       /* bytes 17 to 18 */
-} ConsolidatedTradingSessionChangeMessage;
-
-/* any Consolidated Trading Session Change Message at all: every byte one the checker chooses */
-static void any_consolidated_trading_session_change_message(ConsolidatedTradingSessionChangeMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = arbitrary(); }
-  record->trade_session = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
-}
-
-/* Consolidated Trading Session Change Message to the wire: 19 bytes from at, returning where the next byte goes */
-static size_t encode_consolidated_trading_session_change_message(const ConsolidatedTradingSessionChangeMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_num[i]; }
-  wire[at++] = record->trade_session;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
-
-  return at;
-}
-
-/* Consolidated Trading Session Change Message off the wire: 19 bytes from at, returning where the next byte lies */
-static size_t decode_consolidated_trading_session_change_message(ConsolidatedTradingSessionChangeMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = wire[at++]; }
-  record->trade_session = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Consolidated Trading Session Change Message is what was written, byte for byte */
-static void equal_consolidated_trading_session_change_message(const ConsolidatedTradingSessionChangeMessage *read, const ConsolidatedTradingSessionChangeMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_num[i] == written->symbol_seq_num[i]); }
-  assert(read->trade_session == written->trade_session);
-  for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
-}
-
-/* Consolidated Trading Session Change Message: written and read back, then read and written back */
-static void check_consolidated_trading_session_change_message(void) {
-  ConsolidatedTradingSessionChangeMessage sent;
-  ConsolidatedTradingSessionChangeMessage got;
-  uint8_t wire[19];
-  uint8_t again[19];
-
-  any_consolidated_trading_session_change_message(&sent);
-  assert(encode_consolidated_trading_session_change_message(&sent, wire, 0) == 19);
-  assert(decode_consolidated_trading_session_change_message(&got, wire, 0) == 19);
-  equal_consolidated_trading_session_change_message(&got, &sent);
-
-  for (size_t i = 0; i < 19; i++) { wire[i] = arbitrary(); }
-  assert(decode_consolidated_trading_session_change_message(&got, wire, 0) == 19);
-  assert(encode_consolidated_trading_session_change_message(&got, again, 0) == 19);
-  for (size_t i = 0; i < 19; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Consolidated Security Status Message: 42 bytes -------------------------- */
 
 /* This message informs clients of changes in the status of a specific security, such as Trading Halts, Short Sale Restriction state changes, etc. */
@@ -1749,7 +1676,6 @@ static void checks(void) {
   check_refresh_request_message();
   check_message_unavailable_message();
   check_consolidated_symbol_clear_message();
-  check_consolidated_trading_session_change_message();
   check_consolidated_security_status_message();
   check_bqt_message();
   check_consolidated_single_sided_quote_message();

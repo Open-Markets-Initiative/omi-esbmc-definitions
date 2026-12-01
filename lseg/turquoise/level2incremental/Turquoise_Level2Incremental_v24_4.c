@@ -778,7 +778,7 @@ typedef struct {
   uint8_t total_executed_quantity[8];         /* bytes 34 to 41 */
   uint8_t total_hidden_executed_quantity[8];  /* bytes 42 to 49 */
   uint8_t deleted_order_quantity[8];          /* bytes 50 to 57 */
-  uint8_t side;                               /* byte 58 */
+  uint8_t trade_summary_side;                 /* byte 58 */
   uint8_t best_bid_size[8];                   /* bytes 59 to 66 */
   uint8_t best_bid_price[8];                  /* bytes 67 to 74 */
   uint8_t best_offer_size[8];                 /* bytes 75 to 82 */
@@ -795,7 +795,7 @@ static void any_trade_summary_message(TradeSummaryMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->total_executed_quantity[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->total_hidden_executed_quantity[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->deleted_order_quantity[i] = arbitrary(); }
-  record->side = arbitrary();
+  record->trade_summary_side = arbitrary();
   for (size_t i = 0; i < 8; i++) { record->best_bid_size[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->best_bid_price[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->best_offer_size[i] = arbitrary(); }
@@ -812,7 +812,7 @@ static size_t encode_trade_summary_message(const TradeSummaryMessage *record, ui
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->total_executed_quantity[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->total_hidden_executed_quantity[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->deleted_order_quantity[i]; }
-  wire[at++] = record->side;
+  wire[at++] = record->trade_summary_side;
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->best_bid_size[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->best_bid_price[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->best_offer_size[i]; }
@@ -831,7 +831,7 @@ static size_t decode_trade_summary_message(TradeSummaryMessage *record, const ui
   for (size_t i = 0; i < 8; i++) { record->total_executed_quantity[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->total_hidden_executed_quantity[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->deleted_order_quantity[i] = wire[at++]; }
-  record->side = wire[at++];
+  record->trade_summary_side = wire[at++];
   for (size_t i = 0; i < 8; i++) { record->best_bid_size[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->best_bid_price[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->best_offer_size[i] = wire[at++]; }
@@ -850,7 +850,7 @@ static void equal_trade_summary_message(const TradeSummaryMessage *read, const T
   for (size_t i = 0; i < 8; i++) { assert(read->total_executed_quantity[i] == written->total_executed_quantity[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->total_hidden_executed_quantity[i] == written->total_hidden_executed_quantity[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->deleted_order_quantity[i] == written->deleted_order_quantity[i]); }
-  assert(read->side == written->side);
+  assert(read->trade_summary_side == written->trade_summary_side);
   for (size_t i = 0; i < 8; i++) { assert(read->best_bid_size[i] == written->best_bid_size[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->best_bid_price[i] == written->best_bid_price[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->best_offer_size[i] == written->best_offer_size[i]); }

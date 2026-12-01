@@ -1286,7 +1286,7 @@ typedef struct {
   uint8_t stock_locate[2];            /* bytes 0 to 1 */
   uint8_t timestamp[8];               /* bytes 2 to 9 */
   uint8_t order_reference_number[8];  /* bytes 10 to 17 */
-  uint8_t canceled_shares[4];         /* bytes 18 to 21 */
+  uint8_t cancelled_shares[4];        /* bytes 18 to 21 */
 } OrderCancelMessage;
 
 /* any Order Cancel Message at all: every byte one the checker chooses */
@@ -1294,7 +1294,7 @@ static void any_order_cancel_message(OrderCancelMessage *record) {
   for (size_t i = 0; i < 2; i++) { record->stock_locate[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->order_reference_number[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->canceled_shares[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_shares[i] = arbitrary(); }
 }
 
 /* Order Cancel Message to the wire: 22 bytes from at, returning where the next byte goes */
@@ -1302,7 +1302,7 @@ static size_t encode_order_cancel_message(const OrderCancelMessage *record, uint
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->stock_locate[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_reference_number[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->canceled_shares[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cancelled_shares[i]; }
 
   return at;
 }
@@ -1312,7 +1312,7 @@ static size_t decode_order_cancel_message(OrderCancelMessage *record, const uint
   for (size_t i = 0; i < 2; i++) { record->stock_locate[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->order_reference_number[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->canceled_shares[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cancelled_shares[i] = wire[at++]; }
 
   return at;
 }
@@ -1322,7 +1322,7 @@ static void equal_order_cancel_message(const OrderCancelMessage *read, const Ord
   for (size_t i = 0; i < 2; i++) { assert(read->stock_locate[i] == written->stock_locate[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->order_reference_number[i] == written->order_reference_number[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->canceled_shares[i] == written->canceled_shares[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cancelled_shares[i] == written->cancelled_shares[i]); }
 }
 
 /* Order Cancel Message: written and read back, then read and written back */

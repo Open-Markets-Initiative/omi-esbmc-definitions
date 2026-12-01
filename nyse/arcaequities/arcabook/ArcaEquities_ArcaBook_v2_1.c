@@ -339,7 +339,7 @@ typedef struct {
   uint8_t volume[4];              /* bytes 20 to 23 */
   uint8_t side;                   /* byte 24 */
   uint8_t order_idgtc_indicator;  /* byte 25 */
-  uint8_t reason_code;            /* byte 26 */
+  uint8_t modify_reason_code;     /* byte 26 */
 } ModifyOrderMessage;
 
 /* any Modify Order Message at all: every byte one the checker chooses */
@@ -352,7 +352,7 @@ static void any_modify_order_message(ModifyOrderMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
   record->side = arbitrary();
   record->order_idgtc_indicator = arbitrary();
-  record->reason_code = arbitrary();
+  record->modify_reason_code = arbitrary();
 }
 
 /* Modify Order Message to the wire: 27 bytes from at, returning where the next byte goes */
@@ -365,7 +365,7 @@ static size_t encode_modify_order_message(const ModifyOrderMessage *record, uint
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
   wire[at++] = record->side;
   wire[at++] = record->order_idgtc_indicator;
-  wire[at++] = record->reason_code;
+  wire[at++] = record->modify_reason_code;
 
   return at;
 }
@@ -380,7 +380,7 @@ static size_t decode_modify_order_message(ModifyOrderMessage *record, const uint
   for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
   record->side = wire[at++];
   record->order_idgtc_indicator = wire[at++];
-  record->reason_code = wire[at++];
+  record->modify_reason_code = wire[at++];
 
   return at;
 }
@@ -395,7 +395,7 @@ static void equal_modify_order_message(const ModifyOrderMessage *read, const Mod
   for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
   assert(read->side == written->side);
   assert(read->order_idgtc_indicator == written->order_idgtc_indicator);
-  assert(read->reason_code == written->reason_code);
+  assert(read->modify_reason_code == written->modify_reason_code);
 }
 
 /* Modify Order Message: written and read back, then read and written back */
@@ -426,7 +426,7 @@ typedef struct {
   uint8_t order_id[4];            /* bytes 12 to 15 */
   uint8_t side;                   /* byte 16 */
   uint8_t order_idgtc_indicator;  /* byte 17 */
-  uint8_t reason_code;            /* byte 18 */
+  uint8_t delete_reason_code;     /* byte 18 */
 } DeleteOrderMessage;
 
 /* any Delete Order Message at all: every byte one the checker chooses */
@@ -437,7 +437,7 @@ static void any_delete_order_message(DeleteOrderMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->order_id[i] = arbitrary(); }
   record->side = arbitrary();
   record->order_idgtc_indicator = arbitrary();
-  record->reason_code = arbitrary();
+  record->delete_reason_code = arbitrary();
 }
 
 /* Delete Order Message to the wire: 19 bytes from at, returning where the next byte goes */
@@ -448,7 +448,7 @@ static size_t encode_delete_order_message(const DeleteOrderMessage *record, uint
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_id[i]; }
   wire[at++] = record->side;
   wire[at++] = record->order_idgtc_indicator;
-  wire[at++] = record->reason_code;
+  wire[at++] = record->delete_reason_code;
 
   return at;
 }
@@ -461,7 +461,7 @@ static size_t decode_delete_order_message(DeleteOrderMessage *record, const uint
   for (size_t i = 0; i < 4; i++) { record->order_id[i] = wire[at++]; }
   record->side = wire[at++];
   record->order_idgtc_indicator = wire[at++];
-  record->reason_code = wire[at++];
+  record->delete_reason_code = wire[at++];
 
   return at;
 }
@@ -474,7 +474,7 @@ static void equal_delete_order_message(const DeleteOrderMessage *read, const Del
   for (size_t i = 0; i < 4; i++) { assert(read->order_id[i] == written->order_id[i]); }
   assert(read->side == written->side);
   assert(read->order_idgtc_indicator == written->order_idgtc_indicator);
-  assert(read->reason_code == written->reason_code);
+  assert(read->delete_reason_code == written->delete_reason_code);
 }
 
 /* Delete Order Message: written and read back, then read and written back */
@@ -506,7 +506,7 @@ typedef struct {
   uint8_t price[4];               /* bytes 16 to 19 */
   uint8_t volume[4];              /* bytes 20 to 23 */
   uint8_t order_idgtc_indicator;  /* byte 24 */
-  uint8_t reason_code;            /* byte 25 */
+  uint8_t execution_reason_code;  /* byte 25 */
   uint8_t trade_id[4];            /* bytes 26 to 29 */
 } ExecutionMessage;
 
@@ -519,7 +519,7 @@ static void any_execution_message(ExecutionMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
   record->order_idgtc_indicator = arbitrary();
-  record->reason_code = arbitrary();
+  record->execution_reason_code = arbitrary();
   for (size_t i = 0; i < 4; i++) { record->trade_id[i] = arbitrary(); }
 }
 
@@ -532,7 +532,7 @@ static size_t encode_execution_message(const ExecutionMessage *record, uint8_t *
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
   wire[at++] = record->order_idgtc_indicator;
-  wire[at++] = record->reason_code;
+  wire[at++] = record->execution_reason_code;
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->trade_id[i]; }
 
   return at;
@@ -547,7 +547,7 @@ static size_t decode_execution_message(ExecutionMessage *record, const uint8_t *
   for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
   record->order_idgtc_indicator = wire[at++];
-  record->reason_code = wire[at++];
+  record->execution_reason_code = wire[at++];
   for (size_t i = 0; i < 4; i++) { record->trade_id[i] = wire[at++]; }
 
   return at;
@@ -562,7 +562,7 @@ static void equal_execution_message(const ExecutionMessage *read, const Executio
   for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
   assert(read->order_idgtc_indicator == written->order_idgtc_indicator);
-  assert(read->reason_code == written->reason_code);
+  assert(read->execution_reason_code == written->execution_reason_code);
   for (size_t i = 0; i < 4; i++) { assert(read->trade_id[i] == written->trade_id[i]); }
 }
 
