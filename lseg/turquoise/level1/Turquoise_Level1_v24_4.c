@@ -19,6 +19,7 @@
  * tried without the checker. That run is a test, and the checker's is the claim.
  *
  * What this definition does not state, and the model does:
+ *   - a length prefix framing what follows
  *   - a run counted by a field
  *   - a field read in bits
  *

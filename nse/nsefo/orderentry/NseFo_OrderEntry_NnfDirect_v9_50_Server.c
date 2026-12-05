@@ -2373,6 +2373,55 @@ static void check_trade_inquiry_message(void) {
   for (size_t i = 0; i < 194; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Box Sign Off Message: 2 bytes ------------------------------------------- */
+
+/* Signs the box off the gateway server */
+typedef struct {
+  uint8_t box_id[2];  /* bytes 0 to 1 */
+} BoxSignOffMessage;
+
+/* any Box Sign Off Message at all: every byte one the checker chooses */
+static void any_box_sign_off_message(BoxSignOffMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->box_id[i] = arbitrary(); }
+}
+
+/* Box Sign Off Message to the wire: 2 bytes from at, returning where the next byte goes */
+static size_t encode_box_sign_off_message(const BoxSignOffMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->box_id[i]; }
+
+  return at;
+}
+
+/* Box Sign Off Message off the wire: 2 bytes from at, returning where the next byte lies */
+static size_t decode_box_sign_off_message(BoxSignOffMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->box_id[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Box Sign Off Message is what was written, byte for byte */
+static void equal_box_sign_off_message(const BoxSignOffMessage *read, const BoxSignOffMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->box_id[i] == written->box_id[i]); }
+}
+
+/* Box Sign Off Message: written and read back, then read and written back */
+static void check_box_sign_off_message(void) {
+  BoxSignOffMessage sent;
+  BoxSignOffMessage got;
+  uint8_t wire[2];
+  uint8_t again[2];
+
+  any_box_sign_off_message(&sent);
+  assert(encode_box_sign_off_message(&sent, wire, 0) == 2);
+  assert(decode_box_sign_off_message(&got, wire, 0) == 2);
+  equal_box_sign_off_message(&got, &sent);
+
+  for (size_t i = 0; i < 2; i++) { wire[i] = arbitrary(); }
+  assert(decode_box_sign_off_message(&got, wire, 0) == 2);
+  assert(encode_box_sign_off_message(&got, again, 0) == 2);
+  for (size_t i = 0; i < 2; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Contract Desc Tr: 26 bytes ---------------------------------------------- */
 
 /* CONTRACT_DESC_TR */
@@ -2549,6 +2598,7 @@ static void checks(void) {
   check_error_response_message();
   check_reset_user_password_response_message();
   check_trade_inquiry_message();
+  check_box_sign_off_message();
   check_contract_desc_tr();
   check_quick_acknowledgement_message();
 }

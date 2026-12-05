@@ -58,7 +58,7 @@ Updates are greatly appreciated; however, this entire repository is source gener
 
 | Protocol Count | Generated Lines |
 | --- | --- |
-| 2,140 | 3,245,344 |
+| 2,140 | 3,246,550 |
 
 ## Testing
 

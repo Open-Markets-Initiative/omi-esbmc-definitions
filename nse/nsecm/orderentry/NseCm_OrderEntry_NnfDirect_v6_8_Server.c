@@ -1129,6 +1129,193 @@ static void check_inner_header(void) {
   for (size_t i = 0; i < 40; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Contingency Broadcast Message: 204 bytes -------------------------------- */
+
+/* Signals the start or end of an outage on one or all matching engine streams */
+typedef struct {
+  uint8_t stream_number[2];   /* bytes 0 to 1 */
+  uint8_t outage_status[2];   /* bytes 2 to 3 */
+  uint8_t reserved_200[200];  /* bytes 4 to 203 */
+} ContingencyBroadcastMessage;
+
+/* any Contingency Broadcast Message at all: every byte one the checker chooses */
+static void any_contingency_broadcast_message(ContingencyBroadcastMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->outage_status[i] = arbitrary(); }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = arbitrary(); }
+}
+
+/* Contingency Broadcast Message to the wire: 204 bytes from at, returning where the next byte goes */
+static size_t encode_contingency_broadcast_message(const ContingencyBroadcastMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->stream_number[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->outage_status[i]; }
+  for (size_t i = 0; i < 200; i++) { wire[at++] = record->reserved_200[i]; }
+
+  return at;
+}
+
+/* Contingency Broadcast Message off the wire: 204 bytes from at, returning where the next byte lies */
+static size_t decode_contingency_broadcast_message(ContingencyBroadcastMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->outage_status[i] = wire[at++]; }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Contingency Broadcast Message is what was written, byte for byte */
+static void equal_contingency_broadcast_message(const ContingencyBroadcastMessage *read, const ContingencyBroadcastMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->stream_number[i] == written->stream_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->outage_status[i] == written->outage_status[i]); }
+  for (size_t i = 0; i < 200; i++) { assert(read->reserved_200[i] == written->reserved_200[i]); }
+}
+
+/* Contingency Broadcast Message: written and read back, then read and written back */
+static void check_contingency_broadcast_message(void) {
+  ContingencyBroadcastMessage sent;
+  ContingencyBroadcastMessage got;
+  uint8_t wire[204];
+  uint8_t again[204];
+
+  any_contingency_broadcast_message(&sent);
+  assert(encode_contingency_broadcast_message(&sent, wire, 0) == 204);
+  assert(decode_contingency_broadcast_message(&got, wire, 0) == 204);
+  equal_contingency_broadcast_message(&got, &sent);
+
+  for (size_t i = 0; i < 204; i++) { wire[i] = arbitrary(); }
+  assert(decode_contingency_broadcast_message(&got, wire, 0) == 204);
+  assert(encode_contingency_broadcast_message(&got, again, 0) == 204);
+  for (size_t i = 0; i < 204; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Report Header Body: 64 bytes -------------------------------------------- */
+
+/* Report Header Body */
+typedef struct {
+  uint8_t report_date[4];           /* bytes 0 to 3 */
+  uint8_t user_type[2];             /* bytes 4 to 5 */
+  uint8_t broker_id[5];             /* bytes 6 to 10 */
+  uint8_t broker_name_char_25[25];  /* bytes 11 to 35 */
+  uint8_t trader_number[2];         /* bytes 36 to 37 */
+  uint8_t trader_name[26];          /* bytes 38 to 63 */
+} ReportHeaderBody;
+
+/* any Report Header Body at all: every byte one the checker chooses */
+static void any_report_header_body(ReportHeaderBody *record) {
+  for (size_t i = 0; i < 4; i++) { record->report_date[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->user_type[i] = arbitrary(); }
+  for (size_t i = 0; i < 5; i++) { record->broker_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 25; i++) { record->broker_name_char_25[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->trader_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 26; i++) { record->trader_name[i] = arbitrary(); }
+}
+
+/* Report Header Body to the wire: 64 bytes from at, returning where the next byte goes */
+static size_t encode_report_header_body(const ReportHeaderBody *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->report_date[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->user_type[i]; }
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->broker_id[i]; }
+  for (size_t i = 0; i < 25; i++) { wire[at++] = record->broker_name_char_25[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->trader_number[i]; }
+  for (size_t i = 0; i < 26; i++) { wire[at++] = record->trader_name[i]; }
+
+  return at;
+}
+
+/* Report Header Body off the wire: 64 bytes from at, returning where the next byte lies */
+static size_t decode_report_header_body(ReportHeaderBody *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->report_date[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->user_type[i] = wire[at++]; }
+  for (size_t i = 0; i < 5; i++) { record->broker_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 25; i++) { record->broker_name_char_25[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->trader_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 26; i++) { record->trader_name[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Report Header Body is what was written, byte for byte */
+static void equal_report_header_body(const ReportHeaderBody *read, const ReportHeaderBody *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->report_date[i] == written->report_date[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->user_type[i] == written->user_type[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(read->broker_id[i] == written->broker_id[i]); }
+  for (size_t i = 0; i < 25; i++) { assert(read->broker_name_char_25[i] == written->broker_name_char_25[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->trader_number[i] == written->trader_number[i]); }
+  for (size_t i = 0; i < 26; i++) { assert(read->trader_name[i] == written->trader_name[i]); }
+}
+
+/* Report Header Body: written and read back, then read and written back */
+static void check_report_header_body(void) {
+  ReportHeaderBody sent;
+  ReportHeaderBody got;
+  uint8_t wire[64];
+  uint8_t again[64];
+
+  any_report_header_body(&sent);
+  assert(encode_report_header_body(&sent, wire, 0) == 64);
+  assert(decode_report_header_body(&got, wire, 0) == 64);
+  equal_report_header_body(&got, &sent);
+
+  for (size_t i = 0; i < 64; i++) { wire[i] = arbitrary(); }
+  assert(decode_report_header_body(&got, wire, 0) == 64);
+  assert(encode_report_header_body(&got, again, 0) == 64);
+  for (size_t i = 0; i < 64; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Report Trailer Body: 5 bytes -------------------------------------------- */
+
+/* Report Trailer Body */
+typedef struct {
+  uint8_t number_of_records_long_4[4];  /* bytes 0 to 3 */
+  uint8_t reserved_1;                   /* byte 4 */
+} ReportTrailerBody;
+
+/* any Report Trailer Body at all: every byte one the checker chooses */
+static void any_report_trailer_body(ReportTrailerBody *record) {
+  for (size_t i = 0; i < 4; i++) { record->number_of_records_long_4[i] = arbitrary(); }
+  record->reserved_1 = arbitrary();
+}
+
+/* Report Trailer Body to the wire: 5 bytes from at, returning where the next byte goes */
+static size_t encode_report_trailer_body(const ReportTrailerBody *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_records_long_4[i]; }
+  wire[at++] = record->reserved_1;
+
+  return at;
+}
+
+/* Report Trailer Body off the wire: 5 bytes from at, returning where the next byte lies */
+static size_t decode_report_trailer_body(ReportTrailerBody *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->number_of_records_long_4[i] = wire[at++]; }
+  record->reserved_1 = wire[at++];
+
+  return at;
+}
+
+/* what was read of Report Trailer Body is what was written, byte for byte */
+static void equal_report_trailer_body(const ReportTrailerBody *read, const ReportTrailerBody *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_records_long_4[i] == written->number_of_records_long_4[i]); }
+  assert(read->reserved_1 == written->reserved_1);
+}
+
+/* Report Trailer Body: written and read back, then read and written back */
+static void check_report_trailer_body(void) {
+  ReportTrailerBody sent;
+  ReportTrailerBody got;
+  uint8_t wire[5];
+  uint8_t again[5];
+
+  any_report_trailer_body(&sent);
+  assert(encode_report_trailer_body(&sent, wire, 0) == 5);
+  assert(decode_report_trailer_body(&got, wire, 0) == 5);
+  equal_report_trailer_body(&got, &sent);
+
+  for (size_t i = 0; i < 5; i++) { wire[i] = arbitrary(); }
+  assert(decode_report_trailer_body(&got, wire, 0) == 5);
+  assert(encode_report_trailer_body(&got, again, 0) == 5);
+  for (size_t i = 0; i < 5; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Quick Acknowledgement Message: 22 bytes --------------------------------- */
 
 /* Immediate acknowledgement of a trimmed order entry, modification or cancellation request, answered on the separate port of the gateway router server */
@@ -1224,6 +1411,9 @@ static void checks(void) {
   check_user_unlock_requested_response_message();
   check_trade_modification_cancellation_status_response_message();
   check_inner_header();
+  check_contingency_broadcast_message();
+  check_report_header_body();
+  check_report_trailer_body();
   check_quick_acknowledgement_message();
 }
 

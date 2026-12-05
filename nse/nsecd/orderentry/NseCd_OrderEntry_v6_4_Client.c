@@ -798,6 +798,65 @@ static void check_col_user_status_change_in_message(void) {
   for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- User Trd Mod Cxl Status Chg In Message: 12 bytes ------------------------ */
+
+/* 5738 USER_TRD_MOD/CXL_STATUS_CHG_REQ 52 I, carried in the USER_TRD_MOD/CXL_STATUS_CHG_REQ structure */
+typedef struct {
+  uint8_t user_id[4];       /* bytes 0 to 3 */
+  uint8_t trd_mod_cxl_bit;  /* byte 4 */
+  uint8_t reserved_7[7];    /* bytes 5 to 11 */
+} UserTrdModCxlStatusChgInMessage;
+
+/* any User Trd Mod Cxl Status Chg In Message at all: every byte one the checker chooses */
+static void any_user_trd_mod_cxl_status_chg_in_message(UserTrdModCxlStatusChgInMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = arbitrary(); }
+  record->trd_mod_cxl_bit = arbitrary();
+  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = arbitrary(); }
+}
+
+/* User Trd Mod Cxl Status Chg In Message to the wire: 12 bytes from at, returning where the next byte goes */
+static size_t encode_user_trd_mod_cxl_status_chg_in_message(const UserTrdModCxlStatusChgInMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->user_id[i]; }
+  wire[at++] = record->trd_mod_cxl_bit;
+  for (size_t i = 0; i < 7; i++) { wire[at++] = record->reserved_7[i]; }
+
+  return at;
+}
+
+/* User Trd Mod Cxl Status Chg In Message off the wire: 12 bytes from at, returning where the next byte lies */
+static size_t decode_user_trd_mod_cxl_status_chg_in_message(UserTrdModCxlStatusChgInMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = wire[at++]; }
+  record->trd_mod_cxl_bit = wire[at++];
+  for (size_t i = 0; i < 7; i++) { record->reserved_7[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of User Trd Mod Cxl Status Chg In Message is what was written, byte for byte */
+static void equal_user_trd_mod_cxl_status_chg_in_message(const UserTrdModCxlStatusChgInMessage *read, const UserTrdModCxlStatusChgInMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->user_id[i] == written->user_id[i]); }
+  assert(read->trd_mod_cxl_bit == written->trd_mod_cxl_bit);
+  for (size_t i = 0; i < 7; i++) { assert(read->reserved_7[i] == written->reserved_7[i]); }
+}
+
+/* User Trd Mod Cxl Status Chg In Message: written and read back, then read and written back */
+static void check_user_trd_mod_cxl_status_chg_in_message(void) {
+  UserTrdModCxlStatusChgInMessage sent;
+  UserTrdModCxlStatusChgInMessage got;
+  uint8_t wire[12];
+  uint8_t again[12];
+
+  any_user_trd_mod_cxl_status_chg_in_message(&sent);
+  assert(encode_user_trd_mod_cxl_status_chg_in_message(&sent, wire, 0) == 12);
+  assert(decode_user_trd_mod_cxl_status_chg_in_message(&got, wire, 0) == 12);
+  equal_user_trd_mod_cxl_status_chg_in_message(&got, &sent);
+
+  for (size_t i = 0; i < 12; i++) { wire[i] = arbitrary(); }
+  assert(decode_user_trd_mod_cxl_status_chg_in_message(&got, wire, 0) == 12);
+  assert(encode_user_trd_mod_cxl_status_chg_in_message(&got, again, 0) == 12);
+  for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- St Market Status: 8 bytes ----------------------------------------------- */
 
 /* ST_MARKET_STATUS */
@@ -1156,6 +1215,7 @@ static void checks(void) {
   check_user_addr_unlock_in_message();
   check_reset_user_password_in_message();
   check_col_user_status_change_in_message();
+  check_user_trd_mod_cxl_status_chg_in_message();
   check_st_market_status();
   check_st_ex_market_status();
   check_st_pl_market_status();

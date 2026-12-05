@@ -967,6 +967,65 @@ static void check_trade_cancel_out_message(void) {
   for (size_t i = 0; i < 194; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Sign Off Request Out Message: 150 bytes --------------------------------- */
+
+/* 2321 SIGNOFF_OUT 190 I, carried in the SIGNOFF_OUT structure */
+typedef struct {
+  uint8_t user_id[4];         /* bytes 0 to 3 */
+  uint8_t reserved_145[145];  /* bytes 4 to 148 */
+  uint8_t reserved_1;         /* byte 149 */
+} SignOffRequestOutMessage;
+
+/* any Sign Off Request Out Message at all: every byte one the checker chooses */
+static void any_sign_off_request_out_message(SignOffRequestOutMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 145; i++) { record->reserved_145[i] = arbitrary(); }
+  record->reserved_1 = arbitrary();
+}
+
+/* Sign Off Request Out Message to the wire: 150 bytes from at, returning where the next byte goes */
+static size_t encode_sign_off_request_out_message(const SignOffRequestOutMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->user_id[i]; }
+  for (size_t i = 0; i < 145; i++) { wire[at++] = record->reserved_145[i]; }
+  wire[at++] = record->reserved_1;
+
+  return at;
+}
+
+/* Sign Off Request Out Message off the wire: 150 bytes from at, returning where the next byte lies */
+static size_t decode_sign_off_request_out_message(SignOffRequestOutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 145; i++) { record->reserved_145[i] = wire[at++]; }
+  record->reserved_1 = wire[at++];
+
+  return at;
+}
+
+/* what was read of Sign Off Request Out Message is what was written, byte for byte */
+static void equal_sign_off_request_out_message(const SignOffRequestOutMessage *read, const SignOffRequestOutMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->user_id[i] == written->user_id[i]); }
+  for (size_t i = 0; i < 145; i++) { assert(read->reserved_145[i] == written->reserved_145[i]); }
+  assert(read->reserved_1 == written->reserved_1);
+}
+
+/* Sign Off Request Out Message: written and read back, then read and written back */
+static void check_sign_off_request_out_message(void) {
+  SignOffRequestOutMessage sent;
+  SignOffRequestOutMessage got;
+  uint8_t wire[150];
+  uint8_t again[150];
+
+  any_sign_off_request_out_message(&sent);
+  assert(encode_sign_off_request_out_message(&sent, wire, 0) == 150);
+  assert(decode_sign_off_request_out_message(&got, wire, 0) == 150);
+  equal_sign_off_request_out_message(&got, &sent);
+
+  for (size_t i = 0; i < 150; i++) { wire[i] = arbitrary(); }
+  assert(decode_sign_off_request_out_message(&got, wire, 0) == 150);
+  assert(encode_sign_off_request_out_message(&got, again, 0) == 150);
+  for (size_t i = 0; i < 150; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Error Response Out Message: 142 bytes ----------------------------------- */
 
 /* 2302 MS_ERROR_RESPONSE 182 I, carried in the MS_ERROR_RESPONSE structure */
@@ -1380,6 +1439,198 @@ static void check_col_user_status_change_out_message(void) {
   for (size_t i = 0; i < 6; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Bcast Cont Msg Message: 204 bytes --------------------------------------- */
+
+/* 5294 MS_BCAST_CONT_MESSAGE 244 B, carried in the MS_BCAST_CONT_MESSAGE structure */
+typedef struct {
+  uint8_t stream_number[2];   /* bytes 0 to 1 */
+  uint8_t status[2];          /* bytes 2 to 3 */
+  uint8_t reserved_200[200];  /* bytes 4 to 203 */
+} BcastContMsgMessage;
+
+/* any Bcast Cont Msg Message at all: every byte one the checker chooses */
+static void any_bcast_cont_msg_message(BcastContMsgMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->status[i] = arbitrary(); }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = arbitrary(); }
+}
+
+/* Bcast Cont Msg Message to the wire: 204 bytes from at, returning where the next byte goes */
+static size_t encode_bcast_cont_msg_message(const BcastContMsgMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->stream_number[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->status[i]; }
+  for (size_t i = 0; i < 200; i++) { wire[at++] = record->reserved_200[i]; }
+
+  return at;
+}
+
+/* Bcast Cont Msg Message off the wire: 204 bytes from at, returning where the next byte lies */
+static size_t decode_bcast_cont_msg_message(BcastContMsgMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->status[i] = wire[at++]; }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Bcast Cont Msg Message is what was written, byte for byte */
+static void equal_bcast_cont_msg_message(const BcastContMsgMessage *read, const BcastContMsgMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->stream_number[i] == written->stream_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->status[i] == written->status[i]); }
+  for (size_t i = 0; i < 200; i++) { assert(read->reserved_200[i] == written->reserved_200[i]); }
+}
+
+/* Bcast Cont Msg Message: written and read back, then read and written back */
+static void check_bcast_cont_msg_message(void) {
+  BcastContMsgMessage sent;
+  BcastContMsgMessage got;
+  uint8_t wire[204];
+  uint8_t again[204];
+
+  any_bcast_cont_msg_message(&sent);
+  assert(encode_bcast_cont_msg_message(&sent, wire, 0) == 204);
+  assert(decode_bcast_cont_msg_message(&got, wire, 0) == 204);
+  equal_bcast_cont_msg_message(&got, &sent);
+
+  for (size_t i = 0; i < 204; i++) { wire[i] = arbitrary(); }
+  assert(decode_bcast_cont_msg_message(&got, wire, 0) == 204);
+  assert(encode_bcast_cont_msg_message(&got, again, 0) == 204);
+  for (size_t i = 0; i < 204; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ctrl Msg To Trader Message: 250 bytes ----------------------------------- */
+
+/* 5295 MS_TRADER_INT_MSG 290 B, carried in the MS_TRADER_INT_MSG structure */
+typedef struct {
+  uint8_t trader_id[4];                  /* bytes 0 to 3 */
+  uint8_t action_code[3];                /* bytes 4 to 6 */
+  uint8_t reserved_1;                    /* byte 7 */
+  uint8_t broad_cast_message_length[2];  /* bytes 8 to 9 */
+  uint8_t broad_cast_message[239];       /* bytes 10 to 248 */
+  uint8_t second_reserved_1;             /* byte 249 */
+} CtrlMsgToTraderMessage;
+
+/* any Ctrl Msg To Trader Message at all: every byte one the checker chooses */
+static void any_ctrl_msg_to_trader_message(CtrlMsgToTraderMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->trader_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 3; i++) { record->action_code[i] = arbitrary(); }
+  record->reserved_1 = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->broad_cast_message_length[i] = arbitrary(); }
+  for (size_t i = 0; i < 239; i++) { record->broad_cast_message[i] = arbitrary(); }
+  record->second_reserved_1 = arbitrary();
+}
+
+/* Ctrl Msg To Trader Message to the wire: 250 bytes from at, returning where the next byte goes */
+static size_t encode_ctrl_msg_to_trader_message(const CtrlMsgToTraderMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->trader_id[i]; }
+  for (size_t i = 0; i < 3; i++) { wire[at++] = record->action_code[i]; }
+  wire[at++] = record->reserved_1;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->broad_cast_message_length[i]; }
+  for (size_t i = 0; i < 239; i++) { wire[at++] = record->broad_cast_message[i]; }
+  wire[at++] = record->second_reserved_1;
+
+  return at;
+}
+
+/* Ctrl Msg To Trader Message off the wire: 250 bytes from at, returning where the next byte lies */
+static size_t decode_ctrl_msg_to_trader_message(CtrlMsgToTraderMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->trader_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 3; i++) { record->action_code[i] = wire[at++]; }
+  record->reserved_1 = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->broad_cast_message_length[i] = wire[at++]; }
+  for (size_t i = 0; i < 239; i++) { record->broad_cast_message[i] = wire[at++]; }
+  record->second_reserved_1 = wire[at++];
+
+  return at;
+}
+
+/* what was read of Ctrl Msg To Trader Message is what was written, byte for byte */
+static void equal_ctrl_msg_to_trader_message(const CtrlMsgToTraderMessage *read, const CtrlMsgToTraderMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->trader_id[i] == written->trader_id[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(read->action_code[i] == written->action_code[i]); }
+  assert(read->reserved_1 == written->reserved_1);
+  for (size_t i = 0; i < 2; i++) { assert(read->broad_cast_message_length[i] == written->broad_cast_message_length[i]); }
+  for (size_t i = 0; i < 239; i++) { assert(read->broad_cast_message[i] == written->broad_cast_message[i]); }
+  assert(read->second_reserved_1 == written->second_reserved_1);
+}
+
+/* Ctrl Msg To Trader Message: written and read back, then read and written back */
+static void check_ctrl_msg_to_trader_message(void) {
+  CtrlMsgToTraderMessage sent;
+  CtrlMsgToTraderMessage got;
+  uint8_t wire[250];
+  uint8_t again[250];
+
+  any_ctrl_msg_to_trader_message(&sent);
+  assert(encode_ctrl_msg_to_trader_message(&sent, wire, 0) == 250);
+  assert(decode_ctrl_msg_to_trader_message(&got, wire, 0) == 250);
+  equal_ctrl_msg_to_trader_message(&got, &sent);
+
+  for (size_t i = 0; i < 250; i++) { wire[i] = arbitrary(); }
+  assert(decode_ctrl_msg_to_trader_message(&got, wire, 0) == 250);
+  assert(encode_ctrl_msg_to_trader_message(&got, again, 0) == 250);
+  for (size_t i = 0; i < 250; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- User Trd Mod Cxl Status Chg Out Message: 6 bytes ------------------------ */
+
+/* 5739 USER_TRD_MOD/CXL_STATUS_CHG_RESP 46 I, carried in the USER_TRD_MOD/CXL_STATUS_CHG_RESP structure */
+typedef struct {
+  uint8_t user_id[4];       /* bytes 0 to 3 */
+  uint8_t trd_mod_cxl_bit;  /* byte 4 */
+  uint8_t reserved_1;       /* byte 5 */
+} UserTrdModCxlStatusChgOutMessage;
+
+/* any User Trd Mod Cxl Status Chg Out Message at all: every byte one the checker chooses */
+static void any_user_trd_mod_cxl_status_chg_out_message(UserTrdModCxlStatusChgOutMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = arbitrary(); }
+  record->trd_mod_cxl_bit = arbitrary();
+  record->reserved_1 = arbitrary();
+}
+
+/* User Trd Mod Cxl Status Chg Out Message to the wire: 6 bytes from at, returning where the next byte goes */
+static size_t encode_user_trd_mod_cxl_status_chg_out_message(const UserTrdModCxlStatusChgOutMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->user_id[i]; }
+  wire[at++] = record->trd_mod_cxl_bit;
+  wire[at++] = record->reserved_1;
+
+  return at;
+}
+
+/* User Trd Mod Cxl Status Chg Out Message off the wire: 6 bytes from at, returning where the next byte lies */
+static size_t decode_user_trd_mod_cxl_status_chg_out_message(UserTrdModCxlStatusChgOutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->user_id[i] = wire[at++]; }
+  record->trd_mod_cxl_bit = wire[at++];
+  record->reserved_1 = wire[at++];
+
+  return at;
+}
+
+/* what was read of User Trd Mod Cxl Status Chg Out Message is what was written, byte for byte */
+static void equal_user_trd_mod_cxl_status_chg_out_message(const UserTrdModCxlStatusChgOutMessage *read, const UserTrdModCxlStatusChgOutMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->user_id[i] == written->user_id[i]); }
+  assert(read->trd_mod_cxl_bit == written->trd_mod_cxl_bit);
+  assert(read->reserved_1 == written->reserved_1);
+}
+
+/* User Trd Mod Cxl Status Chg Out Message: written and read back, then read and written back */
+static void check_user_trd_mod_cxl_status_chg_out_message(void) {
+  UserTrdModCxlStatusChgOutMessage sent;
+  UserTrdModCxlStatusChgOutMessage got;
+  uint8_t wire[6];
+  uint8_t again[6];
+
+  any_user_trd_mod_cxl_status_chg_out_message(&sent);
+  assert(encode_user_trd_mod_cxl_status_chg_out_message(&sent, wire, 0) == 6);
+  assert(decode_user_trd_mod_cxl_status_chg_out_message(&got, wire, 0) == 6);
+  equal_user_trd_mod_cxl_status_chg_out_message(&got, &sent);
+
+  for (size_t i = 0; i < 6; i++) { wire[i] = arbitrary(); }
+  assert(decode_user_trd_mod_cxl_status_chg_out_message(&got, wire, 0) == 6);
+  assert(encode_user_trd_mod_cxl_status_chg_out_message(&got, again, 0) == 6);
+  for (size_t i = 0; i < 6; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Update Localdb Header Message: 2 bytes ---------------------------------- */
 
 /* 7307 UPDATE_LDB_HEADER 42 I, carried in the UPDATE_LDB_HEADER structure */
@@ -1768,6 +2019,65 @@ static void check_secure_box_registration_re_message(void) {
   for (size_t i = 0; i < 2; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Bcast Failover Cont Msg Message: 204 bytes ------------------------------ */
+
+/* 29024 MS_BCAST_CONT_MESSAGE 244 B/I, carried in the MS_BCAST_CONT_MESSAGE structure */
+typedef struct {
+  uint8_t stream_number[2];   /* bytes 0 to 1 */
+  uint8_t status[2];          /* bytes 2 to 3 */
+  uint8_t reserved_200[200];  /* bytes 4 to 203 */
+} BcastFailoverContMsgMessage;
+
+/* any Bcast Failover Cont Msg Message at all: every byte one the checker chooses */
+static void any_bcast_failover_cont_msg_message(BcastFailoverContMsgMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->status[i] = arbitrary(); }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = arbitrary(); }
+}
+
+/* Bcast Failover Cont Msg Message to the wire: 204 bytes from at, returning where the next byte goes */
+static size_t encode_bcast_failover_cont_msg_message(const BcastFailoverContMsgMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->stream_number[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->status[i]; }
+  for (size_t i = 0; i < 200; i++) { wire[at++] = record->reserved_200[i]; }
+
+  return at;
+}
+
+/* Bcast Failover Cont Msg Message off the wire: 204 bytes from at, returning where the next byte lies */
+static size_t decode_bcast_failover_cont_msg_message(BcastFailoverContMsgMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->stream_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->status[i] = wire[at++]; }
+  for (size_t i = 0; i < 200; i++) { record->reserved_200[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Bcast Failover Cont Msg Message is what was written, byte for byte */
+static void equal_bcast_failover_cont_msg_message(const BcastFailoverContMsgMessage *read, const BcastFailoverContMsgMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->stream_number[i] == written->stream_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->status[i] == written->status[i]); }
+  for (size_t i = 0; i < 200; i++) { assert(read->reserved_200[i] == written->reserved_200[i]); }
+}
+
+/* Bcast Failover Cont Msg Message: written and read back, then read and written back */
+static void check_bcast_failover_cont_msg_message(void) {
+  BcastFailoverContMsgMessage sent;
+  BcastFailoverContMsgMessage got;
+  uint8_t wire[204];
+  uint8_t again[204];
+
+  any_bcast_failover_cont_msg_message(&sent);
+  assert(encode_bcast_failover_cont_msg_message(&sent, wire, 0) == 204);
+  assert(decode_bcast_failover_cont_msg_message(&got, wire, 0) == 204);
+  equal_bcast_failover_cont_msg_message(&got, &sent);
+
+  for (size_t i = 0; i < 204; i++) { wire[i] = arbitrary(); }
+  assert(decode_bcast_failover_cont_msg_message(&got, wire, 0) == 204);
+  assert(encode_bcast_failover_cont_msg_message(&got, again, 0) == 204);
+  for (size_t i = 0; i < 204; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- What esbmc checks ------------------------------------------------------- */
 
 /* every record of the protocol, each on its own buffers */
@@ -1782,6 +2092,7 @@ static void checks(void) {
   check_contract_desc();
   check_trade_error_message();
   check_trade_cancel_out_message();
+  check_sign_off_request_out_message();
   check_error_response_out_message();
   check_gr_response_message();
   check_user_addr_unlock_confirm_out_message();
@@ -1789,6 +2100,9 @@ static void checks(void) {
   check_user_addr_unlock_reject_o_message();
   check_reset_user_password_out_message();
   check_col_user_status_change_out_message();
+  check_bcast_cont_msg_message();
+  check_ctrl_msg_to_trader_message();
+  check_user_trd_mod_cxl_status_chg_out_message();
   check_update_localdb_header_message();
   check_update_localdb_trailer_message();
   check_asset_details();
@@ -1796,6 +2110,7 @@ static void checks(void) {
   check_box_sign_on_request_out_message();
   check_box_sign_off_message();
   check_secure_box_registration_re_message();
+  check_bcast_failover_cont_msg_message();
 }
 
 int main(void) {
