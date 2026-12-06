@@ -116,7 +116,7 @@ static void check_message_header(void) {
 
 /* ---- System Event Message: 11 bytes ------------------------------------------ */
 
-/* Reflects the number of seconds past midnight that the Timestamp message was generated. */
+/* The system event message type is used to signal a market or data feed handler event. */
 typedef struct {
   uint8_t stock_locate[2];     /* bytes 0 to 1 */
   uint8_t tracking_number[2];  /* bytes 2 to 3 */
