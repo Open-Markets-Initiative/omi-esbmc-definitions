@@ -20,11 +20,10 @@
  *
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
- *   - a Integrity rule
- *   - the dispatch that chooses a message by its type
+ *   - a length prefix framing what follows
  *   - a Composite rule
  *   - a field read in bits
- *   - a length prefix framing what follows
+ *   - the dispatch that chooses a message by its type
  *   - a run of a stated number of entries
  *   - a run counted by a field
  *
@@ -69,7 +68,7 @@ static uint8_t arbitrary(void) {
 
 /* ---- Packet Header: 6 bytes -------------------------------------------------- */
 
-/* Packet Length and Sequence number, the first six bytes of the direct interface's twenty two byte packet header; its last sixteen open each packet body branch */
+/* Packet Length and Sequence number, the basic direct interface's whole packet header, with no checksum after it */
 typedef struct {
   uint8_t packet_length[2];           /* bytes 0 to 1 */
   uint8_t packet_sequence_number[4];  /* bytes 2 to 5 */
