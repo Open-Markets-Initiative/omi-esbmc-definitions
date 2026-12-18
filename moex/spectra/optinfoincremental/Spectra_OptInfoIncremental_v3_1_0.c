@@ -64,7 +64,7 @@ static uint8_t arbitrary(void) {
 
 /* ---- Incremental Packet Header: 12 bytes ------------------------------------- */
 
-/* MarketDataDummyMessage */
+/* Start time of transaction processing in matching and the trading session identifier */
 typedef struct {
   uint8_t transact_time[8];                         /* bytes 0 to 7 */
   uint8_t exchange_trading_session_id_optional[4];  /* bytes 8 to 11 */

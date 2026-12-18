@@ -20,6 +20,8 @@
  *
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
+ *   - a field read in bits
+ *   - a field present only on a condition
  *
  * License: MIT No Attribution
  */
@@ -233,6 +235,834 @@ static void check_message_header(void) {
   assert(decode_message_header(&got, wire, 0) == 4);
   assert(encode_message_header(&got, again, 0) == 4);
   for (size_t i = 0; i < 4; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Sequence Number Reset Message: 10 bytes --------------------------------- */
+
+/* This message is sent to ‘reset’ the Packet Sequence Number at start of day, in response to failures, and so forth. Note that this message will contain a valid sequence number. */
+typedef struct {
+  uint8_t source_time[4];     /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
+  uint8_t product_id;         /* byte 8 */
+  uint8_t channel_id;         /* byte 9 */
+} SequenceNumberResetMessage;
+
+/* any Sequence Number Reset Message at all: every byte one the checker chooses */
+static void any_sequence_number_reset_message(SequenceNumberResetMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+}
+
+/* Sequence Number Reset Message to the wire: 10 bytes from at, returning where the next byte goes */
+static size_t encode_sequence_number_reset_message(const SequenceNumberResetMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+
+  return at;
+}
+
+/* Sequence Number Reset Message off the wire: 10 bytes from at, returning where the next byte lies */
+static size_t decode_sequence_number_reset_message(SequenceNumberResetMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+
+  return at;
+}
+
+/* what was read of Sequence Number Reset Message is what was written, byte for byte */
+static void equal_sequence_number_reset_message(const SequenceNumberResetMessage *read, const SequenceNumberResetMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+}
+
+/* Sequence Number Reset Message: written and read back, then read and written back */
+static void check_sequence_number_reset_message(void) {
+  SequenceNumberResetMessage sent;
+  SequenceNumberResetMessage got;
+  uint8_t wire[10];
+  uint8_t again[10];
+
+  any_sequence_number_reset_message(&sent);
+  assert(encode_sequence_number_reset_message(&sent, wire, 0) == 10);
+  assert(decode_sequence_number_reset_message(&got, wire, 0) == 10);
+  equal_sequence_number_reset_message(&got, &sent);
+
+  for (size_t i = 0; i < 10; i++) { wire[i] = arbitrary(); }
+  assert(decode_sequence_number_reset_message(&got, wire, 0) == 10);
+  assert(encode_sequence_number_reset_message(&got, again, 0) == 10);
+  for (size_t i = 0; i < 10; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Source Time Reference Message: 12 bytes --------------------------------- */
+
+/* Time Reference messages are sent only in the production multicast streams and represent the whole number of seconds in UTC time from the Matching Engines. These messages are sent out when required, not during specific time intervals. */
+typedef struct {
+  uint8_t symbol_index[4];    /* bytes 0 to 3 */
+  uint8_t symbol_seq_num[4];  /* bytes 4 to 7 */
+  uint8_t source_time[4];     /* bytes 8 to 11 */
+} SourceTimeReferenceMessage;
+
+/* any Source Time Reference Message at all: every byte one the checker chooses */
+static void any_source_time_reference_message(SourceTimeReferenceMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
+}
+
+/* Source Time Reference Message to the wire: 12 bytes from at, returning where the next byte goes */
+static size_t encode_source_time_reference_message(const SourceTimeReferenceMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
+
+  return at;
+}
+
+/* Source Time Reference Message off the wire: 12 bytes from at, returning where the next byte lies */
+static size_t decode_source_time_reference_message(SourceTimeReferenceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Source Time Reference Message is what was written, byte for byte */
+static void equal_source_time_reference_message(const SourceTimeReferenceMessage *read, const SourceTimeReferenceMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_num[i] == written->symbol_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
+}
+
+/* Source Time Reference Message: written and read back, then read and written back */
+static void check_source_time_reference_message(void) {
+  SourceTimeReferenceMessage sent;
+  SourceTimeReferenceMessage got;
+  uint8_t wire[12];
+  uint8_t again[12];
+
+  any_source_time_reference_message(&sent);
+  assert(encode_source_time_reference_message(&sent, wire, 0) == 12);
+  assert(decode_source_time_reference_message(&got, wire, 0) == 12);
+  equal_source_time_reference_message(&got, &sent);
+
+  for (size_t i = 0; i < 12; i++) { wire[i] = arbitrary(); }
+  assert(decode_source_time_reference_message(&got, wire, 0) == 12);
+  assert(encode_source_time_reference_message(&got, again, 0) == 12);
+  for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Heartbeat Response Message: 10 bytes ------------------------------------ */
+
+/* Clients that choose to establish and remain connected to the Retransmission Server intraday must respond to a heartbeat message with a heartbeat response message. */
+typedef struct {
+  uint8_t source_id[10];  /* bytes 0 to 9 */
+} HeartbeatResponseMessage;
+
+/* any Heartbeat Response Message at all: every byte one the checker chooses */
+static void any_heartbeat_response_message(HeartbeatResponseMessage *record) {
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = arbitrary(); }
+}
+
+/* Heartbeat Response Message to the wire: 10 bytes from at, returning where the next byte goes */
+static size_t encode_heartbeat_response_message(const HeartbeatResponseMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->source_id[i]; }
+
+  return at;
+}
+
+/* Heartbeat Response Message off the wire: 10 bytes from at, returning where the next byte lies */
+static size_t decode_heartbeat_response_message(HeartbeatResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Heartbeat Response Message is what was written, byte for byte */
+static void equal_heartbeat_response_message(const HeartbeatResponseMessage *read, const HeartbeatResponseMessage *written) {
+  for (size_t i = 0; i < 10; i++) { assert(read->source_id[i] == written->source_id[i]); }
+}
+
+/* Heartbeat Response Message: written and read back, then read and written back */
+static void check_heartbeat_response_message(void) {
+  HeartbeatResponseMessage sent;
+  HeartbeatResponseMessage got;
+  uint8_t wire[10];
+  uint8_t again[10];
+
+  any_heartbeat_response_message(&sent);
+  assert(encode_heartbeat_response_message(&sent, wire, 0) == 10);
+  assert(decode_heartbeat_response_message(&got, wire, 0) == 10);
+  equal_heartbeat_response_message(&got, &sent);
+
+  for (size_t i = 0; i < 10; i++) { wire[i] = arbitrary(); }
+  assert(decode_heartbeat_response_message(&got, wire, 0) == 10);
+  assert(encode_heartbeat_response_message(&got, again, 0) == 10);
+  for (size_t i = 0; i < 10; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Retransmission Request Message: 20 bytes -------------------------------- */
+
+/* This message is sent by clients requesting missing messages identified by a sequence number gap. Upon receipt of a valid retransmission request message, the requested message(s) will be sent. The requested message(s) have the same message format and content as the original sent by the system. */
+typedef struct {
+  uint8_t begin_seq_num[4];  /* bytes 0 to 3 */
+  uint8_t end_seq_num[4];    /* bytes 4 to 7 */
+  uint8_t source_id[10];     /* bytes 8 to 17 */
+  uint8_t product_id;        /* byte 18 */
+  uint8_t channel_id;        /* byte 19 */
+} RetransmissionRequestMessage;
+
+/* any Retransmission Request Message at all: every byte one the checker chooses */
+static void any_retransmission_request_message(RetransmissionRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+}
+
+/* Retransmission Request Message to the wire: 20 bytes from at, returning where the next byte goes */
+static size_t encode_retransmission_request_message(const RetransmissionRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->begin_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->end_seq_num[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->source_id[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+
+  return at;
+}
+
+/* Retransmission Request Message off the wire: 20 bytes from at, returning where the next byte lies */
+static size_t decode_retransmission_request_message(RetransmissionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+
+  return at;
+}
+
+/* what was read of Retransmission Request Message is what was written, byte for byte */
+static void equal_retransmission_request_message(const RetransmissionRequestMessage *read, const RetransmissionRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->begin_seq_num[i] == written->begin_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->end_seq_num[i] == written->end_seq_num[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->source_id[i] == written->source_id[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+}
+
+/* Retransmission Request Message: written and read back, then read and written back */
+static void check_retransmission_request_message(void) {
+  RetransmissionRequestMessage sent;
+  RetransmissionRequestMessage got;
+  uint8_t wire[20];
+  uint8_t again[20];
+
+  any_retransmission_request_message(&sent);
+  assert(encode_retransmission_request_message(&sent, wire, 0) == 20);
+  assert(decode_retransmission_request_message(&got, wire, 0) == 20);
+  equal_retransmission_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 20; i++) { wire[i] = arbitrary(); }
+  assert(decode_retransmission_request_message(&got, wire, 0) == 20);
+  assert(encode_retransmission_request_message(&got, again, 0) == 20);
+  for (size_t i = 0; i < 20; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Refresh Request Message: 16 bytes --------------------------------------- */
+
+/* This message is sent by clients requesting a refresh. The system will provide the appropriate message(s) in response. */
+typedef struct {
+  uint8_t symbol_index[4];  /* bytes 0 to 3 */
+  uint8_t source_id[10];    /* bytes 4 to 13 */
+  uint8_t product_id;       /* byte 14 */
+  uint8_t channel_id;       /* byte 15 */
+} RefreshRequestMessage;
+
+/* any Refresh Request Message at all: every byte one the checker chooses */
+static void any_refresh_request_message(RefreshRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+}
+
+/* Refresh Request Message to the wire: 16 bytes from at, returning where the next byte goes */
+static size_t encode_refresh_request_message(const RefreshRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->source_id[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+
+  return at;
+}
+
+/* Refresh Request Message off the wire: 16 bytes from at, returning where the next byte lies */
+static size_t decode_refresh_request_message(RefreshRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+
+  return at;
+}
+
+/* what was read of Refresh Request Message is what was written, byte for byte */
+static void equal_refresh_request_message(const RefreshRequestMessage *read, const RefreshRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->source_id[i] == written->source_id[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+}
+
+/* Refresh Request Message: written and read back, then read and written back */
+static void check_refresh_request_message(void) {
+  RefreshRequestMessage sent;
+  RefreshRequestMessage got;
+  uint8_t wire[16];
+  uint8_t again[16];
+
+  any_refresh_request_message(&sent);
+  assert(encode_refresh_request_message(&sent, wire, 0) == 16);
+  assert(decode_refresh_request_message(&got, wire, 0) == 16);
+  equal_refresh_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 16; i++) { wire[i] = arbitrary(); }
+  assert(decode_refresh_request_message(&got, wire, 0) == 16);
+  assert(encode_refresh_request_message(&got, again, 0) == 16);
+  for (size_t i = 0; i < 16; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Request Response Message: 25 bytes -------------------------------------- */
+
+/* This message will be sent immediately via TCP/IP in response to the client’s request for retransmission, refresh or symbol mapping messages. */
+typedef struct {
+  uint8_t request_seq_num[4];  /* bytes 0 to 3 */
+  uint8_t begin_seq_num[4];    /* bytes 4 to 7 */
+  uint8_t end_seq_num[4];      /* bytes 8 to 11 */
+  uint8_t source_id[10];       /* bytes 12 to 21 */
+  uint8_t product_id;          /* byte 22 */
+  uint8_t channel_id;          /* byte 23 */
+  uint8_t status;              /* byte 24 */
+} RequestResponseMessage;
+
+/* any Request Response Message at all: every byte one the checker chooses */
+static void any_request_response_message(RequestResponseMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->request_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+  record->status = arbitrary();
+}
+
+/* Request Response Message to the wire: 25 bytes from at, returning where the next byte goes */
+static size_t encode_request_response_message(const RequestResponseMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->request_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->begin_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->end_seq_num[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->source_id[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+  wire[at++] = record->status;
+
+  return at;
+}
+
+/* Request Response Message off the wire: 25 bytes from at, returning where the next byte lies */
+static size_t decode_request_response_message(RequestResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->request_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+  record->status = wire[at++];
+
+  return at;
+}
+
+/* what was read of Request Response Message is what was written, byte for byte */
+static void equal_request_response_message(const RequestResponseMessage *read, const RequestResponseMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->request_seq_num[i] == written->request_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->begin_seq_num[i] == written->begin_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->end_seq_num[i] == written->end_seq_num[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->source_id[i] == written->source_id[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+  assert(read->status == written->status);
+}
+
+/* Request Response Message: written and read back, then read and written back */
+static void check_request_response_message(void) {
+  RequestResponseMessage sent;
+  RequestResponseMessage got;
+  uint8_t wire[25];
+  uint8_t again[25];
+
+  any_request_response_message(&sent);
+  assert(encode_request_response_message(&sent, wire, 0) == 25);
+  assert(decode_request_response_message(&got, wire, 0) == 25);
+  equal_request_response_message(&got, &sent);
+
+  for (size_t i = 0; i < 25; i++) { wire[i] = arbitrary(); }
+  assert(decode_request_response_message(&got, wire, 0) == 25);
+  assert(encode_request_response_message(&got, again, 0) == 25);
+  for (size_t i = 0; i < 25; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Symbol Index Mapping Request Message: 17 bytes -------------------------- */
+
+/* This message is sent by Subscribers via TCP/IP requesting the Symbol index mapping */
+typedef struct {
+  uint8_t symbol_index[4];    /* bytes 0 to 3 */
+  uint8_t source_id[10];      /* bytes 4 to 13 */
+  uint8_t product_id;         /* byte 14 */
+  uint8_t channel_id;         /* byte 15 */
+  uint8_t retransmit_method;  /* byte 16 */
+} SymbolIndexMappingRequestMessage;
+
+/* any Symbol Index Mapping Request Message at all: every byte one the checker chooses */
+static void any_symbol_index_mapping_request_message(SymbolIndexMappingRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+  record->retransmit_method = arbitrary();
+}
+
+/* Symbol Index Mapping Request Message to the wire: 17 bytes from at, returning where the next byte goes */
+static size_t encode_symbol_index_mapping_request_message(const SymbolIndexMappingRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->source_id[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+  wire[at++] = record->retransmit_method;
+
+  return at;
+}
+
+/* Symbol Index Mapping Request Message off the wire: 17 bytes from at, returning where the next byte lies */
+static size_t decode_symbol_index_mapping_request_message(SymbolIndexMappingRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->source_id[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+  record->retransmit_method = wire[at++];
+
+  return at;
+}
+
+/* what was read of Symbol Index Mapping Request Message is what was written, byte for byte */
+static void equal_symbol_index_mapping_request_message(const SymbolIndexMappingRequestMessage *read, const SymbolIndexMappingRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->source_id[i] == written->source_id[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+  assert(read->retransmit_method == written->retransmit_method);
+}
+
+/* Symbol Index Mapping Request Message: written and read back, then read and written back */
+static void check_symbol_index_mapping_request_message(void) {
+  SymbolIndexMappingRequestMessage sent;
+  SymbolIndexMappingRequestMessage got;
+  uint8_t wire[17];
+  uint8_t again[17];
+
+  any_symbol_index_mapping_request_message(&sent);
+  assert(encode_symbol_index_mapping_request_message(&sent, wire, 0) == 17);
+  assert(decode_symbol_index_mapping_request_message(&got, wire, 0) == 17);
+  equal_symbol_index_mapping_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 17; i++) { wire[i] = arbitrary(); }
+  assert(decode_symbol_index_mapping_request_message(&got, wire, 0) == 17);
+  assert(encode_symbol_index_mapping_request_message(&got, again, 0) == 17);
+  for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Symbol Index Mapping Message: 34 bytes ---------------------------------- */
+
+/* This message is sent to Subscribers via TCP/IP or Multicast upon request of the Symbol index mapping. A Binary zero in any field (including ASCII) unless specified represents that the information is not currently available. */
+typedef struct {
+  uint8_t symbol_index[4];       /* bytes 0 to 3 */
+  uint8_t symbol[11];            /* bytes 4 to 14 */
+  uint8_t filler;                /* byte 15 */
+  uint8_t market_id[2];          /* bytes 16 to 17 */
+  uint8_t system_id;             /* byte 18 */
+  uint8_t exchange_code;         /* byte 19 */
+  uint8_t price_scale_code;      /* byte 20 */
+  uint8_t security_type;         /* byte 21 */
+  uint8_t uot[2];                /* bytes 22 to 23 */
+  uint8_t prev_close_price[4];   /* bytes 24 to 27 */
+  uint8_t prev_close_volume[4];  /* bytes 28 to 31 */
+  uint8_t price_resolution;      /* byte 32 */
+  uint8_t round_lot;             /* byte 33 */
+} SymbolIndexMappingMessage;
+
+/* any Symbol Index Mapping Message at all: every byte one the checker chooses */
+static void any_symbol_index_mapping_message(SymbolIndexMappingMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 11; i++) { record->symbol[i] = arbitrary(); }
+  record->filler = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
+  record->system_id = arbitrary();
+  record->exchange_code = arbitrary();
+  record->price_scale_code = arbitrary();
+  record->security_type = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->uot[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->prev_close_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->prev_close_volume[i] = arbitrary(); }
+  record->price_resolution = arbitrary();
+  record->round_lot = arbitrary();
+}
+
+/* Symbol Index Mapping Message to the wire: 34 bytes from at, returning where the next byte goes */
+static size_t encode_symbol_index_mapping_message(const SymbolIndexMappingMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 11; i++) { wire[at++] = record->symbol[i]; }
+  wire[at++] = record->filler;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
+  wire[at++] = record->system_id;
+  wire[at++] = record->exchange_code;
+  wire[at++] = record->price_scale_code;
+  wire[at++] = record->security_type;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->uot[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->prev_close_price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->prev_close_volume[i]; }
+  wire[at++] = record->price_resolution;
+  wire[at++] = record->round_lot;
+
+  return at;
+}
+
+/* Symbol Index Mapping Message off the wire: 34 bytes from at, returning where the next byte lies */
+static size_t decode_symbol_index_mapping_message(SymbolIndexMappingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 11; i++) { record->symbol[i] = wire[at++]; }
+  record->filler = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
+  record->system_id = wire[at++];
+  record->exchange_code = wire[at++];
+  record->price_scale_code = wire[at++];
+  record->security_type = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->uot[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->prev_close_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->prev_close_volume[i] = wire[at++]; }
+  record->price_resolution = wire[at++];
+  record->round_lot = wire[at++];
+
+  return at;
+}
+
+/* what was read of Symbol Index Mapping Message is what was written, byte for byte */
+static void equal_symbol_index_mapping_message(const SymbolIndexMappingMessage *read, const SymbolIndexMappingMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(read->symbol[i] == written->symbol[i]); }
+  assert(read->filler == written->filler);
+  for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
+  assert(read->system_id == written->system_id);
+  assert(read->exchange_code == written->exchange_code);
+  assert(read->price_scale_code == written->price_scale_code);
+  assert(read->security_type == written->security_type);
+  for (size_t i = 0; i < 2; i++) { assert(read->uot[i] == written->uot[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->prev_close_price[i] == written->prev_close_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->prev_close_volume[i] == written->prev_close_volume[i]); }
+  assert(read->price_resolution == written->price_resolution);
+  assert(read->round_lot == written->round_lot);
+}
+
+/* Symbol Index Mapping Message: written and read back, then read and written back */
+static void check_symbol_index_mapping_message(void) {
+  SymbolIndexMappingMessage sent;
+  SymbolIndexMappingMessage got;
+  uint8_t wire[34];
+  uint8_t again[34];
+
+  any_symbol_index_mapping_message(&sent);
+  assert(encode_symbol_index_mapping_message(&sent, wire, 0) == 34);
+  assert(decode_symbol_index_mapping_message(&got, wire, 0) == 34);
+  equal_symbol_index_mapping_message(&got, &sent);
+
+  for (size_t i = 0; i < 34; i++) { wire[i] = arbitrary(); }
+  assert(decode_symbol_index_mapping_message(&got, wire, 0) == 34);
+  assert(encode_symbol_index_mapping_message(&got, again, 0) == 34);
+  for (size_t i = 0; i < 34; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Vendor Mapping Message: 33 bytes ---------------------------------------- */
+
+/* This message will be sent to inform the subscribers of other vendor symbology that maps to NYSE Symbols */
+typedef struct {
+  uint8_t symbol_index[4];  /* bytes 0 to 3 */
+  uint8_t vendor_id[8];     /* bytes 4 to 11 */
+  uint8_t vendor_id_2[20];  /* bytes 12 to 31 */
+  uint8_t vendor;           /* byte 32 */
+} VendorMappingMessage;
+
+/* any Vendor Mapping Message at all: every byte one the checker chooses */
+static void any_vendor_mapping_message(VendorMappingMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->vendor_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 20; i++) { record->vendor_id_2[i] = arbitrary(); }
+  record->vendor = arbitrary();
+}
+
+/* Vendor Mapping Message to the wire: 33 bytes from at, returning where the next byte goes */
+static size_t encode_vendor_mapping_message(const VendorMappingMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->vendor_id[i]; }
+  for (size_t i = 0; i < 20; i++) { wire[at++] = record->vendor_id_2[i]; }
+  wire[at++] = record->vendor;
+
+  return at;
+}
+
+/* Vendor Mapping Message off the wire: 33 bytes from at, returning where the next byte lies */
+static size_t decode_vendor_mapping_message(VendorMappingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->vendor_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 20; i++) { record->vendor_id_2[i] = wire[at++]; }
+  record->vendor = wire[at++];
+
+  return at;
+}
+
+/* what was read of Vendor Mapping Message is what was written, byte for byte */
+static void equal_vendor_mapping_message(const VendorMappingMessage *read, const VendorMappingMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->vendor_id[i] == written->vendor_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(read->vendor_id_2[i] == written->vendor_id_2[i]); }
+  assert(read->vendor == written->vendor);
+}
+
+/* Vendor Mapping Message: written and read back, then read and written back */
+static void check_vendor_mapping_message(void) {
+  VendorMappingMessage sent;
+  VendorMappingMessage got;
+  uint8_t wire[33];
+  uint8_t again[33];
+
+  any_vendor_mapping_message(&sent);
+  assert(encode_vendor_mapping_message(&sent, wire, 0) == 33);
+  assert(decode_vendor_mapping_message(&got, wire, 0) == 33);
+  equal_vendor_mapping_message(&got, &sent);
+
+  for (size_t i = 0; i < 33; i++) { wire[i] = arbitrary(); }
+  assert(decode_vendor_mapping_message(&got, wire, 0) == 33);
+  assert(encode_vendor_mapping_message(&got, again, 0) == 33);
+  for (size_t i = 0; i < 33; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Message Unavailable Message: 10 bytes ----------------------------------- */
+
+/* This message will be sent to inform the subscribers of unavailability of a range of messages for which they may have requested retransmission via the Retransmission Multicast channels. */
+typedef struct {
+  uint8_t begin_seq_num[4];  /* bytes 0 to 3 */
+  uint8_t end_seq_num[4];    /* bytes 4 to 7 */
+  uint8_t product_id;        /* byte 8 */
+  uint8_t channel_id;        /* byte 9 */
+} MessageUnavailableMessage;
+
+/* any Message Unavailable Message at all: every byte one the checker chooses */
+static void any_message_unavailable_message(MessageUnavailableMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = arbitrary(); }
+  record->product_id = arbitrary();
+  record->channel_id = arbitrary();
+}
+
+/* Message Unavailable Message to the wire: 10 bytes from at, returning where the next byte goes */
+static size_t encode_message_unavailable_message(const MessageUnavailableMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->begin_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->end_seq_num[i]; }
+  wire[at++] = record->product_id;
+  wire[at++] = record->channel_id;
+
+  return at;
+}
+
+/* Message Unavailable Message off the wire: 10 bytes from at, returning where the next byte lies */
+static size_t decode_message_unavailable_message(MessageUnavailableMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->begin_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->end_seq_num[i] = wire[at++]; }
+  record->product_id = wire[at++];
+  record->channel_id = wire[at++];
+
+  return at;
+}
+
+/* what was read of Message Unavailable Message is what was written, byte for byte */
+static void equal_message_unavailable_message(const MessageUnavailableMessage *read, const MessageUnavailableMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->begin_seq_num[i] == written->begin_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->end_seq_num[i] == written->end_seq_num[i]); }
+  assert(read->product_id == written->product_id);
+  assert(read->channel_id == written->channel_id);
+}
+
+/* Message Unavailable Message: written and read back, then read and written back */
+static void check_message_unavailable_message(void) {
+  MessageUnavailableMessage sent;
+  MessageUnavailableMessage got;
+  uint8_t wire[10];
+  uint8_t again[10];
+
+  any_message_unavailable_message(&sent);
+  assert(encode_message_unavailable_message(&sent, wire, 0) == 10);
+  assert(decode_message_unavailable_message(&got, wire, 0) == 10);
+  equal_message_unavailable_message(&got, &sent);
+
+  for (size_t i = 0; i < 10; i++) { wire[i] = arbitrary(); }
+  assert(decode_message_unavailable_message(&got, wire, 0) == 10);
+  assert(encode_message_unavailable_message(&got, again, 0) == 10);
+  for (size_t i = 0; i < 10; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Symbol Clear Message: 16 bytes ------------------------------------------ */
+
+/* The following table describes the body fields of a Symbol Clear message. This message is sent by NYSE Euronext in response to issues with a specific symbol, i.e. system problems that corrupt order book, a local failover, or DR situation. */
+typedef struct {
+  uint8_t source_time[4];          /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];       /* bytes 4 to 7 */
+  uint8_t symbol_index[4];         /* bytes 8 to 11 */
+  uint8_t next_source_seq_num[4];  /* bytes 12 to 15 */
+} SymbolClearMessage;
+
+/* any Symbol Clear Message at all: every byte one the checker chooses */
+static void any_symbol_clear_message(SymbolClearMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->next_source_seq_num[i] = arbitrary(); }
+}
+
+/* Symbol Clear Message to the wire: 16 bytes from at, returning where the next byte goes */
+static size_t encode_symbol_clear_message(const SymbolClearMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->next_source_seq_num[i]; }
+
+  return at;
+}
+
+/* Symbol Clear Message off the wire: 16 bytes from at, returning where the next byte lies */
+static size_t decode_symbol_clear_message(SymbolClearMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->next_source_seq_num[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Symbol Clear Message is what was written, byte for byte */
+static void equal_symbol_clear_message(const SymbolClearMessage *read, const SymbolClearMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->next_source_seq_num[i] == written->next_source_seq_num[i]); }
+}
+
+/* Symbol Clear Message: written and read back, then read and written back */
+static void check_symbol_clear_message(void) {
+  SymbolClearMessage sent;
+  SymbolClearMessage got;
+  uint8_t wire[16];
+  uint8_t again[16];
+
+  any_symbol_clear_message(&sent);
+  assert(encode_symbol_clear_message(&sent, wire, 0) == 16);
+  assert(decode_symbol_clear_message(&got, wire, 0) == 16);
+  equal_symbol_clear_message(&got, &sent);
+
+  for (size_t i = 0; i < 16; i++) { wire[i] = arbitrary(); }
+  assert(decode_symbol_clear_message(&got, wire, 0) == 16);
+  assert(encode_symbol_clear_message(&got, again, 0) == 16);
+  for (size_t i = 0; i < 16; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Security Status Message: 18 bytes --------------------------------------- */
+
+/* This message will be sent to inform the subscribers of Trading Halts on the securities traded. */
+typedef struct {
+  uint8_t source_time[4];     /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
+  uint8_t symbol_index[4];    /* bytes 8 to 11 */
+  uint8_t symbol_seq_num[4];  /* bytes 12 to 15 */
+  uint8_t security_status;    /* byte 16 */
+  uint8_t halt_condition;     /* byte 17 */
+} SecurityStatusMessage;
+
+/* any Security Status Message at all: every byte one the checker chooses */
+static void any_security_status_message(SecurityStatusMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = arbitrary(); }
+  record->security_status = arbitrary();
+  record->halt_condition = arbitrary();
+}
+
+/* Security Status Message to the wire: 18 bytes from at, returning where the next byte goes */
+static size_t encode_security_status_message(const SecurityStatusMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_num[i]; }
+  wire[at++] = record->security_status;
+  wire[at++] = record->halt_condition;
+
+  return at;
+}
+
+/* Security Status Message off the wire: 18 bytes from at, returning where the next byte lies */
+static size_t decode_security_status_message(SecurityStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = wire[at++]; }
+  record->security_status = wire[at++];
+  record->halt_condition = wire[at++];
+
+  return at;
+}
+
+/* what was read of Security Status Message is what was written, byte for byte */
+static void equal_security_status_message(const SecurityStatusMessage *read, const SecurityStatusMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_num[i] == written->symbol_seq_num[i]); }
+  assert(read->security_status == written->security_status);
+  assert(read->halt_condition == written->halt_condition);
+}
+
+/* Security Status Message: written and read back, then read and written back */
+static void check_security_status_message(void) {
+  SecurityStatusMessage sent;
+  SecurityStatusMessage got;
+  uint8_t wire[18];
+  uint8_t again[18];
+
+  any_security_status_message(&sent);
+  assert(encode_security_status_message(&sent, wire, 0) == 18);
+  assert(decode_security_status_message(&got, wire, 0) == 18);
+  equal_security_status_message(&got, &sent);
+
+  for (size_t i = 0; i < 18; i++) { wire[i] = arbitrary(); }
+  assert(decode_security_status_message(&got, wire, 0) == 18);
+  assert(encode_security_status_message(&got, again, 0) == 18);
+  for (size_t i = 0; i < 18; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Add Order Message: 27 bytes --------------------------------------------- */
@@ -989,6 +1819,18 @@ static void checks(void) {
   check_send_time();
   check_packet_header();
   check_message_header();
+  check_sequence_number_reset_message();
+  check_source_time_reference_message();
+  check_heartbeat_response_message();
+  check_retransmission_request_message();
+  check_refresh_request_message();
+  check_request_response_message();
+  check_symbol_index_mapping_request_message();
+  check_symbol_index_mapping_message();
+  check_vendor_mapping_message();
+  check_message_unavailable_message();
+  check_symbol_clear_message();
+  check_security_status_message();
   check_add_order_message();
   check_attributed_add_order_message();
   check_modify_order_message();

@@ -1623,6 +1623,75 @@ static void check_series_assignment_response(void) {
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Standard Binary Order Cancel: 39 bytes ---------------------------------- */
+
+/* Firms can use this format to send a single Cancel of a Standard Order in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];         /* bytes 0 to 3 */
+  uint8_t mpid[4];                    /* bytes 4 to 7 */
+  uint8_t product_id[4];              /* bytes 8 to 11 */
+  uint8_t target_client_order_id[4];  /* bytes 12 to 15 */
+  uint8_t reserved_23[23];            /* bytes 16 to 38 */
+} StandardBinaryOrderCancel;
+
+/* any Standard Binary Order Cancel at all: every byte one the checker chooses */
+static void any_standard_binary_order_cancel(StandardBinaryOrderCancel *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 23; i++) { record->reserved_23[i] = arbitrary(); }
+}
+
+/* Standard Binary Order Cancel to the wire: 39 bytes from at, returning where the next byte goes */
+static size_t encode_standard_binary_order_cancel(const StandardBinaryOrderCancel *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->target_client_order_id[i]; }
+  for (size_t i = 0; i < 23; i++) { wire[at++] = record->reserved_23[i]; }
+
+  return at;
+}
+
+/* Standard Binary Order Cancel off the wire: 39 bytes from at, returning where the next byte lies */
+static size_t decode_standard_binary_order_cancel(StandardBinaryOrderCancel *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 23; i++) { record->reserved_23[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Standard Binary Order Cancel is what was written, byte for byte */
+static void equal_standard_binary_order_cancel(const StandardBinaryOrderCancel *read, const StandardBinaryOrderCancel *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->target_client_order_id[i] == written->target_client_order_id[i]); }
+  for (size_t i = 0; i < 23; i++) { assert(read->reserved_23[i] == written->reserved_23[i]); }
+}
+
+/* Standard Binary Order Cancel: written and read back, then read and written back */
+static void check_standard_binary_order_cancel(void) {
+  StandardBinaryOrderCancel sent;
+  StandardBinaryOrderCancel got;
+  uint8_t wire[39];
+  uint8_t again[39];
+
+  any_standard_binary_order_cancel(&sent);
+  assert(encode_standard_binary_order_cancel(&sent, wire, 0) == 39);
+  assert(decode_standard_binary_order_cancel(&got, wire, 0) == 39);
+  equal_standard_binary_order_cancel(&got, &sent);
+
+  for (size_t i = 0; i < 39; i++) { wire[i] = arbitrary(); }
+  assert(decode_standard_binary_order_cancel(&got, wire, 0) == 39);
+  assert(encode_standard_binary_order_cancel(&got, again, 0) == 39);
+  for (size_t i = 0; i < 39; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Complex Binary Order Request: 51 bytes ---------------------------------- */
 
 /* This is the format for a Complex Binary Order message that can be sent to match with a resting Complex orders on the complex book */
@@ -2248,6 +2317,7 @@ static void checks(void) {
   check_arm2_underlying_level_protection_settings_update_response();
   check_series_assignment_request();
   check_series_assignment_response();
+  check_standard_binary_order_cancel();
   check_complex_binary_order_request();
   check_liquidity_mass_cancel_response();
   check_liquidity_protection_reset_response();

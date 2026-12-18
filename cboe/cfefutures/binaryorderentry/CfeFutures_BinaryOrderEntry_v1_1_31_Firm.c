@@ -677,90 +677,6 @@ static void check_mass_cancel_order(void) {
   for (size_t i = 0; i < 65; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Purge Orders: 68 bytes -------------------------------------------------- */
-
-/* Request to cancel a group of orders or quotes across all the TPH's sessions for that port’s matching unit */
-typedef struct {
-  uint8_t mass_cancel_id[20];       /* bytes 0 to 19 */
-  uint8_t clearing_firm[4];         /* bytes 20 to 23 */
-  uint8_t product_name[6];          /* bytes 24 to 29 */
-  MassCancelInst mass_cancel_inst;  /* bytes 30 to 45 */
-  uint8_t manual_order_indicator;   /* byte 46 */
-  uint8_t oeo_id[18];               /* bytes 47 to 64 */
-  uint8_t custom_group_id_cnt;      /* byte 65 */
-  uint8_t custom_group_id[2];       /* bytes 66 to 67 */
-} PurgeOrders;
-
-/* any Purge Orders at all: every byte one the checker chooses */
-static void any_purge_orders(PurgeOrders *record) {
-  for (size_t i = 0; i < 20; i++) { record->mass_cancel_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->clearing_firm[i] = arbitrary(); }
-  for (size_t i = 0; i < 6; i++) { record->product_name[i] = arbitrary(); }
-  any_mass_cancel_inst(&record->mass_cancel_inst);
-  record->manual_order_indicator = arbitrary();
-  for (size_t i = 0; i < 18; i++) { record->oeo_id[i] = arbitrary(); }
-  record->custom_group_id_cnt = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->custom_group_id[i] = arbitrary(); }
-}
-
-/* Purge Orders to the wire: 68 bytes from at, returning where the next byte goes */
-static size_t encode_purge_orders(const PurgeOrders *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 20; i++) { wire[at++] = record->mass_cancel_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->clearing_firm[i]; }
-  for (size_t i = 0; i < 6; i++) { wire[at++] = record->product_name[i]; }
-  at = encode_mass_cancel_inst(&record->mass_cancel_inst, wire, at);
-  wire[at++] = record->manual_order_indicator;
-  for (size_t i = 0; i < 18; i++) { wire[at++] = record->oeo_id[i]; }
-  wire[at++] = record->custom_group_id_cnt;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->custom_group_id[i]; }
-
-  return at;
-}
-
-/* Purge Orders off the wire: 68 bytes from at, returning where the next byte lies */
-static size_t decode_purge_orders(PurgeOrders *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 20; i++) { record->mass_cancel_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->clearing_firm[i] = wire[at++]; }
-  for (size_t i = 0; i < 6; i++) { record->product_name[i] = wire[at++]; }
-  at = decode_mass_cancel_inst(&record->mass_cancel_inst, wire, at);
-  record->manual_order_indicator = wire[at++];
-  for (size_t i = 0; i < 18; i++) { record->oeo_id[i] = wire[at++]; }
-  record->custom_group_id_cnt = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->custom_group_id[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Purge Orders is what was written, byte for byte */
-static void equal_purge_orders(const PurgeOrders *read, const PurgeOrders *written) {
-  for (size_t i = 0; i < 20; i++) { assert(read->mass_cancel_id[i] == written->mass_cancel_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->clearing_firm[i] == written->clearing_firm[i]); }
-  for (size_t i = 0; i < 6; i++) { assert(read->product_name[i] == written->product_name[i]); }
-  equal_mass_cancel_inst(&read->mass_cancel_inst, &written->mass_cancel_inst);
-  assert(read->manual_order_indicator == written->manual_order_indicator);
-  for (size_t i = 0; i < 18; i++) { assert(read->oeo_id[i] == written->oeo_id[i]); }
-  assert(read->custom_group_id_cnt == written->custom_group_id_cnt);
-  for (size_t i = 0; i < 2; i++) { assert(read->custom_group_id[i] == written->custom_group_id[i]); }
-}
-
-/* Purge Orders: written and read back, then read and written back */
-static void check_purge_orders(void) {
-  PurgeOrders sent;
-  PurgeOrders got;
-  uint8_t wire[68];
-  uint8_t again[68];
-
-  any_purge_orders(&sent);
-  assert(encode_purge_orders(&sent, wire, 0) == 68);
-  assert(decode_purge_orders(&got, wire, 0) == 68);
-  equal_purge_orders(&got, &sent);
-
-  for (size_t i = 0; i < 68; i++) { wire[i] = arbitrary(); }
-  assert(decode_purge_orders(&got, wire, 0) == 68);
-  assert(encode_purge_orders(&got, again, 0) == 68);
-  for (size_t i = 0; i < 68; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Reset Risk: 36 bytes ---------------------------------------------------- */
 
 /* Reset or release Firm/EFID, Product, or Custom Group Id level lockout conditions resulting from risk profile trips or self-imposed lockouts issued viaMass Cancel Order or Purge Orders messages */
@@ -841,7 +757,6 @@ static void checks(void) {
   check_cancel_order();
   check_mass_cancel_inst();
   check_mass_cancel_order();
-  check_purge_orders();
   check_reset_risk();
 }
 

@@ -1623,6 +1623,75 @@ static void check_self_trade_protection_designation_response(void) {
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Standard Order Cancel: 56 bytes ----------------------------------------- */
+
+/* Firms can use this format to send a single Standard Order Cancel in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];         /* bytes 0 to 3 */
+  uint8_t mpid[4];                    /* bytes 4 to 7 */
+  uint8_t product_id[4];              /* bytes 8 to 11 */
+  uint8_t target_client_order_id[4];  /* bytes 12 to 15 */
+  uint8_t reserved_40[40];            /* bytes 16 to 55 */
+} StandardOrderCancel;
+
+/* any Standard Order Cancel at all: every byte one the checker chooses */
+static void any_standard_order_cancel(StandardOrderCancel *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 40; i++) { record->reserved_40[i] = arbitrary(); }
+}
+
+/* Standard Order Cancel to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_standard_order_cancel(const StandardOrderCancel *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->target_client_order_id[i]; }
+  for (size_t i = 0; i < 40; i++) { wire[at++] = record->reserved_40[i]; }
+
+  return at;
+}
+
+/* Standard Order Cancel off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_standard_order_cancel(StandardOrderCancel *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 40; i++) { record->reserved_40[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Standard Order Cancel is what was written, byte for byte */
+static void equal_standard_order_cancel(const StandardOrderCancel *read, const StandardOrderCancel *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->target_client_order_id[i] == written->target_client_order_id[i]); }
+  for (size_t i = 0; i < 40; i++) { assert(read->reserved_40[i] == written->reserved_40[i]); }
+}
+
+/* Standard Order Cancel: written and read back, then read and written back */
+static void check_standard_order_cancel(void) {
+  StandardOrderCancel sent;
+  StandardOrderCancel got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_standard_order_cancel(&sent);
+  assert(encode_standard_order_cancel(&sent, wire, 0) == 56);
+  assert(decode_standard_order_cancel(&got, wire, 0) == 56);
+  equal_standard_order_cancel(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_standard_order_cancel(&got, wire, 0) == 56);
+  assert(encode_standard_order_cancel(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Liquidity Mass Cancel Response: 9 bytes --------------------------------- */
 
 /* This message format will be used to inform the firm about the status of their previous Mass Cancel request */
@@ -2427,6 +2496,7 @@ static void checks(void) {
   check_series_assignment_response();
   check_self_trade_protection_designation_request();
   check_self_trade_protection_designation_response();
+  check_standard_order_cancel();
   check_liquidity_mass_cancel_response();
   check_liquidity_protection_reset_response();
   check_single_side_liquidity_protection_reset_request();

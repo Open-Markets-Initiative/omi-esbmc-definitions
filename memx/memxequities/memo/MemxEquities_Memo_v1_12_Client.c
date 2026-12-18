@@ -20,6 +20,7 @@
  *
  * What this definition does not state, and the model does:
  *   - a Reassemble rule
+ *   - a length prefix framing what follows
  *   - the dispatch that chooses a message by its type
  *   - a field read in bits
  *   - a block whose stated length holds more than its fields
@@ -115,60 +116,6 @@ static void check_common_header(void) {
   assert(decode_common_header(&got, wire, 0) == 3);
   assert(encode_common_header(&got, again, 0) == 3);
   for (size_t i = 0; i < 3; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Login Request Message: 2 bytes ------------------------------------------ */
-
-/* Memx Tcp Login message */
-typedef struct {
-  uint8_t token_type;  /* byte 0 */
-  uint8_t token;       /* byte 1 */
-} LoginRequestMessage;
-
-/* any Login Request Message at all: every byte one the checker chooses */
-static void any_login_request_message(LoginRequestMessage *record) {
-  record->token_type = arbitrary();
-  record->token = arbitrary();
-}
-
-/* Login Request Message to the wire: 2 bytes from at, returning where the next byte goes */
-static size_t encode_login_request_message(const LoginRequestMessage *record, uint8_t *wire, size_t at) {
-  wire[at++] = record->token_type;
-  wire[at++] = record->token;
-
-  return at;
-}
-
-/* Login Request Message off the wire: 2 bytes from at, returning where the next byte lies */
-static size_t decode_login_request_message(LoginRequestMessage *record, const uint8_t *wire, size_t at) {
-  record->token_type = wire[at++];
-  record->token = wire[at++];
-
-  return at;
-}
-
-/* what was read of Login Request Message is what was written, byte for byte */
-static void equal_login_request_message(const LoginRequestMessage *read, const LoginRequestMessage *written) {
-  assert(read->token_type == written->token_type);
-  assert(read->token == written->token);
-}
-
-/* Login Request Message: written and read back, then read and written back */
-static void check_login_request_message(void) {
-  LoginRequestMessage sent;
-  LoginRequestMessage got;
-  uint8_t wire[2];
-  uint8_t again[2];
-
-  any_login_request_message(&sent);
-  assert(encode_login_request_message(&sent, wire, 0) == 2);
-  assert(decode_login_request_message(&got, wire, 0) == 2);
-  equal_login_request_message(&got, &sent);
-
-  for (size_t i = 0; i < 2; i++) { wire[i] = arbitrary(); }
-  assert(decode_login_request_message(&got, wire, 0) == 2);
-  assert(encode_login_request_message(&got, again, 0) == 2);
-  for (size_t i = 0; i < 2; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Replay Request Message: 20 bytes ---------------------------------------- */
@@ -654,7 +601,6 @@ static void check_mass_cancel_request_message(void) {
 /* every record of the protocol, each on its own buffers */
 static void checks(void) {
   check_common_header();
-  check_login_request_message();
   check_replay_request_message();
   check_replay_all_request_message();
   check_stream_request_message();

@@ -368,53 +368,53 @@ static void check_replay_rejected_message(void) {
   for (size_t i = 0; i < 1; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Replay Complete Message: 8 bytes ---------------------------------------- */
+/* ---- Replay Complete Message: 4 bytes ---------------------------------------- */
 
 /* BlueOceanAts Tcp Replay Complete Message */
 typedef struct {
-  uint8_t message_count[8];  /* bytes 0 to 7 */
+  uint8_t message_count[4];  /* bytes 0 to 3 */
 } ReplayCompleteMessage;
 
 /* any Replay Complete Message at all: every byte one the checker chooses */
 static void any_replay_complete_message(ReplayCompleteMessage *record) {
-  for (size_t i = 0; i < 8; i++) { record->message_count[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->message_count[i] = arbitrary(); }
 }
 
-/* Replay Complete Message to the wire: 8 bytes from at, returning where the next byte goes */
+/* Replay Complete Message to the wire: 4 bytes from at, returning where the next byte goes */
 static size_t encode_replay_complete_message(const ReplayCompleteMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->message_count[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->message_count[i]; }
 
   return at;
 }
 
-/* Replay Complete Message off the wire: 8 bytes from at, returning where the next byte lies */
+/* Replay Complete Message off the wire: 4 bytes from at, returning where the next byte lies */
 static size_t decode_replay_complete_message(ReplayCompleteMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { record->message_count[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->message_count[i] = wire[at++]; }
 
   return at;
 }
 
 /* what was read of Replay Complete Message is what was written, byte for byte */
 static void equal_replay_complete_message(const ReplayCompleteMessage *read, const ReplayCompleteMessage *written) {
-  for (size_t i = 0; i < 8; i++) { assert(read->message_count[i] == written->message_count[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->message_count[i] == written->message_count[i]); }
 }
 
 /* Replay Complete Message: written and read back, then read and written back */
 static void check_replay_complete_message(void) {
   ReplayCompleteMessage sent;
   ReplayCompleteMessage got;
-  uint8_t wire[8];
-  uint8_t again[8];
+  uint8_t wire[4];
+  uint8_t again[4];
 
   any_replay_complete_message(&sent);
-  assert(encode_replay_complete_message(&sent, wire, 0) == 8);
-  assert(decode_replay_complete_message(&got, wire, 0) == 8);
+  assert(encode_replay_complete_message(&sent, wire, 0) == 4);
+  assert(decode_replay_complete_message(&got, wire, 0) == 4);
   equal_replay_complete_message(&got, &sent);
 
-  for (size_t i = 0; i < 8; i++) { wire[i] = arbitrary(); }
-  assert(decode_replay_complete_message(&got, wire, 0) == 8);
-  assert(encode_replay_complete_message(&got, again, 0) == 8);
-  for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 4; i++) { wire[i] = arbitrary(); }
+  assert(decode_replay_complete_message(&got, wire, 0) == 4);
+  assert(encode_replay_complete_message(&got, again, 0) == 4);
+  for (size_t i = 0; i < 4; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Stream Begin Message: 16 bytes ------------------------------------------ */

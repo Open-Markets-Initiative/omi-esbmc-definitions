@@ -115,60 +115,6 @@ static void check_common_header(void) {
   for (size_t i = 0; i < 3; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Login Request Message: 2 bytes ------------------------------------------ */
-
-/* Memx Tcp Login message */
-typedef struct {
-  uint8_t token_type;  /* byte 0 */
-  uint8_t token;       /* byte 1 */
-} LoginRequestMessage;
-
-/* any Login Request Message at all: every byte one the checker chooses */
-static void any_login_request_message(LoginRequestMessage *record) {
-  record->token_type = arbitrary();
-  record->token = arbitrary();
-}
-
-/* Login Request Message to the wire: 2 bytes from at, returning where the next byte goes */
-static size_t encode_login_request_message(const LoginRequestMessage *record, uint8_t *wire, size_t at) {
-  wire[at++] = record->token_type;
-  wire[at++] = record->token;
-
-  return at;
-}
-
-/* Login Request Message off the wire: 2 bytes from at, returning where the next byte lies */
-static size_t decode_login_request_message(LoginRequestMessage *record, const uint8_t *wire, size_t at) {
-  record->token_type = wire[at++];
-  record->token = wire[at++];
-
-  return at;
-}
-
-/* what was read of Login Request Message is what was written, byte for byte */
-static void equal_login_request_message(const LoginRequestMessage *read, const LoginRequestMessage *written) {
-  assert(read->token_type == written->token_type);
-  assert(read->token == written->token);
-}
-
-/* Login Request Message: written and read back, then read and written back */
-static void check_login_request_message(void) {
-  LoginRequestMessage sent;
-  LoginRequestMessage got;
-  uint8_t wire[2];
-  uint8_t again[2];
-
-  any_login_request_message(&sent);
-  assert(encode_login_request_message(&sent, wire, 0) == 2);
-  assert(decode_login_request_message(&got, wire, 0) == 2);
-  equal_login_request_message(&got, &sent);
-
-  for (size_t i = 0; i < 2; i++) { wire[i] = arbitrary(); }
-  assert(decode_login_request_message(&got, wire, 0) == 2);
-  assert(encode_login_request_message(&got, again, 0) == 2);
-  for (size_t i = 0; i < 2; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Replay Request Message: 20 bytes ---------------------------------------- */
 
 /* Memx Tcp Replay Request message */
@@ -645,53 +591,53 @@ static void check_replay_rejected_message(void) {
   for (size_t i = 0; i < 1; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Replay Complete Message: 8 bytes ---------------------------------------- */
+/* ---- Replay Complete Message: 4 bytes ---------------------------------------- */
 
 /* Memx Tcp Replay Complete Message */
 typedef struct {
-  uint8_t message_count[8];  /* bytes 0 to 7 */
+  uint8_t message_count[4];  /* bytes 0 to 3 */
 } ReplayCompleteMessage;
 
 /* any Replay Complete Message at all: every byte one the checker chooses */
 static void any_replay_complete_message(ReplayCompleteMessage *record) {
-  for (size_t i = 0; i < 8; i++) { record->message_count[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->message_count[i] = arbitrary(); }
 }
 
-/* Replay Complete Message to the wire: 8 bytes from at, returning where the next byte goes */
+/* Replay Complete Message to the wire: 4 bytes from at, returning where the next byte goes */
 static size_t encode_replay_complete_message(const ReplayCompleteMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->message_count[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->message_count[i]; }
 
   return at;
 }
 
-/* Replay Complete Message off the wire: 8 bytes from at, returning where the next byte lies */
+/* Replay Complete Message off the wire: 4 bytes from at, returning where the next byte lies */
 static size_t decode_replay_complete_message(ReplayCompleteMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 8; i++) { record->message_count[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->message_count[i] = wire[at++]; }
 
   return at;
 }
 
 /* what was read of Replay Complete Message is what was written, byte for byte */
 static void equal_replay_complete_message(const ReplayCompleteMessage *read, const ReplayCompleteMessage *written) {
-  for (size_t i = 0; i < 8; i++) { assert(read->message_count[i] == written->message_count[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->message_count[i] == written->message_count[i]); }
 }
 
 /* Replay Complete Message: written and read back, then read and written back */
 static void check_replay_complete_message(void) {
   ReplayCompleteMessage sent;
   ReplayCompleteMessage got;
-  uint8_t wire[8];
-  uint8_t again[8];
+  uint8_t wire[4];
+  uint8_t again[4];
 
   any_replay_complete_message(&sent);
-  assert(encode_replay_complete_message(&sent, wire, 0) == 8);
-  assert(decode_replay_complete_message(&got, wire, 0) == 8);
+  assert(encode_replay_complete_message(&sent, wire, 0) == 4);
+  assert(decode_replay_complete_message(&got, wire, 0) == 4);
   equal_replay_complete_message(&got, &sent);
 
-  for (size_t i = 0; i < 8; i++) { wire[i] = arbitrary(); }
-  assert(decode_replay_complete_message(&got, wire, 0) == 8);
-  assert(encode_replay_complete_message(&got, again, 0) == 8);
-  for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 4; i++) { wire[i] = arbitrary(); }
+  assert(decode_replay_complete_message(&got, wire, 0) == 4);
+  assert(encode_replay_complete_message(&got, again, 0) == 4);
+  for (size_t i = 0; i < 4; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Stream Begin Message: 16 bytes ------------------------------------------ */
@@ -851,7 +797,6 @@ static void check_stream_complete_message(void) {
 /* every record of the protocol, each on its own buffers */
 static void checks(void) {
   check_common_header();
-  check_login_request_message();
   check_replay_request_message();
   check_replay_all_request_message();
   check_stream_request_message();

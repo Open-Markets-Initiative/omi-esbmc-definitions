@@ -1052,7 +1052,7 @@ static void check_open_price_message(void) {
 
 /* ---- Close Price Message: 20 bytes ------------------------------------------- */
 
-/* Close Price Message */
+/* Currently IFLX, IFLL and IFLO supports a close price published thru the iMpact Price feed and WebICE when the market closes. For IFLL and IFLO, the close price is an anchor price per market at the time market closes. For IFLX, it is merely a copy of the markets’ settlement price. Beginning 22 February 2016 ICE will no longer publish a close price on the front end systems for IFLX. All exchange web reports will display close price as Last traded price per market, as we do for IFUS Ags. IFLL and IFLO will continue to publish close price as it does today. */
 typedef struct {
   uint8_t market_id[4];          /* bytes 0 to 3 */
   uint8_t close_price[8];        /* bytes 4 to 11 */
@@ -1259,35 +1259,35 @@ static void check_marker_index_prices(void) {
 
 /* ---- End Of Day Market Summary Message: 80 bytes ----------------------------- */
 
-/* End of Day Market Summary Message */
+/* The message is streamed to client when market is closed and settlement price is available for the current trading day. This message is supported for both options and non-options markets. */
 typedef struct {
-  uint8_t market_id[4];                                   /* bytes 0 to 3 */
-  uint8_t volume[4];                                      /* bytes 4 to 7 */
-  uint8_t block_volume[4];                                /* bytes 8 to 11 */
-  uint8_t efs_volume[4];                                  /* bytes 12 to 15 */
-  uint8_t efp_volume[4];                                  /* bytes 16 to 19 */
-  uint8_t opening_price[8];                               /* bytes 20 to 27 */
-  uint8_t high[8];                                        /* bytes 28 to 35 */
-  uint8_t low[8];                                         /* bytes 36 to 43 */
-  uint8_t vwap[8];                                        /* bytes 44 to 51 */
-  uint8_t settlement_price_with_deal_price_precision[8];  /* bytes 52 to 59 */
-  uint8_t open_interest[4];                               /* bytes 60 to 63 */
-  uint8_t message_date_time[8];                           /* bytes 64 to 71 */
-  uint8_t settlement_price[8];                            /* bytes 72 to 79 */
+  uint8_t market_id[4];                                              /* bytes 0 to 3 */
+  uint8_t end_of_day_volume[4];                                      /* bytes 4 to 7 */
+  uint8_t block_volume[4];                                           /* bytes 8 to 11 */
+  uint8_t efs_volume[4];                                             /* bytes 12 to 15 */
+  uint8_t efp_volume[4];                                             /* bytes 16 to 19 */
+  uint8_t opening_price[8];                                          /* bytes 20 to 27 */
+  uint8_t high[8];                                                   /* bytes 28 to 35 */
+  uint8_t low[8];                                                    /* bytes 36 to 43 */
+  uint8_t end_of_day_vwap[8];                                        /* bytes 44 to 51 */
+  uint8_t end_of_day_settlement_price_with_deal_price_precision[8];  /* bytes 52 to 59 */
+  uint8_t open_interest[4];                                          /* bytes 60 to 63 */
+  uint8_t message_date_time[8];                                      /* bytes 64 to 71 */
+  uint8_t settlement_price[8];                                       /* bytes 72 to 79 */
 } EndOfDayMarketSummaryMessage;
 
 /* any End Of Day Market Summary Message at all: every byte one the checker chooses */
 static void any_end_of_day_market_summary_message(EndOfDayMarketSummaryMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->market_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->end_of_day_volume[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->block_volume[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->efs_volume[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->efp_volume[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->opening_price[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->high[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->low[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->vwap[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->settlement_price_with_deal_price_precision[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->end_of_day_vwap[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->end_of_day_settlement_price_with_deal_price_precision[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->open_interest[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->message_date_time[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->settlement_price[i] = arbitrary(); }
@@ -1296,15 +1296,15 @@ static void any_end_of_day_market_summary_message(EndOfDayMarketSummaryMessage *
 /* End Of Day Market Summary Message to the wire: 80 bytes from at, returning where the next byte goes */
 static size_t encode_end_of_day_market_summary_message(const EndOfDayMarketSummaryMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->end_of_day_volume[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->block_volume[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->efs_volume[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->efp_volume[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->opening_price[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->high[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->low[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->vwap[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->settlement_price_with_deal_price_precision[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->end_of_day_vwap[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->end_of_day_settlement_price_with_deal_price_precision[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->open_interest[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->message_date_time[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->settlement_price[i]; }
@@ -1315,15 +1315,15 @@ static size_t encode_end_of_day_market_summary_message(const EndOfDayMarketSumma
 /* End Of Day Market Summary Message off the wire: 80 bytes from at, returning where the next byte lies */
 static size_t decode_end_of_day_market_summary_message(EndOfDayMarketSummaryMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->market_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->end_of_day_volume[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->block_volume[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->efs_volume[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->efp_volume[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->opening_price[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->high[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->low[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->vwap[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->settlement_price_with_deal_price_precision[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->end_of_day_vwap[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->end_of_day_settlement_price_with_deal_price_precision[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->open_interest[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->message_date_time[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->settlement_price[i] = wire[at++]; }
@@ -1334,15 +1334,15 @@ static size_t decode_end_of_day_market_summary_message(EndOfDayMarketSummaryMess
 /* what was read of End Of Day Market Summary Message is what was written, byte for byte */
 static void equal_end_of_day_market_summary_message(const EndOfDayMarketSummaryMessage *read, const EndOfDayMarketSummaryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->market_id[i] == written->market_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->end_of_day_volume[i] == written->end_of_day_volume[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->block_volume[i] == written->block_volume[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->efs_volume[i] == written->efs_volume[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->efp_volume[i] == written->efp_volume[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->opening_price[i] == written->opening_price[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->high[i] == written->high[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->low[i] == written->low[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->vwap[i] == written->vwap[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->settlement_price_with_deal_price_precision[i] == written->settlement_price_with_deal_price_precision[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->end_of_day_vwap[i] == written->end_of_day_vwap[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->end_of_day_settlement_price_with_deal_price_precision[i] == written->end_of_day_settlement_price_with_deal_price_precision[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->open_interest[i] == written->open_interest[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->message_date_time[i] == written->message_date_time[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->settlement_price[i] == written->settlement_price[i]); }
@@ -1368,7 +1368,7 @@ static void check_end_of_day_market_summary_message(void) {
 
 /* ---- Market Event Message: 13 bytes ------------------------------------------ */
 
-/* End of Day Market Summary Message */
+/* Market Event Message */
 typedef struct {
   uint8_t market_id[4];          /* bytes 0 to 3 */
   uint8_t event_type;            /* byte 4 */
@@ -2268,7 +2268,7 @@ static void check_fixing_transition_message(void) {
 
 /* ---- Fixing Lockdown Message: 78 bytes --------------------------------------- */
 
-/* This message supports ICE Benchmark Administration’s (IBA) electronic Gold Auction and it is disseminated when there is a transition of the fixing market. */
+/* This message supports ICE Benchmark Administration’s (IBA) electronic Gold Auction and it is disseminated at the end of each auction round, and again once the auction end, and the final price is published. */
 typedef struct {
   uint8_t market_id[4];          /* bytes 0 to 3 */
   uint8_t auction_date[10];      /* bytes 4 to 13 */
@@ -3119,108 +3119,108 @@ static void check_option_settlement_price_message(void) {
 
 /* ---- Old Style Options Trade And Market Stats Message: 83 bytes -------------- */
 
-/* Option settlement prices could be official or unofficial. For a given market, the exchange usually sends out unofficial price before the official one. */
+/* Old style options markets are not pre-defined and do not have their own market IDs. Deals and market statistics for old style options will be sent out via this message type. These messages can be ignored if clients are not interested in old style options. Currently it is only used for OTC options (except Henry Hub). */
 typedef struct {
-  uint8_t underlying_market_id[4];     /* bytes 0 to 3 */
-  uint8_t trade_id[8];                 /* bytes 4 to 11 */
-  uint8_t price[8];                    /* bytes 12 to 19 */
-  uint8_t quantity[4];                 /* bytes 20 to 23 */
-  uint8_t off_market_trade_indicator;  /* byte 24 */
-  uint8_t transact_date_time[8];       /* bytes 25 to 32 */
-  uint8_t option_type;                 /* byte 33 */
-  uint8_t strike_price[8];             /* bytes 34 to 41 */
-  uint8_t event_code;                  /* byte 42 */
-  uint8_t total_volume[4];             /* bytes 43 to 46 */
-  uint8_t block_volume[4];             /* bytes 47 to 50 */
-  uint8_t efs_volume[4];               /* bytes 51 to 54 */
-  uint8_t efp_volume[4];               /* bytes 55 to 58 */
-  uint8_t high[8];                     /* bytes 59 to 66 */
-  uint8_t low[8];                      /* bytes 67 to 74 */
-  uint8_t vwap[8];                     /* bytes 75 to 82 */
+  uint8_t old_style_underlying_market_id[4];  /* bytes 0 to 3 */
+  uint8_t old_style_trade_id[8];              /* bytes 4 to 11 */
+  uint8_t old_style_price[8];                 /* bytes 12 to 19 */
+  uint8_t quantity[4];                        /* bytes 20 to 23 */
+  uint8_t old_style_off_market_trade_type;    /* byte 24 */
+  uint8_t transact_date_time[8];              /* bytes 25 to 32 */
+  uint8_t old_style_option_type;              /* byte 33 */
+  uint8_t old_style_strike_price[8];          /* bytes 34 to 41 */
+  uint8_t event_code;                         /* byte 42 */
+  uint8_t total_volume[4];                    /* bytes 43 to 46 */
+  uint8_t old_style_block_volume[4];          /* bytes 47 to 50 */
+  uint8_t old_style_efs_volume[4];            /* bytes 51 to 54 */
+  uint8_t old_style_efp_volume[4];            /* bytes 55 to 58 */
+  uint8_t old_style_high[8];                  /* bytes 59 to 66 */
+  uint8_t old_style_low[8];                   /* bytes 67 to 74 */
+  uint8_t old_style_vwap[8];                  /* bytes 75 to 82 */
 } OldStyleOptionsTradeAndMarketStatsMessage;
 
 /* any Old Style Options Trade And Market Stats Message at all: every byte one the checker chooses */
 static void any_old_style_options_trade_and_market_stats_message(OldStyleOptionsTradeAndMarketStatsMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->underlying_market_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->trade_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->old_style_underlying_market_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->old_style_trade_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->old_style_price[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->quantity[i] = arbitrary(); }
-  record->off_market_trade_indicator = arbitrary();
+  record->old_style_off_market_trade_type = arbitrary();
   for (size_t i = 0; i < 8; i++) { record->transact_date_time[i] = arbitrary(); }
-  record->option_type = arbitrary();
-  for (size_t i = 0; i < 8; i++) { record->strike_price[i] = arbitrary(); }
+  record->old_style_option_type = arbitrary();
+  for (size_t i = 0; i < 8; i++) { record->old_style_strike_price[i] = arbitrary(); }
   record->event_code = arbitrary();
   for (size_t i = 0; i < 4; i++) { record->total_volume[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->block_volume[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->efs_volume[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->efp_volume[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->high[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->low[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->vwap[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->old_style_block_volume[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->old_style_efs_volume[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->old_style_efp_volume[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->old_style_high[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->old_style_low[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->old_style_vwap[i] = arbitrary(); }
 }
 
 /* Old Style Options Trade And Market Stats Message to the wire: 83 bytes from at, returning where the next byte goes */
 static size_t encode_old_style_options_trade_and_market_stats_message(const OldStyleOptionsTradeAndMarketStatsMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->underlying_market_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->trade_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->old_style_underlying_market_id[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_trade_id[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_price[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->quantity[i]; }
-  wire[at++] = record->off_market_trade_indicator;
+  wire[at++] = record->old_style_off_market_trade_type;
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->transact_date_time[i]; }
-  wire[at++] = record->option_type;
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->strike_price[i]; }
+  wire[at++] = record->old_style_option_type;
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_strike_price[i]; }
   wire[at++] = record->event_code;
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->total_volume[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->block_volume[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->efs_volume[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->efp_volume[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->high[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->low[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->vwap[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->old_style_block_volume[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->old_style_efs_volume[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->old_style_efp_volume[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_high[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_low[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->old_style_vwap[i]; }
 
   return at;
 }
 
 /* Old Style Options Trade And Market Stats Message off the wire: 83 bytes from at, returning where the next byte lies */
 static size_t decode_old_style_options_trade_and_market_stats_message(OldStyleOptionsTradeAndMarketStatsMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->underlying_market_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->trade_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->old_style_underlying_market_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->old_style_trade_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->old_style_price[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->quantity[i] = wire[at++]; }
-  record->off_market_trade_indicator = wire[at++];
+  record->old_style_off_market_trade_type = wire[at++];
   for (size_t i = 0; i < 8; i++) { record->transact_date_time[i] = wire[at++]; }
-  record->option_type = wire[at++];
-  for (size_t i = 0; i < 8; i++) { record->strike_price[i] = wire[at++]; }
+  record->old_style_option_type = wire[at++];
+  for (size_t i = 0; i < 8; i++) { record->old_style_strike_price[i] = wire[at++]; }
   record->event_code = wire[at++];
   for (size_t i = 0; i < 4; i++) { record->total_volume[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->block_volume[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->efs_volume[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->efp_volume[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->high[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->low[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->vwap[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->old_style_block_volume[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->old_style_efs_volume[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->old_style_efp_volume[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->old_style_high[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->old_style_low[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->old_style_vwap[i] = wire[at++]; }
 
   return at;
 }
 
 /* what was read of Old Style Options Trade And Market Stats Message is what was written, byte for byte */
 static void equal_old_style_options_trade_and_market_stats_message(const OldStyleOptionsTradeAndMarketStatsMessage *read, const OldStyleOptionsTradeAndMarketStatsMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->underlying_market_id[i] == written->underlying_market_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->trade_id[i] == written->trade_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->old_style_underlying_market_id[i] == written->old_style_underlying_market_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_trade_id[i] == written->old_style_trade_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_price[i] == written->old_style_price[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->quantity[i] == written->quantity[i]); }
-  assert(read->off_market_trade_indicator == written->off_market_trade_indicator);
+  assert(read->old_style_off_market_trade_type == written->old_style_off_market_trade_type);
   for (size_t i = 0; i < 8; i++) { assert(read->transact_date_time[i] == written->transact_date_time[i]); }
-  assert(read->option_type == written->option_type);
-  for (size_t i = 0; i < 8; i++) { assert(read->strike_price[i] == written->strike_price[i]); }
+  assert(read->old_style_option_type == written->old_style_option_type);
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_strike_price[i] == written->old_style_strike_price[i]); }
   assert(read->event_code == written->event_code);
   for (size_t i = 0; i < 4; i++) { assert(read->total_volume[i] == written->total_volume[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->block_volume[i] == written->block_volume[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->efs_volume[i] == written->efs_volume[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->efp_volume[i] == written->efp_volume[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->high[i] == written->high[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->low[i] == written->low[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->vwap[i] == written->vwap[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->old_style_block_volume[i] == written->old_style_block_volume[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->old_style_efs_volume[i] == written->old_style_efs_volume[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->old_style_efp_volume[i] == written->old_style_efp_volume[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_high[i] == written->old_style_high[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_low[i] == written->old_style_low[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->old_style_vwap[i] == written->old_style_vwap[i]); }
 }
 
 /* Old Style Options Trade And Market Stats Message: written and read back, then read and written back */

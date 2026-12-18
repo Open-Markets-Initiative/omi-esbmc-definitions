@@ -1552,6 +1552,457 @@ static void check_self_trade_protection_designation_response(void) {
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Auto Replace Order: 56 bytes -------------------------------------------- */
+
+/* Firms can use this format to send a single AutoReplace Order in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];   /* bytes 0 to 3 */
+  uint8_t mpid[4];              /* bytes 4 to 7 */
+  uint8_t product_id[4];        /* bytes 8 to 11 */
+  uint8_t time_in_force_tif;    /* byte 12 */
+  uint8_t order_instruction;    /* byte 13 */
+  uint8_t origin;               /* byte 14 */
+  uint8_t mvp;                  /* byte 15 */
+  uint8_t price[4];             /* bytes 16 to 19 */
+  uint8_t size[4];              /* bytes 20 to 23 */
+  uint8_t side;                 /* byte 24 */
+  uint8_t open_close;           /* byte 25 */
+  uint8_t covered_uncovered;    /* byte 26 */
+  uint8_t clearing_account[5];  /* bytes 27 to 31 */
+  uint8_t cmta[4];              /* bytes 32 to 35 */
+  uint8_t account[10];          /* bytes 36 to 45 */
+  uint8_t additional_text[8];   /* bytes 46 to 53 */
+  uint8_t reserved_2[2];        /* bytes 54 to 55 */
+} AutoReplaceOrder;
+
+/* any Auto Replace Order at all: every byte one the checker chooses */
+static void any_auto_replace_order(AutoReplaceOrder *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->time_in_force_tif = arbitrary();
+  record->order_instruction = arbitrary();
+  record->origin = arbitrary();
+  record->mvp = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = arbitrary(); }
+  record->side = arbitrary();
+  record->open_close = arbitrary();
+  record->covered_uncovered = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->account[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->additional_text[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = arbitrary(); }
+}
+
+/* Auto Replace Order to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_auto_replace_order(const AutoReplaceOrder *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->time_in_force_tif;
+  wire[at++] = record->order_instruction;
+  wire[at++] = record->origin;
+  wire[at++] = record->mvp;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->size[i]; }
+  wire[at++] = record->side;
+  wire[at++] = record->open_close;
+  wire[at++] = record->covered_uncovered;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->clearing_account[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cmta[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->account[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->additional_text[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->reserved_2[i]; }
+
+  return at;
+}
+
+/* Auto Replace Order off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_auto_replace_order(AutoReplaceOrder *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->time_in_force_tif = wire[at++];
+  record->order_instruction = wire[at++];
+  record->origin = wire[at++];
+  record->mvp = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = wire[at++]; }
+  record->side = wire[at++];
+  record->open_close = wire[at++];
+  record->covered_uncovered = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->account[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->additional_text[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Auto Replace Order is what was written, byte for byte */
+static void equal_auto_replace_order(const AutoReplaceOrder *read, const AutoReplaceOrder *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->time_in_force_tif == written->time_in_force_tif);
+  assert(read->order_instruction == written->order_instruction);
+  assert(read->origin == written->origin);
+  assert(read->mvp == written->mvp);
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->size[i] == written->size[i]); }
+  assert(read->side == written->side);
+  assert(read->open_close == written->open_close);
+  assert(read->covered_uncovered == written->covered_uncovered);
+  for (size_t i = 0; i < 5; i++) { assert(read->clearing_account[i] == written->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cmta[i] == written->cmta[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->account[i] == written->account[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->additional_text[i] == written->additional_text[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->reserved_2[i] == written->reserved_2[i]); }
+}
+
+/* Auto Replace Order: written and read back, then read and written back */
+static void check_auto_replace_order(void) {
+  AutoReplaceOrder sent;
+  AutoReplaceOrder got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_auto_replace_order(&sent);
+  assert(encode_auto_replace_order(&sent, wire, 0) == 56);
+  assert(decode_auto_replace_order(&got, wire, 0) == 56);
+  equal_auto_replace_order(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_auto_replace_order(&got, wire, 0) == 56);
+  assert(encode_auto_replace_order(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Standard Order New: 56 bytes -------------------------------------------- */
+
+/* Firms can use this format to send a single Standard Order in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];   /* bytes 0 to 3 */
+  uint8_t mpid[4];              /* bytes 4 to 7 */
+  uint8_t product_id[4];        /* bytes 8 to 11 */
+  uint8_t time_in_force_tif;    /* byte 12 */
+  uint8_t order_instruction;    /* byte 13 */
+  uint8_t origin;               /* byte 14 */
+  uint8_t mvp;                  /* byte 15 */
+  uint8_t price[4];             /* bytes 16 to 19 */
+  uint8_t size[4];              /* bytes 20 to 23 */
+  uint8_t side;                 /* byte 24 */
+  uint8_t open_close;           /* byte 25 */
+  uint8_t covered_uncovered;    /* byte 26 */
+  uint8_t clearing_account[5];  /* bytes 27 to 31 */
+  uint8_t cmta[4];              /* bytes 32 to 35 */
+  uint8_t account[10];          /* bytes 36 to 45 */
+  uint8_t additional_text[8];   /* bytes 46 to 53 */
+  uint8_t reserved_2[2];        /* bytes 54 to 55 */
+} StandardOrderNew;
+
+/* any Standard Order New at all: every byte one the checker chooses */
+static void any_standard_order_new(StandardOrderNew *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->time_in_force_tif = arbitrary();
+  record->order_instruction = arbitrary();
+  record->origin = arbitrary();
+  record->mvp = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = arbitrary(); }
+  record->side = arbitrary();
+  record->open_close = arbitrary();
+  record->covered_uncovered = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->account[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->additional_text[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = arbitrary(); }
+}
+
+/* Standard Order New to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_standard_order_new(const StandardOrderNew *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->time_in_force_tif;
+  wire[at++] = record->order_instruction;
+  wire[at++] = record->origin;
+  wire[at++] = record->mvp;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->size[i]; }
+  wire[at++] = record->side;
+  wire[at++] = record->open_close;
+  wire[at++] = record->covered_uncovered;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->clearing_account[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cmta[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->account[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->additional_text[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->reserved_2[i]; }
+
+  return at;
+}
+
+/* Standard Order New off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_standard_order_new(StandardOrderNew *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->time_in_force_tif = wire[at++];
+  record->order_instruction = wire[at++];
+  record->origin = wire[at++];
+  record->mvp = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = wire[at++]; }
+  record->side = wire[at++];
+  record->open_close = wire[at++];
+  record->covered_uncovered = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->account[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->additional_text[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->reserved_2[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Standard Order New is what was written, byte for byte */
+static void equal_standard_order_new(const StandardOrderNew *read, const StandardOrderNew *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->time_in_force_tif == written->time_in_force_tif);
+  assert(read->order_instruction == written->order_instruction);
+  assert(read->origin == written->origin);
+  assert(read->mvp == written->mvp);
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->size[i] == written->size[i]); }
+  assert(read->side == written->side);
+  assert(read->open_close == written->open_close);
+  assert(read->covered_uncovered == written->covered_uncovered);
+  for (size_t i = 0; i < 5; i++) { assert(read->clearing_account[i] == written->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cmta[i] == written->cmta[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->account[i] == written->account[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->additional_text[i] == written->additional_text[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->reserved_2[i] == written->reserved_2[i]); }
+}
+
+/* Standard Order New: written and read back, then read and written back */
+static void check_standard_order_new(void) {
+  StandardOrderNew sent;
+  StandardOrderNew got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_standard_order_new(&sent);
+  assert(encode_standard_order_new(&sent, wire, 0) == 56);
+  assert(decode_standard_order_new(&got, wire, 0) == 56);
+  equal_standard_order_new(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_standard_order_new(&got, wire, 0) == 56);
+  assert(encode_standard_order_new(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Standard Order Cancel Replace: 56 bytes --------------------------------- */
+
+/* Firms can use this format to send a single Standard Order Cancel/Replace in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];         /* bytes 0 to 3 */
+  uint8_t mpid[4];                    /* bytes 4 to 7 */
+  uint8_t product_id[4];              /* bytes 8 to 11 */
+  uint8_t target_client_order_id[4];  /* bytes 12 to 15 */
+  uint8_t time_in_force_tif;          /* byte 16 */
+  uint8_t order_instruction;          /* byte 17 */
+  uint8_t origin;                     /* byte 18 */
+  uint8_t mvp;                        /* byte 19 */
+  uint8_t price[4];                   /* bytes 20 to 23 */
+  uint8_t size[4];                    /* bytes 24 to 27 */
+  uint8_t side;                       /* byte 28 */
+  uint8_t open_close;                 /* byte 29 */
+  uint8_t covered_uncovered;          /* byte 30 */
+  uint8_t clearing_account[5];        /* bytes 31 to 35 */
+  uint8_t cmta[4];                    /* bytes 36 to 39 */
+  uint8_t reserved_16[16];            /* bytes 40 to 55 */
+} StandardOrderCancelReplace;
+
+/* any Standard Order Cancel Replace at all: every byte one the checker chooses */
+static void any_standard_order_cancel_replace(StandardOrderCancelReplace *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = arbitrary(); }
+  record->time_in_force_tif = arbitrary();
+  record->order_instruction = arbitrary();
+  record->origin = arbitrary();
+  record->mvp = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = arbitrary(); }
+  record->side = arbitrary();
+  record->open_close = arbitrary();
+  record->covered_uncovered = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = arbitrary(); }
+  for (size_t i = 0; i < 16; i++) { record->reserved_16[i] = arbitrary(); }
+}
+
+/* Standard Order Cancel Replace to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_standard_order_cancel_replace(const StandardOrderCancelReplace *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->target_client_order_id[i]; }
+  wire[at++] = record->time_in_force_tif;
+  wire[at++] = record->order_instruction;
+  wire[at++] = record->origin;
+  wire[at++] = record->mvp;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->size[i]; }
+  wire[at++] = record->side;
+  wire[at++] = record->open_close;
+  wire[at++] = record->covered_uncovered;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->clearing_account[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->cmta[i]; }
+  for (size_t i = 0; i < 16; i++) { wire[at++] = record->reserved_16[i]; }
+
+  return at;
+}
+
+/* Standard Order Cancel Replace off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_standard_order_cancel_replace(StandardOrderCancelReplace *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = wire[at++]; }
+  record->time_in_force_tif = wire[at++];
+  record->order_instruction = wire[at++];
+  record->origin = wire[at++];
+  record->mvp = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->size[i] = wire[at++]; }
+  record->side = wire[at++];
+  record->open_close = wire[at++];
+  record->covered_uncovered = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->clearing_account[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->cmta[i] = wire[at++]; }
+  for (size_t i = 0; i < 16; i++) { record->reserved_16[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Standard Order Cancel Replace is what was written, byte for byte */
+static void equal_standard_order_cancel_replace(const StandardOrderCancelReplace *read, const StandardOrderCancelReplace *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->target_client_order_id[i] == written->target_client_order_id[i]); }
+  assert(read->time_in_force_tif == written->time_in_force_tif);
+  assert(read->order_instruction == written->order_instruction);
+  assert(read->origin == written->origin);
+  assert(read->mvp == written->mvp);
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->size[i] == written->size[i]); }
+  assert(read->side == written->side);
+  assert(read->open_close == written->open_close);
+  assert(read->covered_uncovered == written->covered_uncovered);
+  for (size_t i = 0; i < 5; i++) { assert(read->clearing_account[i] == written->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->cmta[i] == written->cmta[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(read->reserved_16[i] == written->reserved_16[i]); }
+}
+
+/* Standard Order Cancel Replace: written and read back, then read and written back */
+static void check_standard_order_cancel_replace(void) {
+  StandardOrderCancelReplace sent;
+  StandardOrderCancelReplace got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_standard_order_cancel_replace(&sent);
+  assert(encode_standard_order_cancel_replace(&sent, wire, 0) == 56);
+  assert(decode_standard_order_cancel_replace(&got, wire, 0) == 56);
+  equal_standard_order_cancel_replace(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_standard_order_cancel_replace(&got, wire, 0) == 56);
+  assert(encode_standard_order_cancel_replace(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Standard Order Cancel: 56 bytes ----------------------------------------- */
+
+/* Firms can use this format to send a single Standard Order Cancel in the Liquidity Unit field of the Bulk Liquidity message */
+typedef struct {
+  uint8_t client_order_id[4];         /* bytes 0 to 3 */
+  uint8_t mpid[4];                    /* bytes 4 to 7 */
+  uint8_t product_id[4];              /* bytes 8 to 11 */
+  uint8_t target_client_order_id[4];  /* bytes 12 to 15 */
+  uint8_t reserved_40[40];            /* bytes 16 to 55 */
+} StandardOrderCancel;
+
+/* any Standard Order Cancel at all: every byte one the checker chooses */
+static void any_standard_order_cancel(StandardOrderCancel *record) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 40; i++) { record->reserved_40[i] = arbitrary(); }
+}
+
+/* Standard Order Cancel to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_standard_order_cancel(const StandardOrderCancel *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->mpid[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->target_client_order_id[i]; }
+  for (size_t i = 0; i < 40; i++) { wire[at++] = record->reserved_40[i]; }
+
+  return at;
+}
+
+/* Standard Order Cancel off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_standard_order_cancel(StandardOrderCancel *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->mpid[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->target_client_order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 40; i++) { record->reserved_40[i] = wire[at++]; }
+
+  return at;
+}
+
+/* what was read of Standard Order Cancel is what was written, byte for byte */
+static void equal_standard_order_cancel(const StandardOrderCancel *read, const StandardOrderCancel *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->client_order_id[i] == written->client_order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->mpid[i] == written->mpid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->target_client_order_id[i] == written->target_client_order_id[i]); }
+  for (size_t i = 0; i < 40; i++) { assert(read->reserved_40[i] == written->reserved_40[i]); }
+}
+
+/* Standard Order Cancel: written and read back, then read and written back */
+static void check_standard_order_cancel(void) {
+  StandardOrderCancel sent;
+  StandardOrderCancel got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_standard_order_cancel(&sent);
+  assert(encode_standard_order_cancel(&sent, wire, 0) == 56);
+  assert(decode_standard_order_cancel(&got, wire, 0) == 56);
+  equal_standard_order_cancel(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_standard_order_cancel(&got, wire, 0) == 56);
+  assert(encode_standard_order_cancel(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Liquidity Mass Cancel Request: 35 bytes --------------------------------- */
 
 /* Firms can use this message format to request the cancelation of all orders for an MPID for all series for an underlying */
@@ -2489,6 +2940,10 @@ static void checks(void) {
   check_series_assignment_response();
   check_self_trade_protection_designation_request();
   check_self_trade_protection_designation_response();
+  check_auto_replace_order();
+  check_standard_order_new();
+  check_standard_order_cancel_replace();
+  check_standard_order_cancel();
   check_liquidity_mass_cancel_request();
   check_liquidity_mass_cancel_response();
   check_liquidity_protection_reset_request();

@@ -1,6 +1,6 @@
 // moex/spectra/orderentry/Spectra_OrderEntry_v9_12_0_Server.c
 /*
- * Moscow Exchange TWIME Spectra Order Entry
+ * Moscow Exchange Spectra Order Entry
  *
  * Generated from the binary model. Every record is a run of fields, and esbmc checks two
  * claims of each, for every value its bytes can take rather than for chosen ones: that any

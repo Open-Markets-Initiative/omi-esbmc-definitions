@@ -367,23 +367,23 @@ static void check_source_time_reference_message(void) {
 
 /* Published over the real-time data channels at system startup or in the context of a refresh sequence. Provides referential data for a single specified symbol or underlying symbol. */
 typedef struct {
-  uint8_t symbol_index[4];       /* bytes 0 to 3 */
-  uint8_t symbol[11];            /* bytes 4 to 14 */
-  uint8_t reserved_1;            /* byte 15 */
-  uint8_t market_id[2];          /* bytes 16 to 17 */
-  uint8_t system_id;             /* byte 18 */
-  uint8_t exchange_code;         /* byte 19 */
-  uint8_t price_scale_code;      /* byte 20 */
-  uint8_t security_type;         /* byte 21 */
-  uint8_t lot_size[2];           /* bytes 22 to 23 */
-  uint8_t prev_close_price[4];   /* bytes 24 to 27 */
-  uint8_t prev_close_volume[4];  /* bytes 28 to 31 */
-  uint8_t price_resolution;      /* byte 32 */
-  uint8_t round_lot;             /* byte 33 */
-  uint8_t mpv[2];                /* bytes 34 to 35 */
-  uint8_t unit_of_trade[2];      /* bytes 36 to 37 */
-  uint8_t late_close_eligible;   /* byte 38 */
-  uint8_t eth_eligible;          /* byte 39 */
+  uint8_t symbol_index[4];          /* bytes 0 to 3 */
+  uint8_t symbol[11];               /* bytes 4 to 14 */
+  uint8_t reserved_1;               /* byte 15 */
+  uint8_t market_id[2];             /* bytes 16 to 17 */
+  uint8_t system_id;                /* byte 18 */
+  uint8_t exchange_code;            /* byte 19 */
+  uint8_t symbol_price_scale_code;  /* byte 20 */
+  uint8_t security_type;            /* byte 21 */
+  uint8_t lot_size[2];              /* bytes 22 to 23 */
+  uint8_t prev_close_price[4];      /* bytes 24 to 27 */
+  uint8_t prev_close_volume[4];     /* bytes 28 to 31 */
+  uint8_t price_resolution;         /* byte 32 */
+  uint8_t round_lot;                /* byte 33 */
+  uint8_t mpv[2];                   /* bytes 34 to 35 */
+  uint8_t unit_of_trade[2];         /* bytes 36 to 37 */
+  uint8_t late_close_eligible;      /* byte 38 */
+  uint8_t eth_eligible;             /* byte 39 */
 } SymbolIndexMappingMessage;
 
 /* any Symbol Index Mapping Message at all: every byte one the checker chooses */
@@ -394,7 +394,7 @@ static void any_symbol_index_mapping_message(SymbolIndexMappingMessage *record) 
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
   record->system_id = arbitrary();
   record->exchange_code = arbitrary();
-  record->price_scale_code = arbitrary();
+  record->symbol_price_scale_code = arbitrary();
   record->security_type = arbitrary();
   for (size_t i = 0; i < 2; i++) { record->lot_size[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->prev_close_price[i] = arbitrary(); }
@@ -415,7 +415,7 @@ static size_t encode_symbol_index_mapping_message(const SymbolIndexMappingMessag
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
   wire[at++] = record->system_id;
   wire[at++] = record->exchange_code;
-  wire[at++] = record->price_scale_code;
+  wire[at++] = record->symbol_price_scale_code;
   wire[at++] = record->security_type;
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->lot_size[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->prev_close_price[i]; }
@@ -438,7 +438,7 @@ static size_t decode_symbol_index_mapping_message(SymbolIndexMappingMessage *rec
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
   record->system_id = wire[at++];
   record->exchange_code = wire[at++];
-  record->price_scale_code = wire[at++];
+  record->symbol_price_scale_code = wire[at++];
   record->security_type = wire[at++];
   for (size_t i = 0; i < 2; i++) { record->lot_size[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->prev_close_price[i] = wire[at++]; }
@@ -461,7 +461,7 @@ static void equal_symbol_index_mapping_message(const SymbolIndexMappingMessage *
   for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
   assert(read->system_id == written->system_id);
   assert(read->exchange_code == written->exchange_code);
-  assert(read->price_scale_code == written->price_scale_code);
+  assert(read->symbol_price_scale_code == written->symbol_price_scale_code);
   assert(read->security_type == written->security_type);
   for (size_t i = 0; i < 2; i++) { assert(read->lot_size[i] == written->lot_size[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->prev_close_price[i] == written->prev_close_price[i]); }

@@ -824,11 +824,11 @@ static void check_message_unavailable_message(void) {
 
 /* In case of a failure and recovery of a Matching Engine or an XDP Publisher, the publisher may send a full state refresh for every symbol affected. This kind of unrequested refresh is preceded by a Symbol Clear message. The client should react to receipt of a Symbol Clear message by clearing all state information for the specified symbol in anticipation of receiving a full state refresh. */
 typedef struct {
-  uint8_t source_time[4];          /* bytes 0 to 3 */
-  uint8_t source_time_ns[4];       /* bytes 4 to 7 */
-  uint8_t symbol_index[4];         /* bytes 8 to 11 */
-  uint8_t next_source_seq_num[4];  /* bytes 12 to 15 */
-  uint8_t market_id[2];            /* bytes 16 to 17 */
+  uint8_t source_time[4];             /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];          /* bytes 4 to 7 */
+  uint8_t symbol_index[4];            /* bytes 8 to 11 */
+  uint8_t next_source_seq_number[4];  /* bytes 12 to 15 */
+  uint8_t market_id[2];               /* bytes 16 to 17 */
 } ConsolidatedSymbolClearMessage;
 
 /* any Consolidated Symbol Clear Message at all: every byte one the checker chooses */
@@ -836,7 +836,7 @@ static void any_consolidated_symbol_clear_message(ConsolidatedSymbolClearMessage
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->next_source_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->next_source_seq_number[i] = arbitrary(); }
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
 }
 
@@ -845,7 +845,7 @@ static size_t encode_consolidated_symbol_clear_message(const ConsolidatedSymbolC
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->next_source_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->next_source_seq_number[i]; }
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
 
   return at;
@@ -856,7 +856,7 @@ static size_t decode_consolidated_symbol_clear_message(ConsolidatedSymbolClearMe
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->next_source_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->next_source_seq_number[i] = wire[at++]; }
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
 
   return at;
@@ -867,7 +867,7 @@ static void equal_consolidated_symbol_clear_message(const ConsolidatedSymbolClea
   for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->next_source_seq_num[i] == written->next_source_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->next_source_seq_number[i] == written->next_source_seq_number[i]); }
   for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
 }
 
@@ -891,12 +891,12 @@ static void check_consolidated_symbol_clear_message(void) {
 
 /* ---- Consolidated Security Status Message: 42 bytes -------------------------- */
 
-/* This message informs clients of changes in the status of a specific security, such as Trading Halts, Short Sale Restriction state changes, etc. */
+/* This message is sent on both the BBO feed and the Trades feed. This message will be sent to inform the subscribers of Trading Halts on the securities traded. The Market ID allows clients to know which exchange is involved. */
 typedef struct {
   uint8_t source_time[4];              /* bytes 0 to 3 */
   uint8_t source_time_ns[4];           /* bytes 4 to 7 */
   uint8_t symbol_index[4];             /* bytes 8 to 11 */
-  uint8_t symbol_seq_num[4];           /* bytes 12 to 15 */
+  uint8_t symbol_seq_number[4];        /* bytes 12 to 15 */
   uint8_t security_status;             /* byte 16 */
   uint8_t halt_condition;              /* byte 17 */
   uint8_t market_id[2];                /* bytes 18 to 19 */
@@ -916,7 +916,7 @@ static void any_consolidated_security_status_message(ConsolidatedSecurityStatusM
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = arbitrary(); }
   record->security_status = arbitrary();
   record->halt_condition = arbitrary();
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
@@ -936,7 +936,7 @@ static size_t encode_consolidated_security_status_message(const ConsolidatedSecu
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_number[i]; }
   wire[at++] = record->security_status;
   wire[at++] = record->halt_condition;
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
@@ -958,7 +958,7 @@ static size_t decode_consolidated_security_status_message(ConsolidatedSecuritySt
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = wire[at++]; }
   record->security_status = wire[at++];
   record->halt_condition = wire[at++];
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
@@ -980,7 +980,7 @@ static void equal_consolidated_security_status_message(const ConsolidatedSecurit
   for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_num[i] == written->symbol_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_number[i] == written->symbol_seq_number[i]); }
   assert(read->security_status == written->security_status);
   assert(read->halt_condition == written->halt_condition);
   for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
@@ -1013,205 +1013,22 @@ static void check_consolidated_security_status_message(void) {
   for (size_t i = 0; i < 42; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Bqt Message: 31 bytes --------------------------------------------------- */
-
-/* This message is sent when an event causes a change in one or both sides of the BBO. */
-typedef struct {
-  uint8_t symbol_index[4];           /* bytes 0 to 3 */
-  uint8_t symbol_seq_number[4];      /* bytes 4 to 7 */
-  uint8_t ask_price[4];              /* bytes 8 to 11 */
-  uint8_t ask_volume[4];             /* bytes 12 to 15 */
-  uint8_t bid_price[4];              /* bytes 16 to 19 */
-  uint8_t bid_volume[4];             /* bytes 20 to 23 */
-  uint8_t ask_quote_condition;       /* byte 24 */
-  uint8_t bid_quote_condition;       /* byte 25 */
-  uint8_t retail_pricing_indicator;  /* byte 26 */
-  uint8_t market_id_of_best_ask[2];  /* bytes 27 to 28 */
-  uint8_t market_id_of_best_bid[2];  /* bytes 29 to 30 */
-} BqtMessage;
-
-/* any Bqt Message at all: every byte one the checker chooses */
-static void any_bqt_message(BqtMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->ask_price[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->ask_volume[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->bid_price[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->bid_volume[i] = arbitrary(); }
-  record->ask_quote_condition = arbitrary();
-  record->bid_quote_condition = arbitrary();
-  record->retail_pricing_indicator = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->market_id_of_best_ask[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->market_id_of_best_bid[i] = arbitrary(); }
-}
-
-/* Bqt Message to the wire: 31 bytes from at, returning where the next byte goes */
-static size_t encode_bqt_message(const BqtMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_number[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_price[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_volume[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_price[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_volume[i]; }
-  wire[at++] = record->ask_quote_condition;
-  wire[at++] = record->bid_quote_condition;
-  wire[at++] = record->retail_pricing_indicator;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id_of_best_ask[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id_of_best_bid[i]; }
-
-  return at;
-}
-
-/* Bqt Message off the wire: 31 bytes from at, returning where the next byte lies */
-static size_t decode_bqt_message(BqtMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->ask_price[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->ask_volume[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->bid_price[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->bid_volume[i] = wire[at++]; }
-  record->ask_quote_condition = wire[at++];
-  record->bid_quote_condition = wire[at++];
-  record->retail_pricing_indicator = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->market_id_of_best_ask[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->market_id_of_best_bid[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Bqt Message is what was written, byte for byte */
-static void equal_bqt_message(const BqtMessage *read, const BqtMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_number[i] == written->symbol_seq_number[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->ask_price[i] == written->ask_price[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->ask_volume[i] == written->ask_volume[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->bid_price[i] == written->bid_price[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->bid_volume[i] == written->bid_volume[i]); }
-  assert(read->ask_quote_condition == written->ask_quote_condition);
-  assert(read->bid_quote_condition == written->bid_quote_condition);
-  assert(read->retail_pricing_indicator == written->retail_pricing_indicator);
-  for (size_t i = 0; i < 2; i++) { assert(read->market_id_of_best_ask[i] == written->market_id_of_best_ask[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->market_id_of_best_bid[i] == written->market_id_of_best_bid[i]); }
-}
-
-/* Bqt Message: written and read back, then read and written back */
-static void check_bqt_message(void) {
-  BqtMessage sent;
-  BqtMessage got;
-  uint8_t wire[31];
-  uint8_t again[31];
-
-  any_bqt_message(&sent);
-  assert(encode_bqt_message(&sent, wire, 0) == 31);
-  assert(decode_bqt_message(&got, wire, 0) == 31);
-  equal_bqt_message(&got, &sent);
-
-  for (size_t i = 0; i < 31; i++) { wire[i] = arbitrary(); }
-  assert(decode_bqt_message(&got, wire, 0) == 31);
-  assert(encode_bqt_message(&got, again, 0) == 31);
-  for (size_t i = 0; i < 31; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Consolidated Single Sided Quote Message: 21 bytes ----------------------- */
-
-/* This message is sent when an event causes a change in only one side of a BBO. */
-typedef struct {
-  uint8_t symbol_index[4];       /* bytes 0 to 3 */
-  uint8_t symbol_seq_number[4];  /* bytes 4 to 7 */
-  uint8_t side;                  /* byte 8 */
-  uint8_t price[4];              /* bytes 9 to 12 */
-  uint8_t volume[4];             /* bytes 13 to 16 */
-  uint8_t quote_condition;       /* byte 17 */
-  uint8_t rpi_indicator;         /* byte 18 */
-  uint8_t market_id[2];          /* bytes 19 to 20 */
-} ConsolidatedSingleSidedQuoteMessage;
-
-/* any Consolidated Single Sided Quote Message at all: every byte one the checker chooses */
-static void any_consolidated_single_sided_quote_message(ConsolidatedSingleSidedQuoteMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = arbitrary(); }
-  record->side = arbitrary();
-  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
-  record->quote_condition = arbitrary();
-  record->rpi_indicator = arbitrary();
-  for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
-}
-
-/* Consolidated Single Sided Quote Message to the wire: 21 bytes from at, returning where the next byte goes */
-static size_t encode_consolidated_single_sided_quote_message(const ConsolidatedSingleSidedQuoteMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_number[i]; }
-  wire[at++] = record->side;
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
-  wire[at++] = record->quote_condition;
-  wire[at++] = record->rpi_indicator;
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->market_id[i]; }
-
-  return at;
-}
-
-/* Consolidated Single Sided Quote Message off the wire: 21 bytes from at, returning where the next byte lies */
-static size_t decode_consolidated_single_sided_quote_message(ConsolidatedSingleSidedQuoteMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = wire[at++]; }
-  record->side = wire[at++];
-  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
-  record->quote_condition = wire[at++];
-  record->rpi_indicator = wire[at++];
-  for (size_t i = 0; i < 2; i++) { record->market_id[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Consolidated Single Sided Quote Message is what was written, byte for byte */
-static void equal_consolidated_single_sided_quote_message(const ConsolidatedSingleSidedQuoteMessage *read, const ConsolidatedSingleSidedQuoteMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_number[i] == written->symbol_seq_number[i]); }
-  assert(read->side == written->side);
-  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
-  assert(read->quote_condition == written->quote_condition);
-  assert(read->rpi_indicator == written->rpi_indicator);
-  for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
-}
-
-/* Consolidated Single Sided Quote Message: written and read back, then read and written back */
-static void check_consolidated_single_sided_quote_message(void) {
-  ConsolidatedSingleSidedQuoteMessage sent;
-  ConsolidatedSingleSidedQuoteMessage got;
-  uint8_t wire[21];
-  uint8_t again[21];
-
-  any_consolidated_single_sided_quote_message(&sent);
-  assert(encode_consolidated_single_sided_quote_message(&sent, wire, 0) == 21);
-  assert(decode_consolidated_single_sided_quote_message(&got, wire, 0) == 21);
-  equal_consolidated_single_sided_quote_message(&got, &sent);
-
-  for (size_t i = 0; i < 21; i++) { wire[i] = arbitrary(); }
-  assert(decode_consolidated_single_sided_quote_message(&got, wire, 0) == 21);
-  assert(encode_consolidated_single_sided_quote_message(&got, again, 0) == 21);
-  for (size_t i = 0; i < 21; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Consolidated Trade Message: 34 bytes ------------------------------------ */
 
 /* The Trade messages provided on the Trades feed are the same Trade messages provided to the Cta. All Trades are passed through and marked with the originating Market ID. */
 typedef struct {
-  uint8_t source_time[4];     /* bytes 0 to 3 */
-  uint8_t source_time_ns[4];  /* bytes 4 to 7 */
-  uint8_t symbol_index[4];    /* bytes 8 to 11 */
-  uint8_t symbol_seq_num[4];  /* bytes 12 to 15 */
-  uint8_t trade_id[4];        /* bytes 16 to 19 */
-  uint8_t price[4];           /* bytes 20 to 23 */
-  uint8_t volume[4];          /* bytes 24 to 27 */
-  uint8_t trade_condition_1;  /* byte 28 */
-  uint8_t trade_condition_2;  /* byte 29 */
-  uint8_t trade_condition_3;  /* byte 30 */
-  uint8_t trade_condition_4;  /* byte 31 */
-  uint8_t market_id[2];       /* bytes 32 to 33 */
+  uint8_t source_time[4];        /* bytes 0 to 3 */
+  uint8_t source_time_ns[4];     /* bytes 4 to 7 */
+  uint8_t symbol_index[4];       /* bytes 8 to 11 */
+  uint8_t symbol_seq_number[4];  /* bytes 12 to 15 */
+  uint8_t trade_id[4];           /* bytes 16 to 19 */
+  uint8_t price[4];              /* bytes 20 to 23 */
+  uint8_t volume[4];             /* bytes 24 to 27 */
+  uint8_t trade_condition_1;     /* byte 28 */
+  uint8_t trade_condition_2;     /* byte 29 */
+  uint8_t trade_condition_3;     /* byte 30 */
+  uint8_t trade_condition_4;     /* byte 31 */
+  uint8_t market_id[2];          /* bytes 32 to 33 */
 } ConsolidatedTradeMessage;
 
 /* any Consolidated Trade Message at all: every byte one the checker chooses */
@@ -1219,7 +1036,7 @@ static void any_consolidated_trade_message(ConsolidatedTradeMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->trade_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->volume[i] = arbitrary(); }
@@ -1235,7 +1052,7 @@ static size_t encode_consolidated_trade_message(const ConsolidatedTradeMessage *
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_num[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_seq_number[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->trade_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->volume[i]; }
@@ -1253,7 +1070,7 @@ static size_t decode_consolidated_trade_message(ConsolidatedTradeMessage *record
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->symbol_seq_num[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->symbol_seq_number[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->trade_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->volume[i] = wire[at++]; }
@@ -1271,7 +1088,7 @@ static void equal_consolidated_trade_message(const ConsolidatedTradeMessage *rea
   for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_num[i] == written->symbol_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->symbol_seq_number[i] == written->symbol_seq_number[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->trade_id[i] == written->trade_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->volume[i] == written->volume[i]); }
@@ -1300,7 +1117,7 @@ static void check_consolidated_trade_message(void) {
   for (size_t i = 0; i < 34; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Consolidated Trade Cancel Message: 22 bytes ----------------------------- */
+/* ---- Consolidated Trade Cancel Bust Message: 22 bytes ------------------------ */
 
 /* This message is sent when a trade is cancelled */
 typedef struct {
@@ -1310,10 +1127,10 @@ typedef struct {
   uint8_t symbol_seq_number[4];  /* bytes 12 to 15 */
   uint8_t trade_id[4];           /* bytes 16 to 19 */
   uint8_t market_id[2];          /* bytes 20 to 21 */
-} ConsolidatedTradeCancelMessage;
+} ConsolidatedTradeCancelBustMessage;
 
-/* any Consolidated Trade Cancel Message at all: every byte one the checker chooses */
-static void any_consolidated_trade_cancel_message(ConsolidatedTradeCancelMessage *record) {
+/* any Consolidated Trade Cancel Bust Message at all: every byte one the checker chooses */
+static void any_consolidated_trade_cancel_bust_message(ConsolidatedTradeCancelBustMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = arbitrary(); }
@@ -1322,8 +1139,8 @@ static void any_consolidated_trade_cancel_message(ConsolidatedTradeCancelMessage
   for (size_t i = 0; i < 2; i++) { record->market_id[i] = arbitrary(); }
 }
 
-/* Consolidated Trade Cancel Message to the wire: 22 bytes from at, returning where the next byte goes */
-static size_t encode_consolidated_trade_cancel_message(const ConsolidatedTradeCancelMessage *record, uint8_t *wire, size_t at) {
+/* Consolidated Trade Cancel Bust Message to the wire: 22 bytes from at, returning where the next byte goes */
+static size_t encode_consolidated_trade_cancel_bust_message(const ConsolidatedTradeCancelBustMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->source_time_ns[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_index[i]; }
@@ -1334,8 +1151,8 @@ static size_t encode_consolidated_trade_cancel_message(const ConsolidatedTradeCa
   return at;
 }
 
-/* Consolidated Trade Cancel Message off the wire: 22 bytes from at, returning where the next byte lies */
-static size_t decode_consolidated_trade_cancel_message(ConsolidatedTradeCancelMessage *record, const uint8_t *wire, size_t at) {
+/* Consolidated Trade Cancel Bust Message off the wire: 22 bytes from at, returning where the next byte lies */
+static size_t decode_consolidated_trade_cancel_bust_message(ConsolidatedTradeCancelBustMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->source_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->source_time_ns[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol_index[i] = wire[at++]; }
@@ -1346,8 +1163,8 @@ static size_t decode_consolidated_trade_cancel_message(ConsolidatedTradeCancelMe
   return at;
 }
 
-/* what was read of Consolidated Trade Cancel Message is what was written, byte for byte */
-static void equal_consolidated_trade_cancel_message(const ConsolidatedTradeCancelMessage *read, const ConsolidatedTradeCancelMessage *written) {
+/* what was read of Consolidated Trade Cancel Bust Message is what was written, byte for byte */
+static void equal_consolidated_trade_cancel_bust_message(const ConsolidatedTradeCancelBustMessage *read, const ConsolidatedTradeCancelBustMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->source_time[i] == written->source_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->source_time_ns[i] == written->source_time_ns[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
@@ -1356,21 +1173,21 @@ static void equal_consolidated_trade_cancel_message(const ConsolidatedTradeCance
   for (size_t i = 0; i < 2; i++) { assert(read->market_id[i] == written->market_id[i]); }
 }
 
-/* Consolidated Trade Cancel Message: written and read back, then read and written back */
-static void check_consolidated_trade_cancel_message(void) {
-  ConsolidatedTradeCancelMessage sent;
-  ConsolidatedTradeCancelMessage got;
+/* Consolidated Trade Cancel Bust Message: written and read back, then read and written back */
+static void check_consolidated_trade_cancel_bust_message(void) {
+  ConsolidatedTradeCancelBustMessage sent;
+  ConsolidatedTradeCancelBustMessage got;
   uint8_t wire[22];
   uint8_t again[22];
 
-  any_consolidated_trade_cancel_message(&sent);
-  assert(encode_consolidated_trade_cancel_message(&sent, wire, 0) == 22);
-  assert(decode_consolidated_trade_cancel_message(&got, wire, 0) == 22);
-  equal_consolidated_trade_cancel_message(&got, &sent);
+  any_consolidated_trade_cancel_bust_message(&sent);
+  assert(encode_consolidated_trade_cancel_bust_message(&sent, wire, 0) == 22);
+  assert(decode_consolidated_trade_cancel_bust_message(&got, wire, 0) == 22);
+  equal_consolidated_trade_cancel_bust_message(&got, &sent);
 
   for (size_t i = 0; i < 22; i++) { wire[i] = arbitrary(); }
-  assert(decode_consolidated_trade_cancel_message(&got, wire, 0) == 22);
-  assert(encode_consolidated_trade_cancel_message(&got, again, 0) == 22);
+  assert(decode_consolidated_trade_cancel_bust_message(&got, wire, 0) == 22);
+  assert(encode_consolidated_trade_cancel_bust_message(&got, again, 0) == 22);
   for (size_t i = 0; i < 22; i++) { assert(again[i] == wire[i]); }
 }
 
@@ -1569,10 +1386,8 @@ static void checks(void) {
   check_message_unavailable_message();
   check_consolidated_symbol_clear_message();
   check_consolidated_security_status_message();
-  check_bqt_message();
-  check_consolidated_single_sided_quote_message();
   check_consolidated_trade_message();
-  check_consolidated_trade_cancel_message();
+  check_consolidated_trade_cancel_bust_message();
   check_consolidated_trade_correction_message();
   check_consolidated_volume_message();
 }

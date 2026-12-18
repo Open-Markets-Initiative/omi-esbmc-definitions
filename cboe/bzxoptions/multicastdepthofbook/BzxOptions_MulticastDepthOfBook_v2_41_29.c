@@ -1246,9 +1246,9 @@ static void check_width_update(void) {
   for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Auction Update Message: 62 bytes ---------------------------------------- */
+/* ---- Options Auction Update Message: 62 bytes -------------------------------- */
 
-/* On the BYX Exchange, Auction Update messages will be sent out at a randomized time between the start of an auction period and the end of the auction period minus 1 millisecond to inform participants that a Periodic Auction is taking place */
+/* Options Auction Update messages are used to disseminate price and size information and Composite Market bid and offer prices during Opening and Re-Opening (halt) auctions on the Cboe Options Exchange. Options Auction Update messages are sent every five seconds during an opening period provided that one of the field values has changed. When no values have changed, a message is sent once every 60 seconds. Refer to the Cboe Options Opening Process specification for more information. */
 typedef struct {
   uint8_t time_offset[4];                   /* bytes 0 to 3 */
   uint8_t symbol_extended[8];               /* bytes 4 to 11 */
@@ -1261,10 +1261,10 @@ typedef struct {
   uint8_t opening_condition;                /* byte 45 */
   uint8_t composite_market_bid_price[8];    /* bytes 46 to 53 */
   uint8_t composite_market_offer_price[8];  /* bytes 54 to 61 */
-} AuctionUpdateMessage;
+} OptionsAuctionUpdateMessage;
 
-/* any Auction Update Message at all: every byte one the checker chooses */
-static void any_auction_update_message(AuctionUpdateMessage *record) {
+/* any Options Auction Update Message at all: every byte one the checker chooses */
+static void any_options_auction_update_message(OptionsAuctionUpdateMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->symbol_extended[i] = arbitrary(); }
   record->auction_type = arbitrary();
@@ -1278,8 +1278,8 @@ static void any_auction_update_message(AuctionUpdateMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->composite_market_offer_price[i] = arbitrary(); }
 }
 
-/* Auction Update Message to the wire: 62 bytes from at, returning where the next byte goes */
-static size_t encode_auction_update_message(const AuctionUpdateMessage *record, uint8_t *wire, size_t at) {
+/* Options Auction Update Message to the wire: 62 bytes from at, returning where the next byte goes */
+static size_t encode_options_auction_update_message(const OptionsAuctionUpdateMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->symbol_extended[i]; }
   wire[at++] = record->auction_type;
@@ -1295,8 +1295,8 @@ static size_t encode_auction_update_message(const AuctionUpdateMessage *record, 
   return at;
 }
 
-/* Auction Update Message off the wire: 62 bytes from at, returning where the next byte lies */
-static size_t decode_auction_update_message(AuctionUpdateMessage *record, const uint8_t *wire, size_t at) {
+/* Options Auction Update Message off the wire: 62 bytes from at, returning where the next byte lies */
+static size_t decode_options_auction_update_message(OptionsAuctionUpdateMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->symbol_extended[i] = wire[at++]; }
   record->auction_type = wire[at++];
@@ -1312,8 +1312,8 @@ static size_t decode_auction_update_message(AuctionUpdateMessage *record, const 
   return at;
 }
 
-/* what was read of Auction Update Message is what was written, byte for byte */
-static void equal_auction_update_message(const AuctionUpdateMessage *read, const AuctionUpdateMessage *written) {
+/* what was read of Options Auction Update Message is what was written, byte for byte */
+static void equal_options_auction_update_message(const OptionsAuctionUpdateMessage *read, const OptionsAuctionUpdateMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->symbol_extended[i] == written->symbol_extended[i]); }
   assert(read->auction_type == written->auction_type);
@@ -1327,21 +1327,21 @@ static void equal_auction_update_message(const AuctionUpdateMessage *read, const
   for (size_t i = 0; i < 8; i++) { assert(read->composite_market_offer_price[i] == written->composite_market_offer_price[i]); }
 }
 
-/* Auction Update Message: written and read back, then read and written back */
-static void check_auction_update_message(void) {
-  AuctionUpdateMessage sent;
-  AuctionUpdateMessage got;
+/* Options Auction Update Message: written and read back, then read and written back */
+static void check_options_auction_update_message(void) {
+  OptionsAuctionUpdateMessage sent;
+  OptionsAuctionUpdateMessage got;
   uint8_t wire[62];
   uint8_t again[62];
 
-  any_auction_update_message(&sent);
-  assert(encode_auction_update_message(&sent, wire, 0) == 62);
-  assert(decode_auction_update_message(&got, wire, 0) == 62);
-  equal_auction_update_message(&got, &sent);
+  any_options_auction_update_message(&sent);
+  assert(encode_options_auction_update_message(&sent, wire, 0) == 62);
+  assert(decode_options_auction_update_message(&got, wire, 0) == 62);
+  equal_options_auction_update_message(&got, &sent);
 
   for (size_t i = 0; i < 62; i++) { wire[i] = arbitrary(); }
-  assert(decode_auction_update_message(&got, wire, 0) == 62);
-  assert(encode_auction_update_message(&got, again, 0) == 62);
+  assert(decode_options_auction_update_message(&got, wire, 0) == 62);
+  assert(encode_options_auction_update_message(&got, again, 0) == 62);
   for (size_t i = 0; i < 62; i++) { assert(again[i] == wire[i]); }
 }
 
@@ -1349,18 +1349,18 @@ static void check_auction_update_message(void) {
 
 /* Auction Summary messages are used to disseminate the results of an auction of a complex instrument. An Opening or Re-Opening Auction Summary message for each complex instrument is sent at the conclusion of its Opening or Re-Opening auction and represents Cboe opening price. */
 typedef struct {
-  uint8_t time_offset[4];        /* bytes 0 to 3 */
-  uint8_t symbol_extended[8];    /* bytes 4 to 11 */
-  uint8_t auction_summary_type;  /* byte 12 */
-  uint8_t price[8];              /* bytes 13 to 20 */
-  uint8_t shares_contracts[4];   /* bytes 21 to 24 */
+  uint8_t time_offset[4];       /* bytes 0 to 3 */
+  uint8_t symbol_extended[8];   /* bytes 4 to 11 */
+  uint8_t auction_type;         /* byte 12 */
+  uint8_t price[8];             /* bytes 13 to 20 */
+  uint8_t shares_contracts[4];  /* bytes 21 to 24 */
 } AuctionSummaryMessage;
 
 /* any Auction Summary Message at all: every byte one the checker chooses */
 static void any_auction_summary_message(AuctionSummaryMessage *record) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->symbol_extended[i] = arbitrary(); }
-  record->auction_summary_type = arbitrary();
+  record->auction_type = arbitrary();
   for (size_t i = 0; i < 8; i++) { record->price[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->shares_contracts[i] = arbitrary(); }
 }
@@ -1369,7 +1369,7 @@ static void any_auction_summary_message(AuctionSummaryMessage *record) {
 static size_t encode_auction_summary_message(const AuctionSummaryMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->symbol_extended[i]; }
-  wire[at++] = record->auction_summary_type;
+  wire[at++] = record->auction_type;
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->price[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->shares_contracts[i]; }
 
@@ -1380,7 +1380,7 @@ static size_t encode_auction_summary_message(const AuctionSummaryMessage *record
 static size_t decode_auction_summary_message(AuctionSummaryMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->symbol_extended[i] = wire[at++]; }
-  record->auction_summary_type = wire[at++];
+  record->auction_type = wire[at++];
   for (size_t i = 0; i < 8; i++) { record->price[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->shares_contracts[i] = wire[at++]; }
 
@@ -1391,7 +1391,7 @@ static size_t decode_auction_summary_message(AuctionSummaryMessage *record, cons
 static void equal_auction_summary_message(const AuctionSummaryMessage *read, const AuctionSummaryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->symbol_extended[i] == written->symbol_extended[i]); }
-  assert(read->auction_summary_type == written->auction_summary_type);
+  assert(read->auction_type == written->auction_type);
   for (size_t i = 0; i < 8; i++) { assert(read->price[i] == written->price[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->shares_contracts[i] == written->shares_contracts[i]); }
 }
@@ -1437,7 +1437,7 @@ static void checks(void) {
   check_symbol_mapping_message();
   check_trading_status_message();
   check_width_update();
-  check_auction_update_message();
+  check_options_auction_update_message();
   check_auction_summary_message();
 }
 

@@ -20,7 +20,6 @@
  *
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
- *   - a field of no fixed width
  *   - a run of a stated number of entries
  *
  * License: MIT No Attribution
@@ -409,6 +408,159 @@ static void check_instrument_info_ack_message(void) {
   assert(decode_instrument_info_ack_message(&got, wire, 0) == 6);
   assert(encode_instrument_info_ack_message(&got, again, 0) == 6);
   for (size_t i = 0; i < 6; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Subscription Request Message: 11 bytes ---------------------------------- */
+
+/* Request market data for a specific instrument */
+typedef struct {
+  uint8_t session_id[4];                                   /* bytes 0 to 3 */
+  uint8_t subscription_type;                               /* byte 4 */
+  uint8_t instrument_index[2];                             /* bytes 5 to 6 */
+  uint8_t subscribe_to_now_depth_of_book;                  /* byte 7 */
+  uint8_t subscribe_to_now_paid_given_with_bucketed_size;  /* byte 8 */
+  uint8_t subscribe_to_now_wamr_with_confidence_factor;    /* byte 9 */
+  uint8_t subscribe_to_now_mid_activity_indicator;         /* byte 10 */
+} SubscriptionRequestMessage;
+
+/* any Subscription Request Message at all: every byte one the checker chooses */
+static void any_subscription_request_message(SubscriptionRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->session_id[i] = arbitrary(); }
+  record->subscription_type = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->instrument_index[i] = arbitrary(); }
+  record->subscribe_to_now_depth_of_book = arbitrary();
+  record->subscribe_to_now_paid_given_with_bucketed_size = arbitrary();
+  record->subscribe_to_now_wamr_with_confidence_factor = arbitrary();
+  record->subscribe_to_now_mid_activity_indicator = arbitrary();
+}
+
+/* Subscription Request Message to the wire: 11 bytes from at, returning where the next byte goes */
+static size_t encode_subscription_request_message(const SubscriptionRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->session_id[i]; }
+  wire[at++] = record->subscription_type;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->instrument_index[i]; }
+  wire[at++] = record->subscribe_to_now_depth_of_book;
+  wire[at++] = record->subscribe_to_now_paid_given_with_bucketed_size;
+  wire[at++] = record->subscribe_to_now_wamr_with_confidence_factor;
+  wire[at++] = record->subscribe_to_now_mid_activity_indicator;
+
+  return at;
+}
+
+/* Subscription Request Message off the wire: 11 bytes from at, returning where the next byte lies */
+static size_t decode_subscription_request_message(SubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->session_id[i] = wire[at++]; }
+  record->subscription_type = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->instrument_index[i] = wire[at++]; }
+  record->subscribe_to_now_depth_of_book = wire[at++];
+  record->subscribe_to_now_paid_given_with_bucketed_size = wire[at++];
+  record->subscribe_to_now_wamr_with_confidence_factor = wire[at++];
+  record->subscribe_to_now_mid_activity_indicator = wire[at++];
+
+  return at;
+}
+
+/* what was read of Subscription Request Message is what was written, byte for byte */
+static void equal_subscription_request_message(const SubscriptionRequestMessage *read, const SubscriptionRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
+  assert(read->subscription_type == written->subscription_type);
+  for (size_t i = 0; i < 2; i++) { assert(read->instrument_index[i] == written->instrument_index[i]); }
+  assert(read->subscribe_to_now_depth_of_book == written->subscribe_to_now_depth_of_book);
+  assert(read->subscribe_to_now_paid_given_with_bucketed_size == written->subscribe_to_now_paid_given_with_bucketed_size);
+  assert(read->subscribe_to_now_wamr_with_confidence_factor == written->subscribe_to_now_wamr_with_confidence_factor);
+  assert(read->subscribe_to_now_mid_activity_indicator == written->subscribe_to_now_mid_activity_indicator);
+}
+
+/* Subscription Request Message: written and read back, then read and written back */
+static void check_subscription_request_message(void) {
+  SubscriptionRequestMessage sent;
+  SubscriptionRequestMessage got;
+  uint8_t wire[11];
+  uint8_t again[11];
+
+  any_subscription_request_message(&sent);
+  assert(encode_subscription_request_message(&sent, wire, 0) == 11);
+  assert(decode_subscription_request_message(&got, wire, 0) == 11);
+  equal_subscription_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 11; i++) { wire[i] = arbitrary(); }
+  assert(decode_subscription_request_message(&got, wire, 0) == 11);
+  assert(encode_subscription_request_message(&got, again, 0) == 11);
+  for (size_t i = 0; i < 11; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Mass Subscription Request Message: 9 bytes ------------------------------ */
+
+/* Subscribe or unsubscribe all instruments at once */
+typedef struct {
+  uint8_t session_id[4];                                   /* bytes 0 to 3 */
+  uint8_t subscription_type;                               /* byte 4 */
+  uint8_t subscribe_to_now_depth_of_book;                  /* byte 5 */
+  uint8_t subscribe_to_now_paid_given_with_bucketed_size;  /* byte 6 */
+  uint8_t subscribe_to_now_wamr_with_confidence_factor;    /* byte 7 */
+  uint8_t subscribe_to_now_mid_activity_indicator;         /* byte 8 */
+} MassSubscriptionRequestMessage;
+
+/* any Mass Subscription Request Message at all: every byte one the checker chooses */
+static void any_mass_subscription_request_message(MassSubscriptionRequestMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->session_id[i] = arbitrary(); }
+  record->subscription_type = arbitrary();
+  record->subscribe_to_now_depth_of_book = arbitrary();
+  record->subscribe_to_now_paid_given_with_bucketed_size = arbitrary();
+  record->subscribe_to_now_wamr_with_confidence_factor = arbitrary();
+  record->subscribe_to_now_mid_activity_indicator = arbitrary();
+}
+
+/* Mass Subscription Request Message to the wire: 9 bytes from at, returning where the next byte goes */
+static size_t encode_mass_subscription_request_message(const MassSubscriptionRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->session_id[i]; }
+  wire[at++] = record->subscription_type;
+  wire[at++] = record->subscribe_to_now_depth_of_book;
+  wire[at++] = record->subscribe_to_now_paid_given_with_bucketed_size;
+  wire[at++] = record->subscribe_to_now_wamr_with_confidence_factor;
+  wire[at++] = record->subscribe_to_now_mid_activity_indicator;
+
+  return at;
+}
+
+/* Mass Subscription Request Message off the wire: 9 bytes from at, returning where the next byte lies */
+static size_t decode_mass_subscription_request_message(MassSubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->session_id[i] = wire[at++]; }
+  record->subscription_type = wire[at++];
+  record->subscribe_to_now_depth_of_book = wire[at++];
+  record->subscribe_to_now_paid_given_with_bucketed_size = wire[at++];
+  record->subscribe_to_now_wamr_with_confidence_factor = wire[at++];
+  record->subscribe_to_now_mid_activity_indicator = wire[at++];
+
+  return at;
+}
+
+/* what was read of Mass Subscription Request Message is what was written, byte for byte */
+static void equal_mass_subscription_request_message(const MassSubscriptionRequestMessage *read, const MassSubscriptionRequestMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
+  assert(read->subscription_type == written->subscription_type);
+  assert(read->subscribe_to_now_depth_of_book == written->subscribe_to_now_depth_of_book);
+  assert(read->subscribe_to_now_paid_given_with_bucketed_size == written->subscribe_to_now_paid_given_with_bucketed_size);
+  assert(read->subscribe_to_now_wamr_with_confidence_factor == written->subscribe_to_now_wamr_with_confidence_factor);
+  assert(read->subscribe_to_now_mid_activity_indicator == written->subscribe_to_now_mid_activity_indicator);
+}
+
+/* Mass Subscription Request Message: written and read back, then read and written back */
+static void check_mass_subscription_request_message(void) {
+  MassSubscriptionRequestMessage sent;
+  MassSubscriptionRequestMessage got;
+  uint8_t wire[9];
+  uint8_t again[9];
+
+  any_mass_subscription_request_message(&sent);
+  assert(encode_mass_subscription_request_message(&sent, wire, 0) == 9);
+  assert(decode_mass_subscription_request_message(&got, wire, 0) == 9);
+  equal_mass_subscription_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 9; i++) { wire[i] = arbitrary(); }
+  assert(decode_mass_subscription_request_message(&got, wire, 0) == 9);
+  assert(encode_mass_subscription_request_message(&got, again, 0) == 9);
+  for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Subscription Reply Message: 57 bytes ------------------------------------ */
@@ -1070,6 +1222,8 @@ static void checks(void) {
   check_heart_beat_message();
   check_instrument_info();
   check_instrument_info_ack_message();
+  check_subscription_request_message();
+  check_mass_subscription_request_message();
   check_subscription_reply_message();
   check_mass_subscription_reply_message();
   check_bid();

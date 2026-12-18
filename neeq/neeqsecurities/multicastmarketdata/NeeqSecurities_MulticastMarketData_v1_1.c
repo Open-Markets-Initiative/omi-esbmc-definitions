@@ -19,11 +19,11 @@
  * tried without the checker. That run is a test, and the checker's is the claim.
  *
  * What this definition does not state, and the model does:
+ *   - a length prefix framing what follows
  *   - a field read in bits
  *   - a Conversion rule
  *   - a field present only on a condition
  *   - a run counted by a field
- *   - a length prefix framing what follows
  *   - a Integrity rule
  *
  * License: MIT No Attribution
