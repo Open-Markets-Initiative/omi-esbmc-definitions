@@ -1619,16 +1619,16 @@ static void check_quote_request_message(void) {
 
 /* OrderMassCancelRequestMessage */
 typedef struct {
-  uint8_t originator_user_id[20];             /* bytes 0 to 19 */
-  uint8_t ord_type_optional;                  /* byte 20 */
-  uint8_t side_optional;                      /* byte 21 */
-  uint8_t symbol_optional[4];                 /* bytes 22 to 25 */
-  uint8_t cl_ord_id[8];                       /* bytes 26 to 33 */
-  uint8_t market_type_i_d_optional[4];        /* bytes 34 to 37 */
-  uint8_t price_optional[8];                  /* bytes 38 to 45 */
-  uint8_t mass_cancel_request_type;           /* byte 46 */
-  uint8_t time_in_force_optional;             /* byte 47 */
-  uint8_t on_behalf_of_sub_i_d_optional[41];  /* bytes 48 to 88 */
+  uint8_t originator_user_id[20];            /* bytes 0 to 19 */
+  uint8_t ord_type_optional;                 /* byte 20 */
+  uint8_t side_optional;                     /* byte 21 */
+  uint8_t symbol_optional[4];                /* bytes 22 to 25 */
+  uint8_t cl_ord_id[8];                      /* bytes 26 to 33 */
+  uint8_t market_type_id_optional[4];        /* bytes 34 to 37 */
+  uint8_t price_optional[8];                 /* bytes 38 to 45 */
+  uint8_t mass_cancel_request_type;          /* byte 46 */
+  uint8_t time_in_force_optional;            /* byte 47 */
+  uint8_t on_behalf_of_sub_id_optional[41];  /* bytes 48 to 88 */
 } OrderMassCancelRequestMessage;
 
 /* any Order Mass Cancel Request Message at all: every byte one the checker chooses */
@@ -1638,11 +1638,11 @@ static void any_order_mass_cancel_request_message(OrderMassCancelRequestMessage 
   record->side_optional = arbitrary();
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->market_type_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->market_type_id_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->price_optional[i] = arbitrary(); }
   record->mass_cancel_request_type = arbitrary();
   record->time_in_force_optional = arbitrary();
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_id_optional[i] = arbitrary(); }
 }
 
 /* Order Mass Cancel Request Message to the wire: 89 bytes from at, returning where the next byte goes */
@@ -1652,11 +1652,11 @@ static size_t encode_order_mass_cancel_request_message(const OrderMassCancelRequ
   wire[at++] = record->side_optional;
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_optional[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_type_i_d_optional[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_type_id_optional[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_optional[i]; }
   wire[at++] = record->mass_cancel_request_type;
   wire[at++] = record->time_in_force_optional;
-  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_sub_i_d_optional[i]; }
+  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_sub_id_optional[i]; }
 
   return at;
 }
@@ -1668,11 +1668,11 @@ static size_t decode_order_mass_cancel_request_message(OrderMassCancelRequestMes
   record->side_optional = wire[at++];
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->market_type_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->market_type_id_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->price_optional[i] = wire[at++]; }
   record->mass_cancel_request_type = wire[at++];
   record->time_in_force_optional = wire[at++];
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_id_optional[i] = wire[at++]; }
 
   return at;
 }
@@ -1684,11 +1684,11 @@ static void equal_order_mass_cancel_request_message(const OrderMassCancelRequest
   assert(read->side_optional == written->side_optional);
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_optional[i] == written->symbol_optional[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->market_type_i_d_optional[i] == written->market_type_i_d_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->market_type_id_optional[i] == written->market_type_id_optional[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->price_optional[i] == written->price_optional[i]); }
   assert(read->mass_cancel_request_type == written->mass_cancel_request_type);
   assert(read->time_in_force_optional == written->time_in_force_optional);
-  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_sub_i_d_optional[i] == written->on_behalf_of_sub_i_d_optional[i]); }
+  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_sub_id_optional[i] == written->on_behalf_of_sub_id_optional[i]); }
 }
 
 /* Order Mass Cancel Request Message: written and read back, then read and written back */
@@ -1713,14 +1713,14 @@ static void check_order_mass_cancel_request_message(void) {
 
 /* SecurityDefinitionRequest_CreateFlexMessage */
 typedef struct {
-  uint8_t security_req_id[4];       /* bytes 0 to 3 */
-  uint8_t security_request_type;    /* byte 4 */
-  uint8_t market_type_id[4];        /* bytes 5 to 8 */
-  uint8_t security_type;            /* byte 9 */
-  uint8_t maturity_date[2];         /* bytes 10 to 11 */
-  uint8_t product_i_d_optional[4];  /* bytes 12 to 15 */
-  uint8_t symbol_optional[4];       /* bytes 16 to 19 */
-  uint8_t strike_price[8];          /* bytes 20 to 27 */
+  uint8_t security_req_id[4];      /* bytes 0 to 3 */
+  uint8_t security_request_type;   /* byte 4 */
+  uint8_t market_type_id[4];       /* bytes 5 to 8 */
+  uint8_t security_type;           /* byte 9 */
+  uint8_t maturity_date[2];        /* bytes 10 to 11 */
+  uint8_t product_id_optional[4];  /* bytes 12 to 15 */
+  uint8_t symbol_optional[4];      /* bytes 16 to 19 */
+  uint8_t strike_price[8];         /* bytes 20 to 27 */
 } SecurityDefinitionRequestCreateFlexMessage;
 
 /* any Security Definition Request Create Flex Message at all: every byte one the checker chooses */
@@ -1730,7 +1730,7 @@ static void any_security_definition_request_create_flex_message(SecurityDefiniti
   for (size_t i = 0; i < 4; i++) { record->market_type_id[i] = arbitrary(); }
   record->security_type = arbitrary();
   for (size_t i = 0; i < 2; i++) { record->maturity_date[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->product_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->product_id_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->strike_price[i] = arbitrary(); }
 }
@@ -1742,7 +1742,7 @@ static size_t encode_security_definition_request_create_flex_message(const Secur
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_type_id[i]; }
   wire[at++] = record->security_type;
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->maturity_date[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_i_d_optional[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id_optional[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_optional[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->strike_price[i]; }
 
@@ -1756,7 +1756,7 @@ static size_t decode_security_definition_request_create_flex_message(SecurityDef
   for (size_t i = 0; i < 4; i++) { record->market_type_id[i] = wire[at++]; }
   record->security_type = wire[at++];
   for (size_t i = 0; i < 2; i++) { record->maturity_date[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->product_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->product_id_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->strike_price[i] = wire[at++]; }
 
@@ -1770,7 +1770,7 @@ static void equal_security_definition_request_create_flex_message(const Security
   for (size_t i = 0; i < 4; i++) { assert(read->market_type_id[i] == written->market_type_id[i]); }
   assert(read->security_type == written->security_type);
   for (size_t i = 0; i < 2; i++) { assert(read->maturity_date[i] == written->maturity_date[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->product_i_d_optional[i] == written->product_i_d_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id_optional[i] == written->product_id_optional[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_optional[i] == written->symbol_optional[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->strike_price[i] == written->strike_price[i]); }
 }
@@ -1793,24 +1793,24 @@ static void check_security_definition_request_create_flex_message(void) {
   for (size_t i = 0; i < 28; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Exec I D order Exec Id: 20 bytes ---------------------------------------- */
+/* ---- Exec Id order Exec Id: 20 bytes ----------------------------------------- */
 
 /* ExecutionReport_NewMessage */
 typedef struct {
   uint8_t system_id[8];                    /* bytes 0 to 7 */
   uint8_t system_sequence_id[4];           /* bytes 8 to 11 */
   uint8_t transact_time_utc_timestamp[8];  /* bytes 12 to 19 */
-} ExecIDOrderExecId;
+} ExecIdOrderExecId;
 
-/* any Exec I D order Exec Id at all: every byte one the checker chooses */
-static void any_exec_i_d_order_exec_id(ExecIDOrderExecId *record) {
+/* any Exec Id order Exec Id at all: every byte one the checker chooses */
+static void any_exec_id_order_exec_id(ExecIdOrderExecId *record) {
   for (size_t i = 0; i < 8; i++) { record->system_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->system_sequence_id[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->transact_time_utc_timestamp[i] = arbitrary(); }
 }
 
-/* Exec I D order Exec Id to the wire: 20 bytes from at, returning where the next byte goes */
-static size_t encode_exec_i_d_order_exec_id(const ExecIDOrderExecId *record, uint8_t *wire, size_t at) {
+/* Exec Id order Exec Id to the wire: 20 bytes from at, returning where the next byte goes */
+static size_t encode_exec_id_order_exec_id(const ExecIdOrderExecId *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->system_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->system_sequence_id[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->transact_time_utc_timestamp[i]; }
@@ -1818,8 +1818,8 @@ static size_t encode_exec_i_d_order_exec_id(const ExecIDOrderExecId *record, uin
   return at;
 }
 
-/* Exec I D order Exec Id off the wire: 20 bytes from at, returning where the next byte lies */
-static size_t decode_exec_i_d_order_exec_id(ExecIDOrderExecId *record, const uint8_t *wire, size_t at) {
+/* Exec Id order Exec Id off the wire: 20 bytes from at, returning where the next byte lies */
+static size_t decode_exec_id_order_exec_id(ExecIdOrderExecId *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->system_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->system_sequence_id[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->transact_time_utc_timestamp[i] = wire[at++]; }
@@ -1827,28 +1827,28 @@ static size_t decode_exec_i_d_order_exec_id(ExecIDOrderExecId *record, const uin
   return at;
 }
 
-/* what was read of Exec I D order Exec Id is what was written, byte for byte */
-static void equal_exec_i_d_order_exec_id(const ExecIDOrderExecId *read, const ExecIDOrderExecId *written) {
+/* what was read of Exec Id order Exec Id is what was written, byte for byte */
+static void equal_exec_id_order_exec_id(const ExecIdOrderExecId *read, const ExecIdOrderExecId *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->system_id[i] == written->system_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->system_sequence_id[i] == written->system_sequence_id[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->transact_time_utc_timestamp[i] == written->transact_time_utc_timestamp[i]); }
 }
 
-/* Exec I D order Exec Id: written and read back, then read and written back */
-static void check_exec_i_d_order_exec_id(void) {
-  ExecIDOrderExecId sent;
-  ExecIDOrderExecId got;
+/* Exec Id order Exec Id: written and read back, then read and written back */
+static void check_exec_id_order_exec_id(void) {
+  ExecIdOrderExecId sent;
+  ExecIdOrderExecId got;
   uint8_t wire[20];
   uint8_t again[20];
 
-  any_exec_i_d_order_exec_id(&sent);
-  assert(encode_exec_i_d_order_exec_id(&sent, wire, 0) == 20);
-  assert(decode_exec_i_d_order_exec_id(&got, wire, 0) == 20);
-  equal_exec_i_d_order_exec_id(&got, &sent);
+  any_exec_id_order_exec_id(&sent);
+  assert(encode_exec_id_order_exec_id(&sent, wire, 0) == 20);
+  assert(decode_exec_id_order_exec_id(&got, wire, 0) == 20);
+  equal_exec_id_order_exec_id(&got, &sent);
 
   for (size_t i = 0; i < 20; i++) { wire[i] = arbitrary(); }
-  assert(decode_exec_i_d_order_exec_id(&got, wire, 0) == 20);
-  assert(encode_exec_i_d_order_exec_id(&got, again, 0) == 20);
+  assert(decode_exec_id_order_exec_id(&got, wire, 0) == 20);
+  assert(encode_exec_id_order_exec_id(&got, again, 0) == 20);
   for (size_t i = 0; i < 20; i++) { assert(again[i] == wire[i]); }
 }
 
@@ -1910,25 +1910,25 @@ static void check_orig_order_id(void) {
 
 /* ExecutionReport_NewMessage */
 typedef struct {
-  uint8_t originator_user_id[20];            /* bytes 0 to 19 */
-  ExecIDOrderExecId exec_i_d_order_exec_id;  /* bytes 20 to 39 */
-  uint8_t cl_ord_id[8];                      /* bytes 40 to 47 */
-  uint8_t symbol[4];                         /* bytes 48 to 51 */
-  uint8_t ord_type;                          /* byte 52 */
-  uint8_t side;                              /* byte 53 */
-  OrigOrderId orig_order_id;                 /* bytes 54 to 69 */
-  uint8_t leaves_qty[8];                     /* bytes 70 to 77 */
-  uint8_t price_optional[8];                 /* bytes 78 to 85 */
-  uint8_t me_acceptance_time[8];             /* bytes 86 to 93 */
-  uint8_t time_priority[8];                  /* bytes 94 to 101 */
-  uint8_t order_status;                      /* byte 102 */
-  uint8_t memo[30];                          /* bytes 103 to 132 */
+  uint8_t originator_user_id[20];           /* bytes 0 to 19 */
+  ExecIdOrderExecId exec_id_order_exec_id;  /* bytes 20 to 39 */
+  uint8_t cl_ord_id[8];                     /* bytes 40 to 47 */
+  uint8_t symbol[4];                        /* bytes 48 to 51 */
+  uint8_t ord_type;                         /* byte 52 */
+  uint8_t side;                             /* byte 53 */
+  OrigOrderId orig_order_id;                /* bytes 54 to 69 */
+  uint8_t leaves_qty[8];                    /* bytes 70 to 77 */
+  uint8_t price_optional[8];                /* bytes 78 to 85 */
+  uint8_t me_acceptance_time[8];            /* bytes 86 to 93 */
+  uint8_t time_priority[8];                 /* bytes 94 to 101 */
+  uint8_t order_status;                     /* byte 102 */
+  uint8_t memo[30];                         /* bytes 103 to 132 */
 } ExecutionReportNewMessage;
 
 /* any Execution Report New Message at all: every byte one the checker chooses */
 static void any_execution_report_new_message(ExecutionReportNewMessage *record) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = arbitrary(); }
-  any_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id);
+  any_exec_id_order_exec_id(&record->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = arbitrary(); }
   record->ord_type = arbitrary();
@@ -1945,7 +1945,7 @@ static void any_execution_report_new_message(ExecutionReportNewMessage *record) 
 /* Execution Report New Message to the wire: 133 bytes from at, returning where the next byte goes */
 static size_t encode_execution_report_new_message(const ExecutionReportNewMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { wire[at++] = record->originator_user_id[i]; }
-  at = encode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = encode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol[i]; }
   wire[at++] = record->ord_type;
@@ -1964,7 +1964,7 @@ static size_t encode_execution_report_new_message(const ExecutionReportNewMessag
 /* Execution Report New Message off the wire: 133 bytes from at, returning where the next byte lies */
 static size_t decode_execution_report_new_message(ExecutionReportNewMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = wire[at++]; }
-  at = decode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = decode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = wire[at++]; }
   record->ord_type = wire[at++];
@@ -1983,7 +1983,7 @@ static size_t decode_execution_report_new_message(ExecutionReportNewMessage *rec
 /* what was read of Execution Report New Message is what was written, byte for byte */
 static void equal_execution_report_new_message(const ExecutionReportNewMessage *read, const ExecutionReportNewMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->originator_user_id[i] == written->originator_user_id[i]); }
-  equal_exec_i_d_order_exec_id(&read->exec_i_d_order_exec_id, &written->exec_i_d_order_exec_id);
+  equal_exec_id_order_exec_id(&read->exec_id_order_exec_id, &written->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol[i] == written->symbol[i]); }
   assert(read->ord_type == written->ord_type);
@@ -2019,52 +2019,52 @@ static void check_execution_report_new_message(void) {
 
 /* ExecutionReport_CancelMessage */
 typedef struct {
-  uint8_t originator_user_id[20];            /* bytes 0 to 19 */
-  ExecIDOrderExecId exec_i_d_order_exec_id;  /* bytes 20 to 39 */
-  uint8_t cl_ord_id[8];                      /* bytes 40 to 47 */
-  uint8_t symbol[4];                         /* bytes 48 to 51 */
-  uint8_t ord_type;                          /* byte 52 */
-  uint8_t side;                              /* byte 53 */
-  OrigOrderId orig_order_id;                 /* bytes 54 to 69 */
-  uint8_t orig_cl_ord_i_d_optional[8];       /* bytes 70 to 77 */
-  uint8_t me_acceptance_time[8];             /* bytes 78 to 85 */
-  uint8_t exchange_code[4];                  /* bytes 86 to 89 */
-  uint8_t cancel_reason;                     /* byte 90 */
-  uint8_t cross_i_d_optional[8];             /* bytes 91 to 98 */
-  uint8_t text[100];                         /* bytes 99 to 198 */
+  uint8_t originator_user_id[20];           /* bytes 0 to 19 */
+  ExecIdOrderExecId exec_id_order_exec_id;  /* bytes 20 to 39 */
+  uint8_t cl_ord_id[8];                     /* bytes 40 to 47 */
+  uint8_t symbol[4];                        /* bytes 48 to 51 */
+  uint8_t ord_type;                         /* byte 52 */
+  uint8_t side;                             /* byte 53 */
+  OrigOrderId orig_order_id;                /* bytes 54 to 69 */
+  uint8_t orig_cl_ord_id_optional[8];       /* bytes 70 to 77 */
+  uint8_t me_acceptance_time[8];            /* bytes 78 to 85 */
+  uint8_t exchange_code[4];                 /* bytes 86 to 89 */
+  uint8_t cancel_reason;                    /* byte 90 */
+  uint8_t cross_id_optional[8];             /* bytes 91 to 98 */
+  uint8_t text[100];                        /* bytes 99 to 198 */
 } ExecutionReportCancelMessage;
 
 /* any Execution Report Cancel Message at all: every byte one the checker chooses */
 static void any_execution_report_cancel_message(ExecutionReportCancelMessage *record) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = arbitrary(); }
-  any_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id);
+  any_exec_id_order_exec_id(&record->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = arbitrary(); }
   record->ord_type = arbitrary();
   record->side = arbitrary();
   any_orig_order_id(&record->orig_order_id);
-  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_id_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->me_acceptance_time[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->exchange_code[i] = arbitrary(); }
   record->cancel_reason = arbitrary();
-  for (size_t i = 0; i < 8; i++) { record->cross_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->cross_id_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 100; i++) { record->text[i] = arbitrary(); }
 }
 
 /* Execution Report Cancel Message to the wire: 199 bytes from at, returning where the next byte goes */
 static size_t encode_execution_report_cancel_message(const ExecutionReportCancelMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { wire[at++] = record->originator_user_id[i]; }
-  at = encode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = encode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol[i]; }
   wire[at++] = record->ord_type;
   wire[at++] = record->side;
   at = encode_orig_order_id(&record->orig_order_id, wire, at);
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->orig_cl_ord_i_d_optional[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->orig_cl_ord_id_optional[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->me_acceptance_time[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->exchange_code[i]; }
   wire[at++] = record->cancel_reason;
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->cross_i_d_optional[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->cross_id_optional[i]; }
   for (size_t i = 0; i < 100; i++) { wire[at++] = record->text[i]; }
 
   return at;
@@ -2073,17 +2073,17 @@ static size_t encode_execution_report_cancel_message(const ExecutionReportCancel
 /* Execution Report Cancel Message off the wire: 199 bytes from at, returning where the next byte lies */
 static size_t decode_execution_report_cancel_message(ExecutionReportCancelMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = wire[at++]; }
-  at = decode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = decode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = wire[at++]; }
   record->ord_type = wire[at++];
   record->side = wire[at++];
   at = decode_orig_order_id(&record->orig_order_id, wire, at);
-  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_id_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->me_acceptance_time[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->exchange_code[i] = wire[at++]; }
   record->cancel_reason = wire[at++];
-  for (size_t i = 0; i < 8; i++) { record->cross_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->cross_id_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 100; i++) { record->text[i] = wire[at++]; }
 
   return at;
@@ -2092,17 +2092,17 @@ static size_t decode_execution_report_cancel_message(ExecutionReportCancelMessag
 /* what was read of Execution Report Cancel Message is what was written, byte for byte */
 static void equal_execution_report_cancel_message(const ExecutionReportCancelMessage *read, const ExecutionReportCancelMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->originator_user_id[i] == written->originator_user_id[i]); }
-  equal_exec_i_d_order_exec_id(&read->exec_i_d_order_exec_id, &written->exec_i_d_order_exec_id);
+  equal_exec_id_order_exec_id(&read->exec_id_order_exec_id, &written->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol[i] == written->symbol[i]); }
   assert(read->ord_type == written->ord_type);
   assert(read->side == written->side);
   equal_orig_order_id(&read->orig_order_id, &written->orig_order_id);
-  for (size_t i = 0; i < 8; i++) { assert(read->orig_cl_ord_i_d_optional[i] == written->orig_cl_ord_i_d_optional[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->orig_cl_ord_id_optional[i] == written->orig_cl_ord_id_optional[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->me_acceptance_time[i] == written->me_acceptance_time[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->exchange_code[i] == written->exchange_code[i]); }
   assert(read->cancel_reason == written->cancel_reason);
-  for (size_t i = 0; i < 8; i++) { assert(read->cross_i_d_optional[i] == written->cross_i_d_optional[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->cross_id_optional[i] == written->cross_id_optional[i]); }
   for (size_t i = 0; i < 100; i++) { assert(read->text[i] == written->text[i]); }
 }
 
@@ -2128,32 +2128,32 @@ static void check_execution_report_cancel_message(void) {
 
 /* ExecutionReport_RejectMessage */
 typedef struct {
-  uint8_t originator_user_id[20];            /* bytes 0 to 19 */
-  ExecIDOrderExecId exec_i_d_order_exec_id;  /* bytes 20 to 39 */
-  uint8_t cl_ord_id[8];                      /* bytes 40 to 47 */
-  uint8_t symbol[4];                         /* bytes 48 to 51 */
-  uint8_t ord_type_optional;                 /* byte 52 */
-  uint8_t side;                              /* byte 53 */
-  OrigOrderId orig_order_id;                 /* bytes 54 to 69 */
-  uint8_t orig_cl_ord_i_d_optional[8];       /* bytes 70 to 77 */
-  uint8_t order_status;                      /* byte 78 */
-  uint8_t reject_response_to;                /* byte 79 */
-  uint8_t reject_reason;                     /* byte 80 */
-  uint8_t exchange_code[4];                  /* bytes 81 to 84 */
-  uint8_t memo[30];                          /* bytes 85 to 114 */
-  uint8_t text[100];                         /* bytes 115 to 214 */
+  uint8_t originator_user_id[20];           /* bytes 0 to 19 */
+  ExecIdOrderExecId exec_id_order_exec_id;  /* bytes 20 to 39 */
+  uint8_t cl_ord_id[8];                     /* bytes 40 to 47 */
+  uint8_t symbol[4];                        /* bytes 48 to 51 */
+  uint8_t ord_type_optional;                /* byte 52 */
+  uint8_t side;                             /* byte 53 */
+  OrigOrderId orig_order_id;                /* bytes 54 to 69 */
+  uint8_t orig_cl_ord_id_optional[8];       /* bytes 70 to 77 */
+  uint8_t order_status;                     /* byte 78 */
+  uint8_t reject_response_to;               /* byte 79 */
+  uint8_t reject_reason;                    /* byte 80 */
+  uint8_t exchange_code[4];                 /* bytes 81 to 84 */
+  uint8_t memo[30];                         /* bytes 85 to 114 */
+  uint8_t text[100];                        /* bytes 115 to 214 */
 } ExecutionReportRejectMessage;
 
 /* any Execution Report Reject Message at all: every byte one the checker chooses */
 static void any_execution_report_reject_message(ExecutionReportRejectMessage *record) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = arbitrary(); }
-  any_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id);
+  any_exec_id_order_exec_id(&record->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = arbitrary(); }
   record->ord_type_optional = arbitrary();
   record->side = arbitrary();
   any_orig_order_id(&record->orig_order_id);
-  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_id_optional[i] = arbitrary(); }
   record->order_status = arbitrary();
   record->reject_response_to = arbitrary();
   record->reject_reason = arbitrary();
@@ -2165,13 +2165,13 @@ static void any_execution_report_reject_message(ExecutionReportRejectMessage *re
 /* Execution Report Reject Message to the wire: 215 bytes from at, returning where the next byte goes */
 static size_t encode_execution_report_reject_message(const ExecutionReportRejectMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { wire[at++] = record->originator_user_id[i]; }
-  at = encode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = encode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol[i]; }
   wire[at++] = record->ord_type_optional;
   wire[at++] = record->side;
   at = encode_orig_order_id(&record->orig_order_id, wire, at);
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->orig_cl_ord_i_d_optional[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->orig_cl_ord_id_optional[i]; }
   wire[at++] = record->order_status;
   wire[at++] = record->reject_response_to;
   wire[at++] = record->reject_reason;
@@ -2185,13 +2185,13 @@ static size_t encode_execution_report_reject_message(const ExecutionReportReject
 /* Execution Report Reject Message off the wire: 215 bytes from at, returning where the next byte lies */
 static size_t decode_execution_report_reject_message(ExecutionReportRejectMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = wire[at++]; }
-  at = decode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = decode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = wire[at++]; }
   record->ord_type_optional = wire[at++];
   record->side = wire[at++];
   at = decode_orig_order_id(&record->orig_order_id, wire, at);
-  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->orig_cl_ord_id_optional[i] = wire[at++]; }
   record->order_status = wire[at++];
   record->reject_response_to = wire[at++];
   record->reject_reason = wire[at++];
@@ -2205,13 +2205,13 @@ static size_t decode_execution_report_reject_message(ExecutionReportRejectMessag
 /* what was read of Execution Report Reject Message is what was written, byte for byte */
 static void equal_execution_report_reject_message(const ExecutionReportRejectMessage *read, const ExecutionReportRejectMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->originator_user_id[i] == written->originator_user_id[i]); }
-  equal_exec_i_d_order_exec_id(&read->exec_i_d_order_exec_id, &written->exec_i_d_order_exec_id);
+  equal_exec_id_order_exec_id(&read->exec_id_order_exec_id, &written->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol[i] == written->symbol[i]); }
   assert(read->ord_type_optional == written->ord_type_optional);
   assert(read->side == written->side);
   equal_orig_order_id(&read->orig_order_id, &written->orig_order_id);
-  for (size_t i = 0; i < 8; i++) { assert(read->orig_cl_ord_i_d_optional[i] == written->orig_cl_ord_i_d_optional[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->orig_cl_ord_id_optional[i] == written->orig_cl_ord_id_optional[i]); }
   assert(read->order_status == written->order_status);
   assert(read->reject_response_to == written->reject_response_to);
   assert(read->reject_reason == written->reject_reason);
@@ -2242,53 +2242,53 @@ static void check_execution_report_reject_message(void) {
 
 /* ExecutionReport_SnapshotMessage */
 typedef struct {
-  uint8_t originator_user_id[20];                  /* bytes 0 to 19 */
-  ExecIDOrderExecId exec_i_d_order_exec_id;        /* bytes 20 to 39 */
-  uint8_t cl_ord_id[8];                            /* bytes 40 to 47 */
-  uint8_t symbol[4];                               /* bytes 48 to 51 */
-  uint8_t ord_type;                                /* byte 52 */
-  uint8_t side;                                    /* byte 53 */
-  OrigOrderId orig_order_id;                       /* bytes 54 to 69 */
-  uint8_t max_show[8];                             /* bytes 70 to 77 */
-  uint8_t leaves_qty[8];                           /* bytes 78 to 85 */
-  uint8_t cum_qty[8];                              /* bytes 86 to 93 */
-  uint8_t price_optional[8];                       /* bytes 94 to 101 */
-  uint8_t stop_px[8];                              /* bytes 102 to 109 */
-  uint8_t expire_date[2];                          /* bytes 110 to 111 */
-  uint8_t time_priority[8];                        /* bytes 112 to 119 */
-  uint8_t time_in_force;                           /* byte 120 */
-  uint8_t order_status;                            /* byte 121 */
-  uint8_t order_state;                             /* byte 122 */
-  uint8_t give_up_clearing_firm[4];                /* bytes 123 to 126 */
-  uint8_t clearing_firm_optional[4];               /* bytes 127 to 130 */
-  uint8_t direct_electronic_access;                /* byte 131 */
-  uint8_t trading_capacity;                        /* byte 132 */
-  uint8_t liquidity_provision;                     /* byte 133 */
-  uint8_t commodity_deriv_indicator;               /* byte 134 */
-  uint8_t investment_decision[8];                  /* bytes 135 to 142 */
-  uint8_t execution_decision[8];                   /* bytes 143 to 150 */
-  uint8_t client_id_code[8];                       /* bytes 151 to 158 */
-  uint8_t mifid_id[8];                             /* bytes 159 to 166 */
-  uint8_t self_match_prevention_id[8];             /* bytes 167 to 174 */
-  uint8_t self_match_prevention_instruction;       /* byte 175 */
-  uint8_t manual_order_indicator;                  /* byte 176 */
-  uint8_t exec_inst;                               /* byte 177 */
-  uint8_t cust_order_handling_inst;                /* byte 178 */
-  uint8_t position_effect;                         /* byte 179 */
-  uint8_t alloc_handl_inst;                        /* byte 180 */
-  uint8_t clearing_account_optional[14];           /* bytes 181 to 194 */
-  uint8_t customer_account_ref_id[12];             /* bytes 195 to 206 */
-  uint8_t memo[30];                                /* bytes 207 to 236 */
-  uint8_t allocation_account[20];                  /* bytes 237 to 256 */
-  uint8_t on_behalf_of_comp_id[41];                /* bytes 257 to 297 */
-  uint8_t on_behalf_of_sub_i_d_optional[41];       /* bytes 298 to 338 */
-  uint8_t on_behalf_of_location_i_d_optional[41];  /* bytes 339 to 379 */
+  uint8_t originator_user_id[20];                 /* bytes 0 to 19 */
+  ExecIdOrderExecId exec_id_order_exec_id;        /* bytes 20 to 39 */
+  uint8_t cl_ord_id[8];                           /* bytes 40 to 47 */
+  uint8_t symbol[4];                              /* bytes 48 to 51 */
+  uint8_t ord_type;                               /* byte 52 */
+  uint8_t side;                                   /* byte 53 */
+  OrigOrderId orig_order_id;                      /* bytes 54 to 69 */
+  uint8_t max_show[8];                            /* bytes 70 to 77 */
+  uint8_t leaves_qty[8];                          /* bytes 78 to 85 */
+  uint8_t cum_qty[8];                             /* bytes 86 to 93 */
+  uint8_t price_optional[8];                      /* bytes 94 to 101 */
+  uint8_t stop_px[8];                             /* bytes 102 to 109 */
+  uint8_t expire_date[2];                         /* bytes 110 to 111 */
+  uint8_t time_priority[8];                       /* bytes 112 to 119 */
+  uint8_t time_in_force;                          /* byte 120 */
+  uint8_t order_status;                           /* byte 121 */
+  uint8_t order_state;                            /* byte 122 */
+  uint8_t give_up_clearing_firm[4];               /* bytes 123 to 126 */
+  uint8_t clearing_firm_optional[4];              /* bytes 127 to 130 */
+  uint8_t direct_electronic_access;               /* byte 131 */
+  uint8_t trading_capacity;                       /* byte 132 */
+  uint8_t liquidity_provision;                    /* byte 133 */
+  uint8_t commodity_deriv_indicator;              /* byte 134 */
+  uint8_t investment_decision[8];                 /* bytes 135 to 142 */
+  uint8_t execution_decision[8];                  /* bytes 143 to 150 */
+  uint8_t client_id_code[8];                      /* bytes 151 to 158 */
+  uint8_t mifid_id[8];                            /* bytes 159 to 166 */
+  uint8_t self_match_prevention_id[8];            /* bytes 167 to 174 */
+  uint8_t self_match_prevention_instruction;      /* byte 175 */
+  uint8_t manual_order_indicator;                 /* byte 176 */
+  uint8_t exec_inst;                              /* byte 177 */
+  uint8_t cust_order_handling_inst;               /* byte 178 */
+  uint8_t position_effect;                        /* byte 179 */
+  uint8_t alloc_handl_inst;                       /* byte 180 */
+  uint8_t clearing_account_optional[14];          /* bytes 181 to 194 */
+  uint8_t customer_account_ref_id[12];            /* bytes 195 to 206 */
+  uint8_t memo[30];                               /* bytes 207 to 236 */
+  uint8_t allocation_account[20];                 /* bytes 237 to 256 */
+  uint8_t on_behalf_of_comp_id[41];               /* bytes 257 to 297 */
+  uint8_t on_behalf_of_sub_id_optional[41];       /* bytes 298 to 338 */
+  uint8_t on_behalf_of_location_id_optional[41];  /* bytes 339 to 379 */
 } ExecutionReportSnapshotMessage;
 
 /* any Execution Report Snapshot Message at all: every byte one the checker chooses */
 static void any_execution_report_snapshot_message(ExecutionReportSnapshotMessage *record) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = arbitrary(); }
-  any_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id);
+  any_exec_id_order_exec_id(&record->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = arbitrary(); }
   record->ord_type = arbitrary();
@@ -2326,14 +2326,14 @@ static void any_execution_report_snapshot_message(ExecutionReportSnapshotMessage
   for (size_t i = 0; i < 30; i++) { record->memo[i] = arbitrary(); }
   for (size_t i = 0; i < 20; i++) { record->allocation_account[i] = arbitrary(); }
   for (size_t i = 0; i < 41; i++) { record->on_behalf_of_comp_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_i_d_optional[i] = arbitrary(); }
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_location_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_id_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_location_id_optional[i] = arbitrary(); }
 }
 
 /* Execution Report Snapshot Message to the wire: 380 bytes from at, returning where the next byte goes */
 static size_t encode_execution_report_snapshot_message(const ExecutionReportSnapshotMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { wire[at++] = record->originator_user_id[i]; }
-  at = encode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = encode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol[i]; }
   wire[at++] = record->ord_type;
@@ -2371,8 +2371,8 @@ static size_t encode_execution_report_snapshot_message(const ExecutionReportSnap
   for (size_t i = 0; i < 30; i++) { wire[at++] = record->memo[i]; }
   for (size_t i = 0; i < 20; i++) { wire[at++] = record->allocation_account[i]; }
   for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_comp_id[i]; }
-  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_sub_i_d_optional[i]; }
-  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_location_i_d_optional[i]; }
+  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_sub_id_optional[i]; }
+  for (size_t i = 0; i < 41; i++) { wire[at++] = record->on_behalf_of_location_id_optional[i]; }
 
   return at;
 }
@@ -2380,7 +2380,7 @@ static size_t encode_execution_report_snapshot_message(const ExecutionReportSnap
 /* Execution Report Snapshot Message off the wire: 380 bytes from at, returning where the next byte lies */
 static size_t decode_execution_report_snapshot_message(ExecutionReportSnapshotMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 20; i++) { record->originator_user_id[i] = wire[at++]; }
-  at = decode_exec_i_d_order_exec_id(&record->exec_i_d_order_exec_id, wire, at);
+  at = decode_exec_id_order_exec_id(&record->exec_id_order_exec_id, wire, at);
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->symbol[i] = wire[at++]; }
   record->ord_type = wire[at++];
@@ -2418,8 +2418,8 @@ static size_t decode_execution_report_snapshot_message(ExecutionReportSnapshotMe
   for (size_t i = 0; i < 30; i++) { record->memo[i] = wire[at++]; }
   for (size_t i = 0; i < 20; i++) { record->allocation_account[i] = wire[at++]; }
   for (size_t i = 0; i < 41; i++) { record->on_behalf_of_comp_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_i_d_optional[i] = wire[at++]; }
-  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_location_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_sub_id_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 41; i++) { record->on_behalf_of_location_id_optional[i] = wire[at++]; }
 
   return at;
 }
@@ -2427,7 +2427,7 @@ static size_t decode_execution_report_snapshot_message(ExecutionReportSnapshotMe
 /* what was read of Execution Report Snapshot Message is what was written, byte for byte */
 static void equal_execution_report_snapshot_message(const ExecutionReportSnapshotMessage *read, const ExecutionReportSnapshotMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->originator_user_id[i] == written->originator_user_id[i]); }
-  equal_exec_i_d_order_exec_id(&read->exec_i_d_order_exec_id, &written->exec_i_d_order_exec_id);
+  equal_exec_id_order_exec_id(&read->exec_id_order_exec_id, &written->exec_id_order_exec_id);
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->symbol[i] == written->symbol[i]); }
   assert(read->ord_type == written->ord_type);
@@ -2465,8 +2465,8 @@ static void equal_execution_report_snapshot_message(const ExecutionReportSnapsho
   for (size_t i = 0; i < 30; i++) { assert(read->memo[i] == written->memo[i]); }
   for (size_t i = 0; i < 20; i++) { assert(read->allocation_account[i] == written->allocation_account[i]); }
   for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_comp_id[i] == written->on_behalf_of_comp_id[i]); }
-  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_sub_i_d_optional[i] == written->on_behalf_of_sub_i_d_optional[i]); }
-  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_location_i_d_optional[i] == written->on_behalf_of_location_i_d_optional[i]); }
+  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_sub_id_optional[i] == written->on_behalf_of_sub_id_optional[i]); }
+  for (size_t i = 0; i < 41; i++) { assert(read->on_behalf_of_location_id_optional[i] == written->on_behalf_of_location_id_optional[i]); }
 }
 
 /* Execution Report Snapshot Message: written and read back, then read and written back */
@@ -2659,16 +2659,16 @@ static void check_new_order_cross_report_message(void) {
 
 /* OrderMassCancelReportMessage */
 typedef struct {
-  uint8_t originator_user_id[20];       /* bytes 0 to 19 */
-  uint8_t symbol_optional[4];           /* bytes 20 to 23 */
-  uint8_t cl_ord_id[8];                 /* bytes 24 to 31 */
-  uint8_t transact_time[8];             /* bytes 32 to 39 */
-  uint8_t market_type_i_d_optional[4];  /* bytes 40 to 43 */
-  uint8_t mass_cancel_request_type;     /* byte 44 */
-  uint8_t mass_cancel_response;         /* byte 45 */
-  uint8_t mass_cancel_reject_reason;    /* byte 46 */
-  uint8_t exchange_code[4];             /* bytes 47 to 50 */
-  uint8_t text[100];                    /* bytes 51 to 150 */
+  uint8_t originator_user_id[20];      /* bytes 0 to 19 */
+  uint8_t symbol_optional[4];          /* bytes 20 to 23 */
+  uint8_t cl_ord_id[8];                /* bytes 24 to 31 */
+  uint8_t transact_time[8];            /* bytes 32 to 39 */
+  uint8_t market_type_id_optional[4];  /* bytes 40 to 43 */
+  uint8_t mass_cancel_request_type;    /* byte 44 */
+  uint8_t mass_cancel_response;        /* byte 45 */
+  uint8_t mass_cancel_reject_reason;   /* byte 46 */
+  uint8_t exchange_code[4];            /* bytes 47 to 50 */
+  uint8_t text[100];                   /* bytes 51 to 150 */
 } OrderMassCancelReportMessage;
 
 /* any Order Mass Cancel Report Message at all: every byte one the checker chooses */
@@ -2677,7 +2677,7 @@ static void any_order_mass_cancel_report_message(OrderMassCancelReportMessage *r
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = arbitrary(); }
   for (size_t i = 0; i < 8; i++) { record->transact_time[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->market_type_i_d_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->market_type_id_optional[i] = arbitrary(); }
   record->mass_cancel_request_type = arbitrary();
   record->mass_cancel_response = arbitrary();
   record->mass_cancel_reject_reason = arbitrary();
@@ -2691,7 +2691,7 @@ static size_t encode_order_mass_cancel_report_message(const OrderMassCancelRepor
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->symbol_optional[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->cl_ord_id[i]; }
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->transact_time[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_type_i_d_optional[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_type_id_optional[i]; }
   wire[at++] = record->mass_cancel_request_type;
   wire[at++] = record->mass_cancel_response;
   wire[at++] = record->mass_cancel_reject_reason;
@@ -2707,7 +2707,7 @@ static size_t decode_order_mass_cancel_report_message(OrderMassCancelReportMessa
   for (size_t i = 0; i < 4; i++) { record->symbol_optional[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->cl_ord_id[i] = wire[at++]; }
   for (size_t i = 0; i < 8; i++) { record->transact_time[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->market_type_i_d_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->market_type_id_optional[i] = wire[at++]; }
   record->mass_cancel_request_type = wire[at++];
   record->mass_cancel_response = wire[at++];
   record->mass_cancel_reject_reason = wire[at++];
@@ -2723,7 +2723,7 @@ static void equal_order_mass_cancel_report_message(const OrderMassCancelReportMe
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_optional[i] == written->symbol_optional[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
   for (size_t i = 0; i < 8; i++) { assert(read->transact_time[i] == written->transact_time[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->market_type_i_d_optional[i] == written->market_type_i_d_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->market_type_id_optional[i] == written->market_type_id_optional[i]); }
   assert(read->mass_cancel_request_type == written->mass_cancel_request_type);
   assert(read->mass_cancel_response == written->mass_cancel_response);
   assert(read->mass_cancel_reject_reason == written->mass_cancel_reject_reason);
@@ -2951,7 +2951,7 @@ static void checks(void) {
   check_quote_request_message();
   check_order_mass_cancel_request_message();
   check_security_definition_request_create_flex_message();
-  check_exec_i_d_order_exec_id();
+  check_exec_id_order_exec_id();
   check_orig_order_id();
   check_execution_report_new_message();
   check_execution_report_cancel_message();

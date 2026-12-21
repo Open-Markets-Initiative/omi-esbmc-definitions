@@ -482,7 +482,7 @@ static void check_group_size_encoding(void) {
   for (size_t i = 0; i < 3; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Snapshot Full Refresh Header 30 Message: 32 bytes ----------------------- */
+/* ---- Snapshot Full Refresh Header Message: 32 bytes -------------------------- */
 
 /* SnapshotFullRefresh_Header_30Message */
 typedef struct {
@@ -494,10 +494,10 @@ typedef struct {
   uint8_t tot_num_stats[2];               /* bytes 24 to 25 */
   uint8_t offset_26_padding_2[2];         /* bytes 26 to 27 */
   uint8_t last_rpt_seq[4];                /* bytes 28 to 31 */
-} SnapshotFullRefreshHeader30Message;
+} SnapshotFullRefreshHeaderMessage;
 
-/* any Snapshot Full Refresh Header 30 Message at all: every byte one the checker chooses */
-static void any_snapshot_full_refresh_header30_message(SnapshotFullRefreshHeader30Message *record) {
+/* any Snapshot Full Refresh Header Message at all: every byte one the checker chooses */
+static void any_snapshot_full_refresh_header_message(SnapshotFullRefreshHeaderMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->security_id[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->last_msg_seq_num_processed[i] = arbitrary(); }
   for (size_t i = 0; i < 4; i++) { record->tot_num_reports[i] = arbitrary(); }
@@ -508,8 +508,8 @@ static void any_snapshot_full_refresh_header30_message(SnapshotFullRefreshHeader
   for (size_t i = 0; i < 4; i++) { record->last_rpt_seq[i] = arbitrary(); }
 }
 
-/* Snapshot Full Refresh Header 30 Message to the wire: 32 bytes from at, returning where the next byte goes */
-static size_t encode_snapshot_full_refresh_header30_message(const SnapshotFullRefreshHeader30Message *record, uint8_t *wire, size_t at) {
+/* Snapshot Full Refresh Header Message to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_snapshot_full_refresh_header_message(const SnapshotFullRefreshHeaderMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->security_id[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->last_msg_seq_num_processed[i]; }
   for (size_t i = 0; i < 4; i++) { wire[at++] = record->tot_num_reports[i]; }
@@ -522,8 +522,8 @@ static size_t encode_snapshot_full_refresh_header30_message(const SnapshotFullRe
   return at;
 }
 
-/* Snapshot Full Refresh Header 30 Message off the wire: 32 bytes from at, returning where the next byte lies */
-static size_t decode_snapshot_full_refresh_header30_message(SnapshotFullRefreshHeader30Message *record, const uint8_t *wire, size_t at) {
+/* Snapshot Full Refresh Header Message off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_snapshot_full_refresh_header_message(SnapshotFullRefreshHeaderMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->security_id[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->last_msg_seq_num_processed[i] = wire[at++]; }
   for (size_t i = 0; i < 4; i++) { record->tot_num_reports[i] = wire[at++]; }
@@ -536,8 +536,8 @@ static size_t decode_snapshot_full_refresh_header30_message(SnapshotFullRefreshH
   return at;
 }
 
-/* what was read of Snapshot Full Refresh Header 30 Message is what was written, byte for byte */
-static void equal_snapshot_full_refresh_header30_message(const SnapshotFullRefreshHeader30Message *read, const SnapshotFullRefreshHeader30Message *written) {
+/* what was read of Snapshot Full Refresh Header Message is what was written, byte for byte */
+static void equal_snapshot_full_refresh_header_message(const SnapshotFullRefreshHeaderMessage *read, const SnapshotFullRefreshHeaderMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->security_id[i] == written->security_id[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->last_msg_seq_num_processed[i] == written->last_msg_seq_num_processed[i]); }
   for (size_t i = 0; i < 4; i++) { assert(read->tot_num_reports[i] == written->tot_num_reports[i]); }
@@ -548,25 +548,25 @@ static void equal_snapshot_full_refresh_header30_message(const SnapshotFullRefre
   for (size_t i = 0; i < 4; i++) { assert(read->last_rpt_seq[i] == written->last_rpt_seq[i]); }
 }
 
-/* Snapshot Full Refresh Header 30 Message: written and read back, then read and written back */
-static void check_snapshot_full_refresh_header30_message(void) {
-  SnapshotFullRefreshHeader30Message sent;
-  SnapshotFullRefreshHeader30Message got;
+/* Snapshot Full Refresh Header Message: written and read back, then read and written back */
+static void check_snapshot_full_refresh_header_message(void) {
+  SnapshotFullRefreshHeaderMessage sent;
+  SnapshotFullRefreshHeaderMessage got;
   uint8_t wire[32];
   uint8_t again[32];
 
-  any_snapshot_full_refresh_header30_message(&sent);
-  assert(encode_snapshot_full_refresh_header30_message(&sent, wire, 0) == 32);
-  assert(decode_snapshot_full_refresh_header30_message(&got, wire, 0) == 32);
-  equal_snapshot_full_refresh_header30_message(&got, &sent);
+  any_snapshot_full_refresh_header_message(&sent);
+  assert(encode_snapshot_full_refresh_header_message(&sent, wire, 0) == 32);
+  assert(decode_snapshot_full_refresh_header_message(&got, wire, 0) == 32);
+  equal_snapshot_full_refresh_header_message(&got, &sent);
 
   for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
-  assert(decode_snapshot_full_refresh_header30_message(&got, wire, 0) == 32);
-  assert(encode_snapshot_full_refresh_header30_message(&got, again, 0) == 32);
+  assert(decode_snapshot_full_refresh_header_message(&got, wire, 0) == 32);
+  assert(encode_snapshot_full_refresh_header_message(&got, again, 0) == 32);
   for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Execution Summary 55 Message: 64 bytes ---------------------------------- */
+/* ---- Execution Summary Message: 64 bytes ------------------------------------- */
 
 /* ExecutionSummary_55Message */
 typedef struct {
@@ -581,10 +581,10 @@ typedef struct {
   uint8_t aggressor_time[8];      /* bytes 44 to 51 */
   uint8_t rpt_seq[4];             /* bytes 52 to 55 */
   uint8_t md_entry_timestamp[8];  /* bytes 56 to 63 */
-} ExecutionSummary55Message;
+} ExecutionSummaryMessage;
 
-/* any Execution Summary 55 Message at all: every byte one the checker chooses */
-static void any_execution_summary55_message(ExecutionSummary55Message *record) {
+/* any Execution Summary Message at all: every byte one the checker chooses */
+static void any_execution_summary_message(ExecutionSummaryMessage *record) {
   for (size_t i = 0; i < 8; i++) { record->security_id[i] = arbitrary(); }
   for (size_t i = 0; i < 2; i++) { record->offset_8_padding_2[i] = arbitrary(); }
   record->aggressor_side = arbitrary();
@@ -598,8 +598,8 @@ static void any_execution_summary55_message(ExecutionSummary55Message *record) {
   for (size_t i = 0; i < 8; i++) { record->md_entry_timestamp[i] = arbitrary(); }
 }
 
-/* Execution Summary 55 Message to the wire: 64 bytes from at, returning where the next byte goes */
-static size_t encode_execution_summary55_message(const ExecutionSummary55Message *record, uint8_t *wire, size_t at) {
+/* Execution Summary Message to the wire: 64 bytes from at, returning where the next byte goes */
+static size_t encode_execution_summary_message(const ExecutionSummaryMessage *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->security_id[i]; }
   for (size_t i = 0; i < 2; i++) { wire[at++] = record->offset_8_padding_2[i]; }
   wire[at++] = record->aggressor_side;
@@ -615,8 +615,8 @@ static size_t encode_execution_summary55_message(const ExecutionSummary55Message
   return at;
 }
 
-/* Execution Summary 55 Message off the wire: 64 bytes from at, returning where the next byte lies */
-static size_t decode_execution_summary55_message(ExecutionSummary55Message *record, const uint8_t *wire, size_t at) {
+/* Execution Summary Message off the wire: 64 bytes from at, returning where the next byte lies */
+static size_t decode_execution_summary_message(ExecutionSummaryMessage *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->security_id[i] = wire[at++]; }
   for (size_t i = 0; i < 2; i++) { record->offset_8_padding_2[i] = wire[at++]; }
   record->aggressor_side = wire[at++];
@@ -632,8 +632,8 @@ static size_t decode_execution_summary55_message(ExecutionSummary55Message *reco
   return at;
 }
 
-/* what was read of Execution Summary 55 Message is what was written, byte for byte */
-static void equal_execution_summary55_message(const ExecutionSummary55Message *read, const ExecutionSummary55Message *written) {
+/* what was read of Execution Summary Message is what was written, byte for byte */
+static void equal_execution_summary_message(const ExecutionSummaryMessage *read, const ExecutionSummaryMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->security_id[i] == written->security_id[i]); }
   for (size_t i = 0; i < 2; i++) { assert(read->offset_8_padding_2[i] == written->offset_8_padding_2[i]); }
   assert(read->aggressor_side == written->aggressor_side);
@@ -647,21 +647,21 @@ static void equal_execution_summary55_message(const ExecutionSummary55Message *r
   for (size_t i = 0; i < 8; i++) { assert(read->md_entry_timestamp[i] == written->md_entry_timestamp[i]); }
 }
 
-/* Execution Summary 55 Message: written and read back, then read and written back */
-static void check_execution_summary55_message(void) {
-  ExecutionSummary55Message sent;
-  ExecutionSummary55Message got;
+/* Execution Summary Message: written and read back, then read and written back */
+static void check_execution_summary_message(void) {
+  ExecutionSummaryMessage sent;
+  ExecutionSummaryMessage got;
   uint8_t wire[64];
   uint8_t again[64];
 
-  any_execution_summary55_message(&sent);
-  assert(encode_execution_summary55_message(&sent, wire, 0) == 64);
-  assert(decode_execution_summary55_message(&got, wire, 0) == 64);
-  equal_execution_summary55_message(&got, &sent);
+  any_execution_summary_message(&sent);
+  assert(encode_execution_summary_message(&sent, wire, 0) == 64);
+  assert(decode_execution_summary_message(&got, wire, 0) == 64);
+  equal_execution_summary_message(&got, &sent);
 
   for (size_t i = 0; i < 64; i++) { wire[i] = arbitrary(); }
-  assert(decode_execution_summary55_message(&got, wire, 0) == 64);
-  assert(encode_execution_summary55_message(&got, again, 0) == 64);
+  assert(decode_execution_summary_message(&got, wire, 0) == 64);
+  assert(encode_execution_summary_message(&got, again, 0) == 64);
   for (size_t i = 0; i < 64; i++) { assert(again[i] == wire[i]); }
 }
 
@@ -676,8 +676,8 @@ static void checks(void) {
   check_maturity_month_year();
   check_contract_settl_month();
   check_group_size_encoding();
-  check_snapshot_full_refresh_header30_message();
-  check_execution_summary55_message();
+  check_snapshot_full_refresh_header_message();
+  check_execution_summary_message();
 }
 
 int main(void) {

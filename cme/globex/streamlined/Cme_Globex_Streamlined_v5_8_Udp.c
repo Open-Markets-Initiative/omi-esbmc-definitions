@@ -1413,111 +1413,111 @@ static void check_leg_contract_multiplier(void) {
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- P V 01: 9 bytes --------------------------------------------------------- */
+/* ---- Pv 01: 9 bytes ---------------------------------------------------------- */
 
 /* Number of entries in Market Data message. */
 typedef struct {
   uint8_t mantissa[8];        /* bytes 0 to 7 */
   uint8_t exponent_optional;  /* byte 8 */
-} PV01;
+} Pv01;
 
-/* any P V 01 at all: every byte one the checker chooses */
-static void any_p_v01(PV01 *record) {
+/* any Pv 01 at all: every byte one the checker chooses */
+static void any_pv01(Pv01 *record) {
   for (size_t i = 0; i < 8; i++) { record->mantissa[i] = arbitrary(); }
   record->exponent_optional = arbitrary();
 }
 
-/* P V 01 to the wire: 9 bytes from at, returning where the next byte goes */
-static size_t encode_p_v01(const PV01 *record, uint8_t *wire, size_t at) {
+/* Pv 01 to the wire: 9 bytes from at, returning where the next byte goes */
+static size_t encode_pv01(const Pv01 *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->mantissa[i]; }
   wire[at++] = record->exponent_optional;
 
   return at;
 }
 
-/* P V 01 off the wire: 9 bytes from at, returning where the next byte lies */
-static size_t decode_p_v01(PV01 *record, const uint8_t *wire, size_t at) {
+/* Pv 01 off the wire: 9 bytes from at, returning where the next byte lies */
+static size_t decode_pv01(Pv01 *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->mantissa[i] = wire[at++]; }
   record->exponent_optional = wire[at++];
 
   return at;
 }
 
-/* what was read of P V 01 is what was written, byte for byte */
-static void equal_p_v01(const PV01 *read, const PV01 *written) {
+/* what was read of Pv 01 is what was written, byte for byte */
+static void equal_pv01(const Pv01 *read, const Pv01 *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->mantissa[i] == written->mantissa[i]); }
   assert(read->exponent_optional == written->exponent_optional);
 }
 
-/* P V 01: written and read back, then read and written back */
-static void check_p_v01(void) {
-  PV01 sent;
-  PV01 got;
+/* Pv 01: written and read back, then read and written back */
+static void check_pv01(void) {
+  Pv01 sent;
+  Pv01 got;
   uint8_t wire[9];
   uint8_t again[9];
 
-  any_p_v01(&sent);
-  assert(encode_p_v01(&sent, wire, 0) == 9);
-  assert(decode_p_v01(&got, wire, 0) == 9);
-  equal_p_v01(&got, &sent);
+  any_pv01(&sent);
+  assert(encode_pv01(&sent, wire, 0) == 9);
+  assert(decode_pv01(&got, wire, 0) == 9);
+  equal_pv01(&got, &sent);
 
   for (size_t i = 0; i < 9; i++) { wire[i] = arbitrary(); }
-  assert(decode_p_v01(&got, wire, 0) == 9);
-  assert(encode_p_v01(&got, again, 0) == 9);
+  assert(decode_pv01(&got, wire, 0) == 9);
+  assert(encode_pv01(&got, again, 0) == 9);
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- D V 01: 9 bytes --------------------------------------------------------- */
+/* ---- Dv 01: 9 bytes ---------------------------------------------------------- */
 
 /* Number of entries in Market Data message. */
 typedef struct {
   uint8_t mantissa[8];        /* bytes 0 to 7 */
   uint8_t exponent_optional;  /* byte 8 */
-} DV01;
+} Dv01;
 
-/* any D V 01 at all: every byte one the checker chooses */
-static void any_d_v01(DV01 *record) {
+/* any Dv 01 at all: every byte one the checker chooses */
+static void any_dv01(Dv01 *record) {
   for (size_t i = 0; i < 8; i++) { record->mantissa[i] = arbitrary(); }
   record->exponent_optional = arbitrary();
 }
 
-/* D V 01 to the wire: 9 bytes from at, returning where the next byte goes */
-static size_t encode_d_v01(const DV01 *record, uint8_t *wire, size_t at) {
+/* Dv 01 to the wire: 9 bytes from at, returning where the next byte goes */
+static size_t encode_dv01(const Dv01 *record, uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { wire[at++] = record->mantissa[i]; }
   wire[at++] = record->exponent_optional;
 
   return at;
 }
 
-/* D V 01 off the wire: 9 bytes from at, returning where the next byte lies */
-static size_t decode_d_v01(DV01 *record, const uint8_t *wire, size_t at) {
+/* Dv 01 off the wire: 9 bytes from at, returning where the next byte lies */
+static size_t decode_dv01(Dv01 *record, const uint8_t *wire, size_t at) {
   for (size_t i = 0; i < 8; i++) { record->mantissa[i] = wire[at++]; }
   record->exponent_optional = wire[at++];
 
   return at;
 }
 
-/* what was read of D V 01 is what was written, byte for byte */
-static void equal_d_v01(const DV01 *read, const DV01 *written) {
+/* what was read of Dv 01 is what was written, byte for byte */
+static void equal_dv01(const Dv01 *read, const Dv01 *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->mantissa[i] == written->mantissa[i]); }
   assert(read->exponent_optional == written->exponent_optional);
 }
 
-/* D V 01: written and read back, then read and written back */
-static void check_d_v01(void) {
-  DV01 sent;
-  DV01 got;
+/* Dv 01: written and read back, then read and written back */
+static void check_dv01(void) {
+  Dv01 sent;
+  Dv01 got;
   uint8_t wire[9];
   uint8_t again[9];
 
-  any_d_v01(&sent);
-  assert(encode_d_v01(&sent, wire, 0) == 9);
-  assert(decode_d_v01(&got, wire, 0) == 9);
-  equal_d_v01(&got, &sent);
+  any_dv01(&sent);
+  assert(encode_dv01(&sent, wire, 0) == 9);
+  assert(decode_dv01(&got, wire, 0) == 9);
+  equal_dv01(&got, &sent);
 
   for (size_t i = 0; i < 9; i++) { wire[i] = arbitrary(); }
-  assert(decode_d_v01(&got, wire, 0) == 9);
-  assert(encode_d_v01(&got, again, 0) == 9);
+  assert(decode_dv01(&got, wire, 0) == 9);
+  assert(encode_dv01(&got, again, 0) == 9);
   for (size_t i = 0; i < 9; i++) { assert(again[i] == wire[i]); }
 }
 
@@ -2552,8 +2552,8 @@ static void checks(void) {
   check_next_floating_payment_amount();
   check_previous_eris_pai();
   check_leg_contract_multiplier();
-  check_p_v01();
-  check_d_v01();
+  check_pv01();
+  check_dv01();
   check_settlement_npv();
   check_final_settlement_futures_price();
   check_maturity_month_year();

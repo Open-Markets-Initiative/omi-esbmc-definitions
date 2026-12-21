@@ -451,65 +451,6 @@ static void check_short_sale_price_test_status_message(void) {
   for (size_t i = 0; i < 18; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Security Event Message: 17 bytes ---------------------------------------- */
-
-/* The Security Event Message is used to indicate events that apply to a security */
-typedef struct {
-  uint8_t security_event;  /* byte 0 */
-  uint8_t timestamp[8];    /* bytes 1 to 8 */
-  uint8_t symbol[8];       /* bytes 9 to 16 */
-} SecurityEventMessage;
-
-/* any Security Event Message at all: every byte one the checker chooses */
-static void any_security_event_message(SecurityEventMessage *record) {
-  record->security_event = arbitrary();
-  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->symbol[i] = arbitrary(); }
-}
-
-/* Security Event Message to the wire: 17 bytes from at, returning where the next byte goes */
-static size_t encode_security_event_message(const SecurityEventMessage *record, uint8_t *wire, size_t at) {
-  wire[at++] = record->security_event;
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->symbol[i]; }
-
-  return at;
-}
-
-/* Security Event Message off the wire: 17 bytes from at, returning where the next byte lies */
-static size_t decode_security_event_message(SecurityEventMessage *record, const uint8_t *wire, size_t at) {
-  record->security_event = wire[at++];
-  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->symbol[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Security Event Message is what was written, byte for byte */
-static void equal_security_event_message(const SecurityEventMessage *read, const SecurityEventMessage *written) {
-  assert(read->security_event == written->security_event);
-  for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->symbol[i] == written->symbol[i]); }
-}
-
-/* Security Event Message: written and read back, then read and written back */
-static void check_security_event_message(void) {
-  SecurityEventMessage sent;
-  SecurityEventMessage got;
-  uint8_t wire[17];
-  uint8_t again[17];
-
-  any_security_event_message(&sent);
-  assert(encode_security_event_message(&sent, wire, 0) == 17);
-  assert(decode_security_event_message(&got, wire, 0) == 17);
-  equal_security_event_message(&got, &sent);
-
-  for (size_t i = 0; i < 17; i++) { wire[i] = arbitrary(); }
-  assert(decode_security_event_message(&got, wire, 0) == 17);
-  assert(encode_security_event_message(&got, again, 0) == 17);
-  for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Official Price Message: 25 bytes ---------------------------------------- */
 
 /* Official Price Messages are sent for each IEX-listed security to indicate the IEX Official Opening Price and IEX Official Closing Price. */
@@ -698,7 +639,6 @@ static void checks(void) {
   check_trading_status_message();
   check_operational_halt_status_message();
   check_short_sale_price_test_status_message();
-  check_security_event_message();
   check_official_price_message();
   check_auction_information_message();
 }
