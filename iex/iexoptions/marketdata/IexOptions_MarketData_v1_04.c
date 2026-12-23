@@ -19,10 +19,8 @@
  * tried without the checker. That run is a test, and the checker's is the claim.
  *
  * What this definition does not state, and the model does:
- *   - a run filling what frames it
- *   - a block whose stated length holds more than its fields
  *   - a run counted by a field
- *   - a field present only on a condition
+ *   - a block whose stated length holds more than its fields
  *
  * License: MIT No Attribution
  */
@@ -62,6 +60,95 @@ static uint8_t arbitrary(void) {
 }
 
 #endif
+
+/* ---- Packet Header: 30 bytes ------------------------------------------------- */
+
+/* The Sequenced Packet's Sbe header, root block and group dimension */
+typedef struct {
+  uint8_t packet_block_length[2];  /* bytes 0 to 1 */
+  uint8_t packet_template_id[2];   /* bytes 2 to 3 */
+  uint8_t packet_schema_id[2];     /* bytes 4 to 5 */
+  uint8_t packet_version[2];       /* bytes 6 to 7 */
+  uint8_t channel_id[4];           /* bytes 8 to 11 */
+  uint8_t sequence_number[8];      /* bytes 12 to 19 */
+  uint8_t sequence_time[8];        /* bytes 20 to 27 */
+  uint8_t messages_block_length;   /* byte 28 */
+  uint8_t message_count;           /* byte 29 */
+} PacketHeader;
+
+/* any Packet Header at all: every byte one the checker chooses */
+static void any_packet_header(PacketHeader *record) {
+  for (size_t i = 0; i < 2; i++) { record->packet_block_length[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->packet_template_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->packet_schema_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->packet_version[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->sequence_time[i] = arbitrary(); }
+  record->messages_block_length = arbitrary();
+  record->message_count = arbitrary();
+}
+
+/* Packet Header to the wire: 30 bytes from at, returning where the next byte goes */
+static size_t encode_packet_header(const PacketHeader *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->packet_block_length[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->packet_template_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->packet_schema_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->packet_version[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->channel_id[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_number[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_time[i]; }
+  wire[at++] = record->messages_block_length;
+  wire[at++] = record->message_count;
+
+  return at;
+}
+
+/* Packet Header off the wire: 30 bytes from at, returning where the next byte lies */
+static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->packet_block_length[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->packet_template_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->packet_schema_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->packet_version[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->sequence_time[i] = wire[at++]; }
+  record->messages_block_length = wire[at++];
+  record->message_count = wire[at++];
+
+  return at;
+}
+
+/* what was read of Packet Header is what was written, byte for byte */
+static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->packet_block_length[i] == written->packet_block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->packet_template_id[i] == written->packet_template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->packet_schema_id[i] == written->packet_schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->packet_version[i] == written->packet_version[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->channel_id[i] == written->channel_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->sequence_time[i] == written->sequence_time[i]); }
+  assert(read->messages_block_length == written->messages_block_length);
+  assert(read->message_count == written->message_count);
+}
+
+/* Packet Header: written and read back, then read and written back */
+static void check_packet_header(void) {
+  PacketHeader sent;
+  PacketHeader got;
+  uint8_t wire[30];
+  uint8_t again[30];
+
+  any_packet_header(&sent);
+  assert(encode_packet_header(&sent, wire, 0) == 30);
+  assert(decode_packet_header(&got, wire, 0) == 30);
+  equal_packet_header(&got, &sent);
+
+  for (size_t i = 0; i < 30; i++) { wire[i] = arbitrary(); }
+  assert(decode_packet_header(&got, wire, 0) == 30);
+  assert(encode_packet_header(&got, again, 0) == 30);
+  for (size_t i = 0; i < 30; i++) { assert(again[i] == wire[i]); }
+}
 
 /* ---- Message Header: 8 bytes ------------------------------------------------- */
 
@@ -1577,227 +1664,6 @@ static void check_tops_trade_break_message(void) {
   for (size_t i = 0; i < 21; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Heartbeat Message: 12 bytes --------------------------------------------- */
-
-/* HeartbeatMessage */
-typedef struct {
-  uint8_t channel_id[4];       /* bytes 0 to 3 */
-  uint8_t sequence_number[8];  /* bytes 4 to 11 */
-} HeartbeatMessage;
-
-/* any Heartbeat Message at all: every byte one the checker chooses */
-static void any_heartbeat_message(HeartbeatMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = arbitrary(); }
-}
-
-/* Heartbeat Message to the wire: 12 bytes from at, returning where the next byte goes */
-static size_t encode_heartbeat_message(const HeartbeatMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->channel_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_number[i]; }
-
-  return at;
-}
-
-/* Heartbeat Message off the wire: 12 bytes from at, returning where the next byte lies */
-static size_t decode_heartbeat_message(HeartbeatMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Heartbeat Message is what was written, byte for byte */
-static void equal_heartbeat_message(const HeartbeatMessage *read, const HeartbeatMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->channel_id[i] == written->channel_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
-}
-
-/* Heartbeat Message: written and read back, then read and written back */
-static void check_heartbeat_message(void) {
-  HeartbeatMessage sent;
-  HeartbeatMessage got;
-  uint8_t wire[12];
-  uint8_t again[12];
-
-  any_heartbeat_message(&sent);
-  assert(encode_heartbeat_message(&sent, wire, 0) == 12);
-  assert(decode_heartbeat_message(&got, wire, 0) == 12);
-  equal_heartbeat_message(&got, &sent);
-
-  for (size_t i = 0; i < 12; i++) { wire[i] = arbitrary(); }
-  assert(decode_heartbeat_message(&got, wire, 0) == 12);
-  assert(encode_heartbeat_message(&got, again, 0) == 12);
-  for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Message List Group Encoding: 2 bytes ------------------------------------ */
-
-/* messageListGroupEncoding */
-typedef struct {
-  uint8_t block_length_short;  /* byte 0 */
-  uint8_t num_in_group;        /* byte 1 */
-} MessageListGroupEncoding;
-
-/* any Message List Group Encoding at all: every byte one the checker chooses */
-static void any_message_list_group_encoding(MessageListGroupEncoding *record) {
-  record->block_length_short = arbitrary();
-  record->num_in_group = arbitrary();
-}
-
-/* Message List Group Encoding to the wire: 2 bytes from at, returning where the next byte goes */
-static size_t encode_message_list_group_encoding(const MessageListGroupEncoding *record, uint8_t *wire, size_t at) {
-  wire[at++] = record->block_length_short;
-  wire[at++] = record->num_in_group;
-
-  return at;
-}
-
-/* Message List Group Encoding off the wire: 2 bytes from at, returning where the next byte lies */
-static size_t decode_message_list_group_encoding(MessageListGroupEncoding *record, const uint8_t *wire, size_t at) {
-  record->block_length_short = wire[at++];
-  record->num_in_group = wire[at++];
-
-  return at;
-}
-
-/* what was read of Message List Group Encoding is what was written, byte for byte */
-static void equal_message_list_group_encoding(const MessageListGroupEncoding *read, const MessageListGroupEncoding *written) {
-  assert(read->block_length_short == written->block_length_short);
-  assert(read->num_in_group == written->num_in_group);
-}
-
-/* Message List Group Encoding: written and read back, then read and written back */
-static void check_message_list_group_encoding(void) {
-  MessageListGroupEncoding sent;
-  MessageListGroupEncoding got;
-  uint8_t wire[2];
-  uint8_t again[2];
-
-  any_message_list_group_encoding(&sent);
-  assert(encode_message_list_group_encoding(&sent, wire, 0) == 2);
-  assert(decode_message_list_group_encoding(&got, wire, 0) == 2);
-  equal_message_list_group_encoding(&got, &sent);
-
-  for (size_t i = 0; i < 2; i++) { wire[i] = arbitrary(); }
-  assert(decode_message_list_group_encoding(&got, wire, 0) == 2);
-  assert(encode_message_list_group_encoding(&got, again, 0) == 2);
-  for (size_t i = 0; i < 2; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Session Shutdown Message: 12 bytes -------------------------------------- */
-
-/* SessionShutdownMessage */
-typedef struct {
-  uint8_t channel_id[4];       /* bytes 0 to 3 */
-  uint8_t sequence_number[8];  /* bytes 4 to 11 */
-} SessionShutdownMessage;
-
-/* any Session Shutdown Message at all: every byte one the checker chooses */
-static void any_session_shutdown_message(SessionShutdownMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = arbitrary(); }
-}
-
-/* Session Shutdown Message to the wire: 12 bytes from at, returning where the next byte goes */
-static size_t encode_session_shutdown_message(const SessionShutdownMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->channel_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_number[i]; }
-
-  return at;
-}
-
-/* Session Shutdown Message off the wire: 12 bytes from at, returning where the next byte lies */
-static size_t decode_session_shutdown_message(SessionShutdownMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Session Shutdown Message is what was written, byte for byte */
-static void equal_session_shutdown_message(const SessionShutdownMessage *read, const SessionShutdownMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->channel_id[i] == written->channel_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
-}
-
-/* Session Shutdown Message: written and read back, then read and written back */
-static void check_session_shutdown_message(void) {
-  SessionShutdownMessage sent;
-  SessionShutdownMessage got;
-  uint8_t wire[12];
-  uint8_t again[12];
-
-  any_session_shutdown_message(&sent);
-  assert(encode_session_shutdown_message(&sent, wire, 0) == 12);
-  assert(decode_session_shutdown_message(&got, wire, 0) == 12);
-  equal_session_shutdown_message(&got, &sent);
-
-  for (size_t i = 0; i < 12; i++) { wire[i] = arbitrary(); }
-  assert(decode_session_shutdown_message(&got, wire, 0) == 12);
-  assert(encode_session_shutdown_message(&got, again, 0) == 12);
-  for (size_t i = 0; i < 12; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Sequence Number Reset Message: 20 bytes --------------------------------- */
-
-/* SequenceNumberResetMessage */
-typedef struct {
-  uint8_t channel_id[4];       /* bytes 0 to 3 */
-  uint8_t sequence_number[8];  /* bytes 4 to 11 */
-  uint8_t sequence_time[8];    /* bytes 12 to 19 */
-} SequenceNumberResetMessage;
-
-/* any Sequence Number Reset Message at all: every byte one the checker chooses */
-static void any_sequence_number_reset_message(SequenceNumberResetMessage *record) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->sequence_time[i] = arbitrary(); }
-}
-
-/* Sequence Number Reset Message to the wire: 20 bytes from at, returning where the next byte goes */
-static size_t encode_sequence_number_reset_message(const SequenceNumberResetMessage *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->channel_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_number[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sequence_time[i]; }
-
-  return at;
-}
-
-/* Sequence Number Reset Message off the wire: 20 bytes from at, returning where the next byte lies */
-static size_t decode_sequence_number_reset_message(SequenceNumberResetMessage *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 4; i++) { record->channel_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->sequence_number[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->sequence_time[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Sequence Number Reset Message is what was written, byte for byte */
-static void equal_sequence_number_reset_message(const SequenceNumberResetMessage *read, const SequenceNumberResetMessage *written) {
-  for (size_t i = 0; i < 4; i++) { assert(read->channel_id[i] == written->channel_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->sequence_time[i] == written->sequence_time[i]); }
-}
-
-/* Sequence Number Reset Message: written and read back, then read and written back */
-static void check_sequence_number_reset_message(void) {
-  SequenceNumberResetMessage sent;
-  SequenceNumberResetMessage got;
-  uint8_t wire[20];
-  uint8_t again[20];
-
-  any_sequence_number_reset_message(&sent);
-  assert(encode_sequence_number_reset_message(&sent, wire, 0) == 20);
-  assert(decode_sequence_number_reset_message(&got, wire, 0) == 20);
-  equal_sequence_number_reset_message(&got, &sent);
-
-  for (size_t i = 0; i < 20; i++) { wire[i] = arbitrary(); }
-  assert(decode_sequence_number_reset_message(&got, wire, 0) == 20);
-  assert(encode_sequence_number_reset_message(&got, again, 0) == 20);
-  for (size_t i = 0; i < 20; i++) { assert(again[i] == wire[i]); }
-}
-
 /* ---- Retransmission Request Message: 41 bytes -------------------------------- */
 
 /* RetransmissionRequestMessage */
@@ -2009,6 +1875,7 @@ static void check_snapshot_header_message(void) {
 
 /* every record of the protocol, each on its own buffers */
 static void checks(void) {
+  check_packet_header();
   check_message_header();
   check_underlying_ref_data_message();
   check_symbol_mapping_message();
@@ -2030,10 +1897,6 @@ static void checks(void) {
   check_trade_message();
   check_trade_correction_message();
   check_tops_trade_break_message();
-  check_heartbeat_message();
-  check_message_list_group_encoding();
-  check_session_shutdown_message();
-  check_sequence_number_reset_message();
   check_retransmission_request_message();
   check_retransmission_response_message();
   check_snapshot_header_message();

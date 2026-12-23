@@ -563,7 +563,7 @@ static void check_settlement_date(void) {
   for (size_t i = 0; i < 8; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Trade Information: 71 bytes --------------------------------------------- */
+/* ---- Trade Information: 76 bytes --------------------------------------------- */
 
 /* Trade Information */
 typedef struct {
@@ -583,6 +583,7 @@ typedef struct {
   uint8_t reporting_party_type;          /* byte 68 */
   uint8_t contra_party_type;             /* byte 69 */
   uint8_t ats_indicator;                 /* byte 70 */
+  uint8_t allocations[5];                /* bytes 71 to 75 */
 } TradeInformation;
 
 /* any Trade Information at all: every byte one the checker chooses */
@@ -603,9 +604,10 @@ static void any_trade_information(TradeInformation *record) {
   record->reporting_party_type = arbitrary();
   record->contra_party_type = arbitrary();
   record->ats_indicator = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = arbitrary(); }
 }
 
-/* Trade Information to the wire: 71 bytes from at, returning where the next byte goes */
+/* Trade Information to the wire: 76 bytes from at, returning where the next byte goes */
 static size_t encode_trade_information(const TradeInformation *record, uint8_t *wire, size_t at) {
   wire[at++] = record->quantity_indicator;
   for (size_t i = 0; i < 14; i++) { wire[at++] = record->quantity[i]; }
@@ -623,11 +625,12 @@ static size_t encode_trade_information(const TradeInformation *record, uint8_t *
   wire[at++] = record->reporting_party_type;
   wire[at++] = record->contra_party_type;
   wire[at++] = record->ats_indicator;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->allocations[i]; }
 
   return at;
 }
 
-/* Trade Information off the wire: 71 bytes from at, returning where the next byte lies */
+/* Trade Information off the wire: 76 bytes from at, returning where the next byte lies */
 static size_t decode_trade_information(TradeInformation *record, const uint8_t *wire, size_t at) {
   record->quantity_indicator = wire[at++];
   for (size_t i = 0; i < 14; i++) { record->quantity[i] = wire[at++]; }
@@ -645,6 +648,7 @@ static size_t decode_trade_information(TradeInformation *record, const uint8_t *
   record->reporting_party_type = wire[at++];
   record->contra_party_type = wire[at++];
   record->ats_indicator = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = wire[at++]; }
 
   return at;
 }
@@ -667,35 +671,36 @@ static void equal_trade_information(const TradeInformation *read, const TradeInf
   assert(read->reporting_party_type == written->reporting_party_type);
   assert(read->contra_party_type == written->contra_party_type);
   assert(read->ats_indicator == written->ats_indicator);
+  for (size_t i = 0; i < 5; i++) { assert(read->allocations[i] == written->allocations[i]); }
 }
 
 /* Trade Information: written and read back, then read and written back */
 static void check_trade_information(void) {
   TradeInformation sent;
   TradeInformation got;
-  uint8_t wire[71];
-  uint8_t again[71];
+  uint8_t wire[76];
+  uint8_t again[76];
 
   any_trade_information(&sent);
-  assert(encode_trade_information(&sent, wire, 0) == 71);
-  assert(decode_trade_information(&got, wire, 0) == 71);
+  assert(encode_trade_information(&sent, wire, 0) == 76);
+  assert(decode_trade_information(&got, wire, 0) == 76);
   equal_trade_information(&got, &sent);
 
-  for (size_t i = 0; i < 71; i++) { wire[i] = arbitrary(); }
-  assert(decode_trade_information(&got, wire, 0) == 71);
-  assert(encode_trade_information(&got, again, 0) == 71);
-  for (size_t i = 0; i < 71; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 76; i++) { wire[i] = arbitrary(); }
+  assert(decode_trade_information(&got, wire, 0) == 76);
+  assert(encode_trade_information(&got, again, 0) == 76);
+  for (size_t i = 0; i < 76; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Trade Report Message: 142 bytes ----------------------------------------- */
+/* ---- Trade Report Message: 147 bytes ----------------------------------------- */
 
 /* Used to transmit trade transaction information for Abs and certain Cmo transactions */
 typedef struct {
   MessageHeader message_header;                           /* bytes 0 to 21 */
   Label label;                                            /* bytes 22 to 61 */
   OriginalDisseminationDate original_dissemination_date;  /* bytes 62 to 69 */
-  TradeInformation trade_information;                     /* bytes 70 to 140 */
-  uint8_t change_indicator;                               /* byte 141 */
+  TradeInformation trade_information;                     /* bytes 70 to 145 */
+  uint8_t change_indicator;                               /* byte 146 */
 } TradeReportMessage;
 
 /* any Trade Report Message at all: every byte one the checker chooses */
@@ -707,7 +712,7 @@ static void any_trade_report_message(TradeReportMessage *record) {
   record->change_indicator = arbitrary();
 }
 
-/* Trade Report Message to the wire: 142 bytes from at, returning where the next byte goes */
+/* Trade Report Message to the wire: 147 bytes from at, returning where the next byte goes */
 static size_t encode_trade_report_message(const TradeReportMessage *record, uint8_t *wire, size_t at) {
   at = encode_message_header(&record->message_header, wire, at);
   at = encode_label(&record->label, wire, at);
@@ -718,7 +723,7 @@ static size_t encode_trade_report_message(const TradeReportMessage *record, uint
   return at;
 }
 
-/* Trade Report Message off the wire: 142 bytes from at, returning where the next byte lies */
+/* Trade Report Message off the wire: 147 bytes from at, returning where the next byte lies */
 static size_t decode_trade_report_message(TradeReportMessage *record, const uint8_t *wire, size_t at) {
   at = decode_message_header(&record->message_header, wire, at);
   at = decode_label(&record->label, wire, at);
@@ -742,21 +747,21 @@ static void equal_trade_report_message(const TradeReportMessage *read, const Tra
 static void check_trade_report_message(void) {
   TradeReportMessage sent;
   TradeReportMessage got;
-  uint8_t wire[142];
-  uint8_t again[142];
+  uint8_t wire[147];
+  uint8_t again[147];
 
   any_trade_report_message(&sent);
-  assert(encode_trade_report_message(&sent, wire, 0) == 142);
-  assert(decode_trade_report_message(&got, wire, 0) == 142);
+  assert(encode_trade_report_message(&sent, wire, 0) == 147);
+  assert(decode_trade_report_message(&got, wire, 0) == 147);
   equal_trade_report_message(&got, &sent);
 
-  for (size_t i = 0; i < 142; i++) { wire[i] = arbitrary(); }
-  assert(decode_trade_report_message(&got, wire, 0) == 142);
-  assert(encode_trade_report_message(&got, again, 0) == 142);
-  for (size_t i = 0; i < 142; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 147; i++) { wire[i] = arbitrary(); }
+  assert(decode_trade_report_message(&got, wire, 0) == 147);
+  assert(encode_trade_report_message(&got, again, 0) == 147);
+  for (size_t i = 0; i < 147; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Original Trade Information: 71 bytes ------------------------------------ */
+/* ---- Original Trade Information: 76 bytes ------------------------------------ */
 
 /* Original Trade Information */
 typedef struct {
@@ -776,6 +781,7 @@ typedef struct {
   uint8_t reporting_party_type;          /* byte 68 */
   uint8_t contra_party_type;             /* byte 69 */
   uint8_t ats_indicator;                 /* byte 70 */
+  uint8_t allocations[5];                /* bytes 71 to 75 */
 } OriginalTradeInformation;
 
 /* any Original Trade Information at all: every byte one the checker chooses */
@@ -796,9 +802,10 @@ static void any_original_trade_information(OriginalTradeInformation *record) {
   record->reporting_party_type = arbitrary();
   record->contra_party_type = arbitrary();
   record->ats_indicator = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = arbitrary(); }
 }
 
-/* Original Trade Information to the wire: 71 bytes from at, returning where the next byte goes */
+/* Original Trade Information to the wire: 76 bytes from at, returning where the next byte goes */
 static size_t encode_original_trade_information(const OriginalTradeInformation *record, uint8_t *wire, size_t at) {
   wire[at++] = record->quantity_indicator;
   for (size_t i = 0; i < 14; i++) { wire[at++] = record->quantity[i]; }
@@ -816,11 +823,12 @@ static size_t encode_original_trade_information(const OriginalTradeInformation *
   wire[at++] = record->reporting_party_type;
   wire[at++] = record->contra_party_type;
   wire[at++] = record->ats_indicator;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->allocations[i]; }
 
   return at;
 }
 
-/* Original Trade Information off the wire: 71 bytes from at, returning where the next byte lies */
+/* Original Trade Information off the wire: 76 bytes from at, returning where the next byte lies */
 static size_t decode_original_trade_information(OriginalTradeInformation *record, const uint8_t *wire, size_t at) {
   record->quantity_indicator = wire[at++];
   for (size_t i = 0; i < 14; i++) { record->quantity[i] = wire[at++]; }
@@ -838,6 +846,7 @@ static size_t decode_original_trade_information(OriginalTradeInformation *record
   record->reporting_party_type = wire[at++];
   record->contra_party_type = wire[at++];
   record->ats_indicator = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = wire[at++]; }
 
   return at;
 }
@@ -860,24 +869,25 @@ static void equal_original_trade_information(const OriginalTradeInformation *rea
   assert(read->reporting_party_type == written->reporting_party_type);
   assert(read->contra_party_type == written->contra_party_type);
   assert(read->ats_indicator == written->ats_indicator);
+  for (size_t i = 0; i < 5; i++) { assert(read->allocations[i] == written->allocations[i]); }
 }
 
 /* Original Trade Information: written and read back, then read and written back */
 static void check_original_trade_information(void) {
   OriginalTradeInformation sent;
   OriginalTradeInformation got;
-  uint8_t wire[71];
-  uint8_t again[71];
+  uint8_t wire[76];
+  uint8_t again[76];
 
   any_original_trade_information(&sent);
-  assert(encode_original_trade_information(&sent, wire, 0) == 71);
-  assert(decode_original_trade_information(&got, wire, 0) == 71);
+  assert(encode_original_trade_information(&sent, wire, 0) == 76);
+  assert(decode_original_trade_information(&got, wire, 0) == 76);
   equal_original_trade_information(&got, &sent);
 
-  for (size_t i = 0; i < 71; i++) { wire[i] = arbitrary(); }
-  assert(decode_original_trade_information(&got, wire, 0) == 71);
-  assert(encode_original_trade_information(&got, again, 0) == 71);
-  for (size_t i = 0; i < 71; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 76; i++) { wire[i] = arbitrary(); }
+  assert(decode_original_trade_information(&got, wire, 0) == 76);
+  assert(encode_original_trade_information(&got, again, 0) == 76);
+  for (size_t i = 0; i < 76; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Trade Summary Information: 34 bytes ------------------------------------- */
@@ -944,7 +954,7 @@ static void check_trade_summary_information(void) {
   for (size_t i = 0; i < 34; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Trade Cancel Message: 183 bytes ----------------------------------------- */
+/* ---- Trade Cancel Message: 188 bytes ----------------------------------------- */
 
 /* Notifies subscribers that a trade report entered during the past 20 business days has been cancelled */
 typedef struct {
@@ -953,8 +963,8 @@ typedef struct {
   OriginalDisseminationDate original_dissemination_date;  /* bytes 62 to 69 */
   uint8_t original_trade_identifier[7];                   /* bytes 70 to 76 */
   uint8_t report_function;                                /* byte 77 */
-  OriginalTradeInformation original_trade_information;    /* bytes 78 to 148 */
-  TradeSummaryInformation trade_summary_information;      /* bytes 149 to 182 */
+  OriginalTradeInformation original_trade_information;    /* bytes 78 to 153 */
+  TradeSummaryInformation trade_summary_information;      /* bytes 154 to 187 */
 } TradeCancelMessage;
 
 /* any Trade Cancel Message at all: every byte one the checker chooses */
@@ -968,7 +978,7 @@ static void any_trade_cancel_message(TradeCancelMessage *record) {
   any_trade_summary_information(&record->trade_summary_information);
 }
 
-/* Trade Cancel Message to the wire: 183 bytes from at, returning where the next byte goes */
+/* Trade Cancel Message to the wire: 188 bytes from at, returning where the next byte goes */
 static size_t encode_trade_cancel_message(const TradeCancelMessage *record, uint8_t *wire, size_t at) {
   at = encode_message_header(&record->message_header, wire, at);
   at = encode_label(&record->label, wire, at);
@@ -981,7 +991,7 @@ static size_t encode_trade_cancel_message(const TradeCancelMessage *record, uint
   return at;
 }
 
-/* Trade Cancel Message off the wire: 183 bytes from at, returning where the next byte lies */
+/* Trade Cancel Message off the wire: 188 bytes from at, returning where the next byte lies */
 static size_t decode_trade_cancel_message(TradeCancelMessage *record, const uint8_t *wire, size_t at) {
   at = decode_message_header(&record->message_header, wire, at);
   at = decode_label(&record->label, wire, at);
@@ -1009,21 +1019,21 @@ static void equal_trade_cancel_message(const TradeCancelMessage *read, const Tra
 static void check_trade_cancel_message(void) {
   TradeCancelMessage sent;
   TradeCancelMessage got;
-  uint8_t wire[183];
-  uint8_t again[183];
+  uint8_t wire[188];
+  uint8_t again[188];
 
   any_trade_cancel_message(&sent);
-  assert(encode_trade_cancel_message(&sent, wire, 0) == 183);
-  assert(decode_trade_cancel_message(&got, wire, 0) == 183);
+  assert(encode_trade_cancel_message(&sent, wire, 0) == 188);
+  assert(decode_trade_cancel_message(&got, wire, 0) == 188);
   equal_trade_cancel_message(&got, &sent);
 
-  for (size_t i = 0; i < 183; i++) { wire[i] = arbitrary(); }
-  assert(decode_trade_cancel_message(&got, wire, 0) == 183);
-  assert(encode_trade_cancel_message(&got, again, 0) == 183);
-  for (size_t i = 0; i < 183; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 188; i++) { wire[i] = arbitrary(); }
+  assert(decode_trade_cancel_message(&got, wire, 0) == 188);
+  assert(encode_trade_cancel_message(&got, again, 0) == 188);
+  for (size_t i = 0; i < 188; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Correction Trade Information: 71 bytes ---------------------------------- */
+/* ---- Correction Trade Information: 76 bytes ---------------------------------- */
 
 /* Correction Trade Information */
 typedef struct {
@@ -1043,6 +1053,7 @@ typedef struct {
   uint8_t reporting_party_type;          /* byte 68 */
   uint8_t contra_party_type;             /* byte 69 */
   uint8_t ats_indicator;                 /* byte 70 */
+  uint8_t allocations[5];                /* bytes 71 to 75 */
 } CorrectionTradeInformation;
 
 /* any Correction Trade Information at all: every byte one the checker chooses */
@@ -1063,9 +1074,10 @@ static void any_correction_trade_information(CorrectionTradeInformation *record)
   record->reporting_party_type = arbitrary();
   record->contra_party_type = arbitrary();
   record->ats_indicator = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = arbitrary(); }
 }
 
-/* Correction Trade Information to the wire: 71 bytes from at, returning where the next byte goes */
+/* Correction Trade Information to the wire: 76 bytes from at, returning where the next byte goes */
 static size_t encode_correction_trade_information(const CorrectionTradeInformation *record, uint8_t *wire, size_t at) {
   wire[at++] = record->quantity_indicator;
   for (size_t i = 0; i < 14; i++) { wire[at++] = record->quantity[i]; }
@@ -1083,11 +1095,12 @@ static size_t encode_correction_trade_information(const CorrectionTradeInformati
   wire[at++] = record->reporting_party_type;
   wire[at++] = record->contra_party_type;
   wire[at++] = record->ats_indicator;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->allocations[i]; }
 
   return at;
 }
 
-/* Correction Trade Information off the wire: 71 bytes from at, returning where the next byte lies */
+/* Correction Trade Information off the wire: 76 bytes from at, returning where the next byte lies */
 static size_t decode_correction_trade_information(CorrectionTradeInformation *record, const uint8_t *wire, size_t at) {
   record->quantity_indicator = wire[at++];
   for (size_t i = 0; i < 14; i++) { record->quantity[i] = wire[at++]; }
@@ -1105,6 +1118,7 @@ static size_t decode_correction_trade_information(CorrectionTradeInformation *re
   record->reporting_party_type = wire[at++];
   record->contra_party_type = wire[at++];
   record->ats_indicator = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->allocations[i] = wire[at++]; }
 
   return at;
 }
@@ -1127,27 +1141,28 @@ static void equal_correction_trade_information(const CorrectionTradeInformation 
   assert(read->reporting_party_type == written->reporting_party_type);
   assert(read->contra_party_type == written->contra_party_type);
   assert(read->ats_indicator == written->ats_indicator);
+  for (size_t i = 0; i < 5; i++) { assert(read->allocations[i] == written->allocations[i]); }
 }
 
 /* Correction Trade Information: written and read back, then read and written back */
 static void check_correction_trade_information(void) {
   CorrectionTradeInformation sent;
   CorrectionTradeInformation got;
-  uint8_t wire[71];
-  uint8_t again[71];
+  uint8_t wire[76];
+  uint8_t again[76];
 
   any_correction_trade_information(&sent);
-  assert(encode_correction_trade_information(&sent, wire, 0) == 71);
-  assert(decode_correction_trade_information(&got, wire, 0) == 71);
+  assert(encode_correction_trade_information(&sent, wire, 0) == 76);
+  assert(decode_correction_trade_information(&got, wire, 0) == 76);
   equal_correction_trade_information(&got, &sent);
 
-  for (size_t i = 0; i < 71; i++) { wire[i] = arbitrary(); }
-  assert(decode_correction_trade_information(&got, wire, 0) == 71);
-  assert(encode_correction_trade_information(&got, again, 0) == 71);
-  for (size_t i = 0; i < 71; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 76; i++) { wire[i] = arbitrary(); }
+  assert(decode_correction_trade_information(&got, wire, 0) == 76);
+  assert(encode_correction_trade_information(&got, again, 0) == 76);
+  for (size_t i = 0; i < 76; i++) { assert(again[i] == wire[i]); }
 }
 
-/* ---- Trade Correction Message: 254 bytes ------------------------------------- */
+/* ---- Trade Correction Message: 264 bytes ------------------------------------- */
 
 /* Notifies subscribers that a trade report entered during the past 20 business days has been corrected */
 typedef struct {
@@ -1156,9 +1171,9 @@ typedef struct {
   OriginalDisseminationDate original_dissemination_date;    /* bytes 62 to 69 */
   uint8_t original_trade_identifier[7];                     /* bytes 70 to 76 */
   uint8_t report_function;                                  /* byte 77 */
-  OriginalTradeInformation original_trade_information;      /* bytes 78 to 148 */
-  CorrectionTradeInformation correction_trade_information;  /* bytes 149 to 219 */
-  TradeSummaryInformation trade_summary_information;        /* bytes 220 to 253 */
+  OriginalTradeInformation original_trade_information;      /* bytes 78 to 153 */
+  CorrectionTradeInformation correction_trade_information;  /* bytes 154 to 229 */
+  TradeSummaryInformation trade_summary_information;        /* bytes 230 to 263 */
 } TradeCorrectionMessage;
 
 /* any Trade Correction Message at all: every byte one the checker chooses */
@@ -1173,7 +1188,7 @@ static void any_trade_correction_message(TradeCorrectionMessage *record) {
   any_trade_summary_information(&record->trade_summary_information);
 }
 
-/* Trade Correction Message to the wire: 254 bytes from at, returning where the next byte goes */
+/* Trade Correction Message to the wire: 264 bytes from at, returning where the next byte goes */
 static size_t encode_trade_correction_message(const TradeCorrectionMessage *record, uint8_t *wire, size_t at) {
   at = encode_message_header(&record->message_header, wire, at);
   at = encode_label(&record->label, wire, at);
@@ -1187,7 +1202,7 @@ static size_t encode_trade_correction_message(const TradeCorrectionMessage *reco
   return at;
 }
 
-/* Trade Correction Message off the wire: 254 bytes from at, returning where the next byte lies */
+/* Trade Correction Message off the wire: 264 bytes from at, returning where the next byte lies */
 static size_t decode_trade_correction_message(TradeCorrectionMessage *record, const uint8_t *wire, size_t at) {
   at = decode_message_header(&record->message_header, wire, at);
   at = decode_label(&record->label, wire, at);
@@ -1217,18 +1232,18 @@ static void equal_trade_correction_message(const TradeCorrectionMessage *read, c
 static void check_trade_correction_message(void) {
   TradeCorrectionMessage sent;
   TradeCorrectionMessage got;
-  uint8_t wire[254];
-  uint8_t again[254];
+  uint8_t wire[264];
+  uint8_t again[264];
 
   any_trade_correction_message(&sent);
-  assert(encode_trade_correction_message(&sent, wire, 0) == 254);
-  assert(decode_trade_correction_message(&got, wire, 0) == 254);
+  assert(encode_trade_correction_message(&sent, wire, 0) == 264);
+  assert(decode_trade_correction_message(&got, wire, 0) == 264);
   equal_trade_correction_message(&got, &sent);
 
-  for (size_t i = 0; i < 254; i++) { wire[i] = arbitrary(); }
-  assert(decode_trade_correction_message(&got, wire, 0) == 254);
-  assert(encode_trade_correction_message(&got, again, 0) == 254);
-  for (size_t i = 0; i < 254; i++) { assert(again[i] == wire[i]); }
+  for (size_t i = 0; i < 264; i++) { wire[i] = arbitrary(); }
+  assert(decode_trade_correction_message(&got, wire, 0) == 264);
+  assert(encode_trade_correction_message(&got, again, 0) == 264);
+  for (size_t i = 0; i < 264; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Daily Trade Summary Message: 95 bytes ----------------------------------- */
