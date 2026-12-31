@@ -2,11 +2,12 @@
 /*
  * Investors Exchange Session
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -101,6 +102,14 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -118,6 +127,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 8);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 8);
   equal_message_header(&got, &sent);
 
@@ -157,6 +167,12 @@ static size_t decode_login_response_message(LoginResponseMessage *record, const 
   return at;
 }
 
+/* every field of Login Response Message lies on the wire at its own offset */
+static void lies_login_response_message(const LoginResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->logon_id[i]); }
+  assert(wire[at + 16] == record->status);
+}
+
 /* what was read of Login Response Message is what was written, byte for byte */
 static void equal_login_response_message(const LoginResponseMessage *read, const LoginResponseMessage *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->logon_id[i] == written->logon_id[i]); }
@@ -172,6 +188,7 @@ static void check_login_response_message(void) {
 
   any_login_response_message(&sent);
   assert(encode_login_response_message(&sent, wire, 0) == 17);
+  lies_login_response_message(&sent, wire, 0);
   assert(decode_login_response_message(&got, wire, 0) == 17);
   equal_login_response_message(&got, &sent);
 
@@ -211,6 +228,12 @@ static size_t decode_session_info_group_encoding(SessionInfoGroupEncoding *recor
   return at;
 }
 
+/* every field of Session Info Group Encoding lies on the wire at its own offset */
+static void lies_session_info_group_encoding(const SessionInfoGroupEncoding *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->block_length_short);
+  assert(wire[at + 1] == record->num_in_group);
+}
+
 /* what was read of Session Info Group Encoding is what was written, byte for byte */
 static void equal_session_info_group_encoding(const SessionInfoGroupEncoding *read, const SessionInfoGroupEncoding *written) {
   assert(read->block_length_short == written->block_length_short);
@@ -226,6 +249,7 @@ static void check_session_info_group_encoding(void) {
 
   any_session_info_group_encoding(&sent);
   assert(encode_session_info_group_encoding(&sent, wire, 0) == 2);
+  lies_session_info_group_encoding(&sent, wire, 0);
   assert(decode_session_info_group_encoding(&got, wire, 0) == 2);
   equal_session_info_group_encoding(&got, &sent);
 
@@ -261,6 +285,11 @@ static size_t decode_terminate_message(TerminateMessage *record, const uint8_t *
   return at;
 }
 
+/* every field of Terminate Message lies on the wire at its own offset */
+static void lies_terminate_message(const TerminateMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->reason);
+}
+
 /* what was read of Terminate Message is what was written, byte for byte */
 static void equal_terminate_message(const TerminateMessage *read, const TerminateMessage *written) {
   assert(read->reason == written->reason);
@@ -275,6 +304,7 @@ static void check_terminate_message(void) {
 
   any_terminate_message(&sent);
   assert(encode_terminate_message(&sent, wire, 0) == 1);
+  lies_terminate_message(&sent, wire, 0);
   assert(decode_terminate_message(&got, wire, 0) == 1);
   equal_terminate_message(&got, &sent);
 
@@ -318,6 +348,13 @@ static size_t decode_sequenced_message_header_message(SequencedMessageHeaderMess
   return at;
 }
 
+/* every field of Sequenced Message Header Message lies on the wire at its own offset */
+static void lies_sequenced_message_header_message(const SequencedMessageHeaderMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->subsession_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->sequence[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->timestamp[i]); }
+}
+
 /* what was read of Sequenced Message Header Message is what was written, byte for byte */
 static void equal_sequenced_message_header_message(const SequencedMessageHeaderMessage *read, const SequencedMessageHeaderMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->subsession_id[i] == written->subsession_id[i]); }
@@ -334,6 +371,7 @@ static void check_sequenced_message_header_message(void) {
 
   any_sequenced_message_header_message(&sent);
   assert(encode_sequenced_message_header_message(&sent, wire, 0) == 20);
+  lies_sequenced_message_header_message(&sent, wire, 0);
   assert(decode_sequenced_message_header_message(&got, wire, 0) == 20);
   equal_sequenced_message_header_message(&got, &sent);
 
@@ -373,6 +411,12 @@ static size_t decode_subsession_join_response_message(SubsessionJoinResponseMess
   return at;
 }
 
+/* every field of Subsession Join Response Message lies on the wire at its own offset */
+static void lies_subsession_join_response_message(const SubsessionJoinResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->subsession_id[i]); }
+  assert(wire[at + 8] == record->status);
+}
+
 /* what was read of Subsession Join Response Message is what was written, byte for byte */
 static void equal_subsession_join_response_message(const SubsessionJoinResponseMessage *read, const SubsessionJoinResponseMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->subsession_id[i] == written->subsession_id[i]); }
@@ -388,6 +432,7 @@ static void check_subsession_join_response_message(void) {
 
   any_subsession_join_response_message(&sent);
   assert(encode_subsession_join_response_message(&sent, wire, 0) == 9);
+  lies_subsession_join_response_message(&sent, wire, 0);
   assert(decode_subsession_join_response_message(&got, wire, 0) == 9);
   equal_subsession_join_response_message(&got, &sent);
 
@@ -427,6 +472,12 @@ static size_t decode_subsession_leave_response_message(SubsessionLeaveResponseMe
   return at;
 }
 
+/* every field of Subsession Leave Response Message lies on the wire at its own offset */
+static void lies_subsession_leave_response_message(const SubsessionLeaveResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->subsession_id[i]); }
+  assert(wire[at + 8] == record->reason);
+}
+
 /* what was read of Subsession Leave Response Message is what was written, byte for byte */
 static void equal_subsession_leave_response_message(const SubsessionLeaveResponseMessage *read, const SubsessionLeaveResponseMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->subsession_id[i] == written->subsession_id[i]); }
@@ -442,6 +493,7 @@ static void check_subsession_leave_response_message(void) {
 
   any_subsession_leave_response_message(&sent);
   assert(encode_subsession_leave_response_message(&sent, wire, 0) == 9);
+  lies_subsession_leave_response_message(&sent, wire, 0);
   assert(decode_subsession_leave_response_message(&got, wire, 0) == 9);
   equal_subsession_leave_response_message(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * Imperative Execution Intelligent Cross Tcp Snapshot
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -90,6 +91,12 @@ static size_t decode_client_packet_header(ClientPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Client Packet Header lies on the wire at its own offset */
+static void lies_client_packet_header(const ClientPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->length[i]); }
+  assert(wire[at + 2] == record->client_message_type);
+}
+
 /* what was read of Client Packet Header is what was written, byte for byte */
 static void equal_client_packet_header(const ClientPacketHeader *read, const ClientPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->length[i] == written->length[i]); }
@@ -105,6 +112,7 @@ static void check_client_packet_header(void) {
 
   any_client_packet_header(&sent);
   assert(encode_client_packet_header(&sent, wire, 0) == 3);
+  lies_client_packet_header(&sent, wire, 0);
   assert(decode_client_packet_header(&got, wire, 0) == 3);
   equal_client_packet_header(&got, &sent);
 
@@ -156,6 +164,15 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->user[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 6 + i] == record->pass[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 16 + i] == record->market_day_identifier[i]); }
+  assert(wire[at + 25] == record->feed_identifier);
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 26 + i] == record->login_sequence[i]); }
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->user[i] == written->user[i]); }
@@ -174,6 +191,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 46);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 46);
   equal_login_message(&got, &sent);
 

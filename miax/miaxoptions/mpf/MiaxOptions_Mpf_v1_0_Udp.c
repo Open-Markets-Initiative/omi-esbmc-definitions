@@ -2,11 +2,12 @@
 /*
  * Miami International Holdings MIAX Product Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -98,6 +99,14 @@ static size_t decode_mach_packet_header(MachPacketHeader *record, const uint8_t 
   return at;
 }
 
+/* every field of Mach Packet Header lies on the wire at its own offset */
+static void lies_mach_packet_header(const MachPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->packet_length[i]); }
+  assert(wire[at + 10] == record->packet_type);
+  assert(wire[at + 11] == record->session_number);
+}
+
 /* what was read of Mach Packet Header is what was written, byte for byte */
 static void equal_mach_packet_header(const MachPacketHeader *read, const MachPacketHeader *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -115,6 +124,7 @@ static void check_mach_packet_header(void) {
 
   any_mach_packet_header(&sent);
   assert(encode_mach_packet_header(&sent, wire, 0) == 12);
+  lies_mach_packet_header(&sent, wire, 0);
   assert(decode_mach_packet_header(&got, wire, 0) == 12);
   equal_mach_packet_header(&got, &sent);
 
@@ -150,6 +160,11 @@ static size_t decode_system_time_message(SystemTimeMessage *record, const uint8_
   return at;
 }
 
+/* every field of System Time Message lies on the wire at its own offset */
+static void lies_system_time_message(const SystemTimeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->seconds[i]); }
+}
+
 /* what was read of System Time Message is what was written, byte for byte */
 static void equal_system_time_message(const SystemTimeMessage *read, const SystemTimeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->seconds[i] == written->seconds[i]); }
@@ -164,6 +179,7 @@ static void check_system_time_message(void) {
 
   any_system_time_message(&sent);
   assert(encode_system_time_message(&sent, wire, 0) == 4);
+  lies_system_time_message(&sent, wire, 0);
   assert(decode_system_time_message(&got, wire, 0) == 4);
   equal_system_time_message(&got, &sent);
 
@@ -207,6 +223,13 @@ static size_t decode_index_value_message(IndexValueMessage *record, const uint8_
   return at;
 }
 
+/* every field of Index Value Message lies on the wire at its own offset */
+static void lies_index_value_message(const IndexValueMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 4 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 9 + i] == record->value[i]); }
+}
+
 /* what was read of Index Value Message is what was written, byte for byte */
 static void equal_index_value_message(const IndexValueMessage *read, const IndexValueMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
@@ -223,6 +246,7 @@ static void check_index_value_message(void) {
 
   any_index_value_message(&sent);
   assert(encode_index_value_message(&sent, wire, 0) == 13);
+  lies_index_value_message(&sent, wire, 0);
   assert(decode_index_value_message(&got, wire, 0) == 13);
   equal_index_value_message(&got, &sent);
 

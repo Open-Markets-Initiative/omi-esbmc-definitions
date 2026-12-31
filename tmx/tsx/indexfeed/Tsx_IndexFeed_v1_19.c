@@ -2,11 +2,12 @@
 /*
  * TMX Group Index Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -110,6 +111,17 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 13 + i] == record->service_identifier[i]); }
+  assert(wire[at + 16] == record->retransmission_identifier);
+  assert(wire[at + 17] == record->continuation_identifier);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->message_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 20 + i] == record->exchange_identifier[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -130,6 +142,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 22);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 22);
   equal_message_header(&got, &sent);
 
@@ -229,6 +242,27 @@ static size_t decode_s_and_p_tsx_official_index_level_message(SAndPTsxOfficialIn
   return at;
 }
 
+/* every field of S And P Tsx Official Index Level Message lies on the wire at its own offset */
+static void lies_s_and_p_tsx_official_index_level_message(const SAndPTsxOfficialIndexLevelMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->last_level[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 18 + i] == record->net_change[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 25 + i] == record->volume[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 36 + i] == record->value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->open_level[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->settlement_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 64 + i] == record->special_opening_quote[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 72 + i] == record->percent_trading[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 79 + i] == record->high_level[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 87 + i] == record->low_level[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 95 + i] == record->pe[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 102 + i] == record->yield[i]); }
+  assert(wire[at + 107] == record->markers);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 108 + i] == record->bid_price[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 115 + i] == record->ask_price[i]); }
+}
+
 /* what was read of S And P Tsx Official Index Level Message is what was written, byte for byte */
 static void equal_s_and_p_tsx_official_index_level_message(const SAndPTsxOfficialIndexLevelMessage *read, const SAndPTsxOfficialIndexLevelMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->time[i] == written->time[i]); }
@@ -259,6 +293,7 @@ static void check_s_and_p_tsx_official_index_level_message(void) {
 
   any_s_and_p_tsx_official_index_level_message(&sent);
   assert(encode_s_and_p_tsx_official_index_level_message(&sent, wire, 0) == 122);
+  lies_s_and_p_tsx_official_index_level_message(&sent, wire, 0);
   assert(decode_s_and_p_tsx_official_index_level_message(&got, wire, 0) == 122);
   equal_s_and_p_tsx_official_index_level_message(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Mtbt Order Book Snapshot Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -95,6 +96,13 @@ static size_t decode_stream_header(StreamHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Stream Header lies on the wire at its own offset */
+static void lies_stream_header(const StreamHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->stream_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Stream Header is what was written, byte for byte */
 static void equal_stream_header(const StreamHeader *read, const StreamHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -111,6 +119,7 @@ static void check_stream_header(void) {
 
   any_stream_header(&sent);
   assert(encode_stream_header(&sent, wire, 0) == 8);
+  lies_stream_header(&sent, wire, 0);
   assert(decode_stream_header(&got, wire, 0) == 8);
   equal_stream_header(&got, &sent);
 
@@ -146,6 +155,11 @@ static size_t decode_order_book_snapshot_recovery_response_message(OrderBookSnap
   return at;
 }
 
+/* every field of Order Book Snapshot Recovery Response Message lies on the wire at its own offset */
+static void lies_order_book_snapshot_recovery_response_message(const OrderBookSnapshotRecoveryResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->request_status);
+}
+
 /* what was read of Order Book Snapshot Recovery Response Message is what was written, byte for byte */
 static void equal_order_book_snapshot_recovery_response_message(const OrderBookSnapshotRecoveryResponseMessage *read, const OrderBookSnapshotRecoveryResponseMessage *written) {
   assert(read->request_status == written->request_status);
@@ -160,6 +174,7 @@ static void check_order_book_snapshot_recovery_response_message(void) {
 
   any_order_book_snapshot_recovery_response_message(&sent);
   assert(encode_order_book_snapshot_recovery_response_message(&sent, wire, 0) == 1);
+  lies_order_book_snapshot_recovery_response_message(&sent, wire, 0);
   assert(decode_order_book_snapshot_recovery_response_message(&got, wire, 0) == 1);
   equal_order_book_snapshot_recovery_response_message(&got, &sent);
 

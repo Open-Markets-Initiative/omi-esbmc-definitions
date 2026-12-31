@@ -2,11 +2,12 @@
 /*
  * Giełda Papierów Wartościowych w Warszawie Warsaw Stock Exchange Full Depth Replay
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -90,6 +91,12 @@ static size_t decode_replay_request_header(ReplayRequestHeader *record, const ui
   return at;
 }
 
+/* every field of Replay Request Header lies on the wire at its own offset */
+static void lies_replay_request_header(const ReplayRequestHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->replay_message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->replay_message_type[i]); }
+}
+
 /* what was read of Replay Request Header is what was written, byte for byte */
 static void equal_replay_request_header(const ReplayRequestHeader *read, const ReplayRequestHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->replay_message_length[i] == written->replay_message_length[i]); }
@@ -105,6 +112,7 @@ static void check_replay_request_header(void) {
 
   any_replay_request_header(&sent);
   assert(encode_replay_request_header(&sent, wire, 0) == 4);
+  lies_replay_request_header(&sent, wire, 0);
   assert(decode_replay_request_header(&got, wire, 0) == 4);
   equal_replay_request_header(&got, &sent);
 
@@ -148,6 +156,13 @@ static size_t decode_replay_request(ReplayRequest *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Replay Request lies on the wire at its own offset */
+static void lies_replay_request(const ReplayRequest *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->end_seq_num[i]); }
+  assert(wire[at + 8] == record->stream_id);
+}
+
 /* what was read of Replay Request is what was written, byte for byte */
 static void equal_replay_request(const ReplayRequest *read, const ReplayRequest *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->seq_num[i] == written->seq_num[i]); }
@@ -164,6 +179,7 @@ static void check_replay_request(void) {
 
   any_replay_request(&sent);
   assert(encode_replay_request(&sent, wire, 0) == 9);
+  lies_replay_request(&sent, wire, 0);
   assert(decode_replay_request(&got, wire, 0) == 9);
   equal_replay_request(&got, &sent);
 

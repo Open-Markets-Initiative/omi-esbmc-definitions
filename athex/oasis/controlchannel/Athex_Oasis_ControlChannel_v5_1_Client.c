@@ -2,11 +2,12 @@
 /*
  * Athens Exchange Group Iocp Control Channel
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -86,6 +87,11 @@ static size_t decode_client_message_header(ClientMessageHeader *record, const ui
   return at;
 }
 
+/* every field of Client Message Header lies on the wire at its own offset */
+static void lies_client_message_header(const ClientMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->client_message_type[i]); }
+}
+
 /* what was read of Client Message Header is what was written, byte for byte */
 static void equal_client_message_header(const ClientMessageHeader *read, const ClientMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->client_message_type[i] == written->client_message_type[i]); }
@@ -100,6 +106,7 @@ static void check_client_message_header(void) {
 
   any_client_message_header(&sent);
   assert(encode_client_message_header(&sent, wire, 0) == 2);
+  lies_client_message_header(&sent, wire, 0);
   assert(decode_client_message_header(&got, wire, 0) == 2);
   equal_client_message_header(&got, &sent);
 
@@ -147,6 +154,14 @@ static size_t decode_client_login_message(ClientLoginMessage *record, const uint
   return at;
 }
 
+/* every field of Client Login Message lies on the wire at its own offset */
+static void lies_client_login_message(const ClientLoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  for (size_t i = 0; i < 21; i++) { assert(wire[at + 4 + i] == record->usernamehash[i]); }
+  for (size_t i = 0; i < 21; i++) { assert(wire[at + 25 + i] == record->userpasswordhash[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 46 + i] == record->randomnum[i]); }
+}
+
 /* what was read of Client Login Message is what was written, byte for byte */
 static void equal_client_login_message(const ClientLoginMessage *read, const ClientLoginMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -164,6 +179,7 @@ static void check_client_login_message(void) {
 
   any_client_login_message(&sent);
   assert(encode_client_login_message(&sent, wire, 0) == 50);
+  lies_client_login_message(&sent, wire, 0);
   assert(decode_client_login_message(&got, wire, 0) == 50);
   equal_client_login_message(&got, &sent);
 
@@ -203,6 +219,12 @@ static size_t decode_client_close_connection_message(ClientCloseConnectionMessag
   return at;
 }
 
+/* every field of Client Close Connection Message lies on the wire at its own offset */
+static void lies_client_close_connection_message(const ClientCloseConnectionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->channel);
+}
+
 /* what was read of Client Close Connection Message is what was written, byte for byte */
 static void equal_client_close_connection_message(const ClientCloseConnectionMessage *read, const ClientCloseConnectionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -218,6 +240,7 @@ static void check_client_close_connection_message(void) {
 
   any_client_close_connection_message(&sent);
   assert(encode_client_close_connection_message(&sent, wire, 0) == 5);
+  lies_client_close_connection_message(&sent, wire, 0);
   assert(decode_client_close_connection_message(&got, wire, 0) == 5);
   equal_client_close_connection_message(&got, &sent);
 
@@ -257,6 +280,12 @@ static size_t decode_client_channel_status_message(ClientChannelStatusMessage *r
   return at;
 }
 
+/* every field of Client Channel Status Message lies on the wire at its own offset */
+static void lies_client_channel_status_message(const ClientChannelStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->channel);
+}
+
 /* what was read of Client Channel Status Message is what was written, byte for byte */
 static void equal_client_channel_status_message(const ClientChannelStatusMessage *read, const ClientChannelStatusMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -272,6 +301,7 @@ static void check_client_channel_status_message(void) {
 
   any_client_channel_status_message(&sent);
   assert(encode_client_channel_status_message(&sent, wire, 0) == 5);
+  lies_client_channel_status_message(&sent, wire, 0);
   assert(decode_client_channel_status_message(&got, wire, 0) == 5);
   equal_client_channel_status_message(&got, &sent);
 
@@ -319,6 +349,14 @@ static size_t decode_client_transmission_message(ClientTransmissionMessage *reco
   return at;
 }
 
+/* every field of Client Transmission Message lies on the wire at its own offset */
+static void lies_client_transmission_message(const ClientTransmissionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->state);
+  assert(wire[at + 5] == record->dtype);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->lstpacksent[i]); }
+}
+
 /* what was read of Client Transmission Message is what was written, byte for byte */
 static void equal_client_transmission_message(const ClientTransmissionMessage *read, const ClientTransmissionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -336,6 +374,7 @@ static void check_client_transmission_message(void) {
 
   any_client_transmission_message(&sent);
   assert(encode_client_transmission_message(&sent, wire, 0) == 10);
+  lies_client_transmission_message(&sent, wire, 0);
   assert(decode_client_transmission_message(&got, wire, 0) == 10);
   equal_client_transmission_message(&got, &sent);
 
@@ -395,6 +434,17 @@ static size_t decode_client_retransmission_message(ClientRetransmissionMessage *
   return at;
 }
 
+/* every field of Client Retransmission Message lies on the wire at its own offset */
+static void lies_client_retransmission_message(const ClientRetransmissionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->state);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 5 + i] == record->rid[i]); }
+  assert(wire[at + 9] == record->itype);
+  assert(wire[at + 10] == record->rcateg);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 11 + i] == record->rrangeb[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 15 + i] == record->rrangee[i]); }
+}
+
 /* what was read of Client Retransmission Message is what was written, byte for byte */
 static void equal_client_retransmission_message(const ClientRetransmissionMessage *read, const ClientRetransmissionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -415,6 +465,7 @@ static void check_client_retransmission_message(void) {
 
   any_client_retransmission_message(&sent);
   assert(encode_client_retransmission_message(&sent, wire, 0) == 19);
+  lies_client_retransmission_message(&sent, wire, 0);
   assert(decode_client_retransmission_message(&got, wire, 0) == 19);
   equal_client_retransmission_message(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Global Indices Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -103,6 +104,15 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->version);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->length[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 3 + i] == record->sending_time[i]); }
+  assert(wire[at + 11] == record->number_of_messages);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->first_msg_seq_num[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   assert(read->version == written->version);
@@ -121,6 +131,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 16);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 16);
   equal_packet_header(&got, &sent);
 
@@ -168,6 +179,14 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->template_i_d);
+  assert(wire[at + 3] == record->message_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->msg_seq_num[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -185,6 +204,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 8);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 8);
   equal_message_header(&got, &sent);
 
@@ -224,6 +244,12 @@ static size_t decode_md_entry_px(MdEntryPx *record, const uint8_t *wire, size_t 
   return at;
 }
 
+/* every field of Md Entry Px lies on the wire at its own offset */
+static void lies_md_entry_px(const MdEntryPx *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->mantissa[i]); }
+}
+
 /* what was read of Md Entry Px is what was written, byte for byte */
 static void equal_md_entry_px(const MdEntryPx *read, const MdEntryPx *written) {
   assert(read->exponent == written->exponent);
@@ -239,6 +265,7 @@ static void check_md_entry_px(void) {
 
   any_md_entry_px(&sent);
   assert(encode_md_entry_px(&sent, wire, 0) == 5);
+  lies_md_entry_px(&sent, wire, 0);
   assert(decode_md_entry_px(&got, wire, 0) == 5);
   equal_md_entry_px(&got, &sent);
 
@@ -278,6 +305,12 @@ static size_t decode_effective_business_date(EffectiveBusinessDate *record, cons
   return at;
 }
 
+/* every field of Effective Business Date lies on the wire at its own offset */
+static void lies_effective_business_date(const EffectiveBusinessDate *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->byte_length);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->effective_business_date_chars[i]); }
+}
+
 /* what was read of Effective Business Date is what was written, byte for byte */
 static void equal_effective_business_date(const EffectiveBusinessDate *read, const EffectiveBusinessDate *written) {
   assert(read->byte_length == written->byte_length);
@@ -293,6 +326,7 @@ static void check_effective_business_date(void) {
 
   any_effective_business_date(&sent);
   assert(encode_effective_business_date(&sent, wire, 0) == 9);
+  lies_effective_business_date(&sent, wire, 0);
   assert(decode_effective_business_date(&got, wire, 0) == 9);
   equal_effective_business_date(&got, &sent);
 
@@ -332,6 +366,12 @@ static size_t decode_date(Date *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Date lies on the wire at its own offset */
+static void lies_date(const Date *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->byte_length);
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 1 + i] == record->date_chars[i]); }
+}
+
 /* what was read of Date is what was written, byte for byte */
 static void equal_date(const Date *read, const Date *written) {
   assert(read->byte_length == written->byte_length);
@@ -347,6 +387,7 @@ static void check_date(void) {
 
   any_date(&sent);
   assert(encode_date(&sent, wire, 0) == 11);
+  lies_date(&sent, wire, 0);
   assert(decode_date(&got, wire, 0) == 11);
   equal_date(&got, &sent);
 

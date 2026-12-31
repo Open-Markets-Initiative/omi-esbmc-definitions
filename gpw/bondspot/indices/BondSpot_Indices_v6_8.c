@@ -2,11 +2,12 @@
 /*
  * Giełda Papierów Wartościowych w Warszawie BondSpot Indices
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -112,6 +113,17 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->packet_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->packet_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->send_time[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->service_id[i]); }
+  assert(wire[at + 14] == record->delivery_flag);
+  assert(wire[at + 15] == record->number_msg_entries);
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -132,6 +144,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 16);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 16);
   equal_packet_header(&got, &sent);
 
@@ -170,6 +183,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_type[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_size[i] == written->message_size[i]); }
@@ -185,6 +204,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 4);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 4);
   equal_message_header(&got, &sent);
 
@@ -352,6 +372,44 @@ static size_t decode_real_time_index_message(RealTimeIndexMessage *record, const
   return at;
 }
 
+/* every field of Real Time Index Message lies on the wire at its own offset */
+static void lies_real_time_index_message(const RealTimeIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->symbol_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->source_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->source_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->system_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->index_level[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->session_high[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->session_low[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->ind_index_opening_portfolio[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->percent_change_toi[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->pct_change_index_val_prev_session[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->pct_change_index_val_prev_year[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->toi[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->point_change[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 52 + i] == record->value_trading[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 60 + i] == record->index_value_bid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 64 + i] == record->index_value_ask[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 68 + i] == record->mid_spread_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 72 + i] == record->difference_central_spread[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 76 + i] == record->num_of_active_instruments[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 78 + i] == record->num_of_instr_of_decreasing_qt[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 80 + i] == record->num_of_instr_of_increasing_qt[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 82 + i] == record->num_of_instr_of_unchanged_qt[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 84 + i] == record->source_time_micro_secs[i]); }
+  assert(wire[at + 86] == record->level_scale_code);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 87 + i] == record->time_first_high[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 93 + i] == record->time_first_low[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 99 + i] == record->index_status_indicator[i]); }
+  assert(wire[at + 101] == record->index_level_code);
+  assert(wire[at + 102] == record->marker_percent_change_toi);
+  assert(wire[at + 103] == record->marker_pct_chg_index_val_prev_sess);
+  assert(wire[at + 104] == record->marker_pct_chg_index_val_prev_year);
+  assert(wire[at + 105] == record->marker_point_change);
+  assert(wire[at + 106] == record->marker_difference_central_spread);
+  assert(wire[at + 107] == record->dissemination_frequency_marker);
+}
+
 /* what was read of Real Time Index Message is what was written, byte for byte */
 static void equal_real_time_index_message(const RealTimeIndexMessage *read, const RealTimeIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
@@ -399,6 +457,7 @@ static void check_real_time_index_message(void) {
 
   any_real_time_index_message(&sent);
   assert(encode_real_time_index_message(&sent, wire, 0) == 108);
+  lies_real_time_index_message(&sent, wire, 0);
   assert(decode_real_time_index_message(&got, wire, 0) == 108);
   equal_real_time_index_message(&got, &sent);
 
@@ -546,6 +605,39 @@ static size_t decode_index_summary_message(IndexSummaryMessage *record, const ui
   return at;
 }
 
+/* every field of Index Summary Message lies on the wire at its own offset */
+static void lies_index_summary_message(const IndexSummaryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->symbol_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->source_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->source_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->system_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->closing_index_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->ind_opening_portfolio[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->opening_index_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->session_high[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->session_low[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->pct_chg_high_index_val_prev_session[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->pct_chg_low_index_val_prev_session[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->pct_change_index_val_prev_session[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->pct_change_index_val_prev_year[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 52 + i] == record->capitalisation_portfolio[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 56 + i] == record->index_adjustment_coefficient[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 60 + i] == record->source_time_micro_secs[i]); }
+  assert(wire[at + 62] == record->level_scale_code);
+  assert(wire[at + 63] == record->capitalisation_scale_code);
+  assert(wire[at + 64] == record->index_adjustment_scale_code);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 65 + i] == record->time_closing[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 71 + i] == record->time_opening[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 77 + i] == record->time_full_opening[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->time_high[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->time_low[i]); }
+  assert(wire[at + 95] == record->marker_high);
+  assert(wire[at + 96] == record->marker_low);
+  assert(wire[at + 97] == record->marker_closing_prev_session);
+  assert(wire[at + 98] == record->marker_closing_prev_year);
+  assert(wire[at + 99] == record->reserved_1);
+}
+
 /* what was read of Index Summary Message is what was written, byte for byte */
 static void equal_index_summary_message(const IndexSummaryMessage *read, const IndexSummaryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->symbol_index[i] == written->symbol_index[i]); }
@@ -588,6 +680,7 @@ static void check_index_summary_message(void) {
 
   any_index_summary_message(&sent);
   assert(encode_index_summary_message(&sent, wire, 0) == 100);
+  lies_index_summary_message(&sent, wire, 0);
   assert(decode_index_summary_message(&got, wire, 0) == 100);
   equal_index_summary_message(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Multicast Latency Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -98,6 +99,14 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->length[i]); }
+  assert(wire[at + 2] == record->message_count);
+  assert(wire[at + 3] == record->unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->length[i] == written->length[i]); }
@@ -115,6 +124,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 8);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 8);
   equal_packet_header(&got, &sent);
 
@@ -153,6 +163,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_length);
+  assert(wire[at + 1] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   assert(read->message_length == written->message_length);
@@ -168,6 +184,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 2);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 2);
   equal_message_header(&got, &sent);
 
@@ -267,6 +284,27 @@ static size_t decode_latency_stat_message(LatencyStatMessage *record, const uint
   return at;
 }
 
+/* every field of Latency Stat Message lies on the wire at its own offset */
+static void lies_latency_stat_message(const LatencyStatMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->measurement_type);
+  assert(wire[at + 1] == record->matching_unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->begin_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->end_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 10 + i] == record->count[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 14 + i] == record->minimum[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 22 + i] == record->maximum[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 30 + i] == record->average[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 38 + i] == record->standard_deviation[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 46 + i] == record->mode[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 54 + i] == record->percentile_99_point_9[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 62 + i] == record->percentile_99[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 70 + i] == record->percentile_95[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 78 + i] == record->percentile_90[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 86 + i] == record->percentile_75[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 94 + i] == record->percentile_50[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 102 + i] == record->percentile_25[i]); }
+}
+
 /* what was read of Latency Stat Message is what was written, byte for byte */
 static void equal_latency_stat_message(const LatencyStatMessage *read, const LatencyStatMessage *written) {
   assert(read->measurement_type == written->measurement_type);
@@ -297,6 +335,7 @@ static void check_latency_stat_message(void) {
 
   any_latency_stat_message(&sent);
   assert(encode_latency_stat_message(&sent, wire, 0) == 110);
+  lies_latency_stat_message(&sent, wire, 0);
   assert(decode_latency_stat_message(&got, wire, 0) == 110);
   equal_latency_stat_message(&got, &sent);
 

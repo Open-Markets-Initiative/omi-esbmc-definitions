@@ -2,11 +2,12 @@
 /*
  * Koscom Co., Ltd. MDCS Realtime Koscom
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -106,6 +107,16 @@ static size_t decode_k_otc_issue_closing_message(KOtcIssueClosingMessage *record
   return at;
 }
 
+/* every field of K Otc Issue Closing Message lies on the wire at its own offset */
+static void lies_k_otc_issue_closing_message(const KOtcIssueClosingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 20 + i] == record->closing_price[i]); }
+  assert(wire[at + 29] == record->quotation_category);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->filler_4[i]); }
+  assert(wire[at + 34] == record->end_keyword);
+}
+
 /* what was read of K Otc Issue Closing Message is what was written, byte for byte */
 static void equal_k_otc_issue_closing_message(const KOtcIssueClosingMessage *read, const KOtcIssueClosingMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -125,6 +136,7 @@ static void check_k_otc_issue_closing_message(void) {
 
   any_k_otc_issue_closing_message(&sent);
   assert(encode_k_otc_issue_closing_message(&sent, wire, 0) == 35);
+  lies_k_otc_issue_closing_message(&sent, wire, 0);
   assert(decode_k_otc_issue_closing_message(&got, wire, 0) == 35);
   equal_k_otc_issue_closing_message(&got, &sent);
 
@@ -180,6 +192,16 @@ static size_t decode_k_otc_market_operation_message(KOtcMarketOperationMessage *
   return at;
 }
 
+/* every field of K Otc Market Operation Message lies on the wire at its own offset */
+static void lies_k_otc_market_operation_message(const KOtcMarketOperationMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  assert(wire[at + 20] == record->type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 21 + i] == record->reason[i]); }
+  assert(wire[at + 23] == record->filler_1);
+  assert(wire[at + 24] == record->end_keyword);
+}
+
 /* what was read of K Otc Market Operation Message is what was written, byte for byte */
 static void equal_k_otc_market_operation_message(const KOtcMarketOperationMessage *read, const KOtcMarketOperationMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -199,6 +221,7 @@ static void check_k_otc_market_operation_message(void) {
 
   any_k_otc_market_operation_message(&sent);
   assert(encode_k_otc_market_operation_message(&sent, wire, 0) == 25);
+  lies_k_otc_market_operation_message(&sent, wire, 0);
   assert(decode_k_otc_market_operation_message(&got, wire, 0) == 25);
   equal_k_otc_market_operation_message(&got, &sent);
 
@@ -278,6 +301,22 @@ static size_t decode_k_otc_market_action_message(KOtcMarketActionMessage *record
   return at;
 }
 
+/* every field of K Otc Market Action Message lies on the wire at its own offset */
+static void lies_k_otc_market_action_message(const KOtcMarketActionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin_nullable[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->data_type[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 14 + i] == record->change_date[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 22 + i] == record->change_time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 30 + i] == record->basis_price_before_action[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 39 + i] == record->upper_limit_price_before_action[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 48 + i] == record->lower_limit_price_before_action[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 57 + i] == record->basis_price_after_action[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 66 + i] == record->upper_limit_price_after_action[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 75 + i] == record->lower_limit_price_after_action[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 84 + i] == record->filler_10[i]); }
+  assert(wire[at + 94] == record->end_keyword);
+}
+
 /* what was read of K Otc Market Action Message is what was written, byte for byte */
 static void equal_k_otc_market_action_message(const KOtcMarketActionMessage *read, const KOtcMarketActionMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin_nullable[i] == written->isin_nullable[i]); }
@@ -303,6 +342,7 @@ static void check_k_otc_market_action_message(void) {
 
   any_k_otc_market_action_message(&sent);
   assert(encode_k_otc_market_action_message(&sent, wire, 0) == 95);
+  lies_k_otc_market_action_message(&sent, wire, 0);
   assert(decode_k_otc_market_action_message(&got, wire, 0) == 95);
   equal_k_otc_market_action_message(&got, &sent);
 
@@ -422,6 +462,32 @@ static size_t decode_k_otc_quote_message(KOtcQuoteMessage *record, const uint8_t
   return at;
 }
 
+/* every field of K Otc Quote Message lies on the wire at its own offset */
+static void lies_k_otc_quote_message(const KOtcQuoteMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  assert(wire[at + 20] == record->process_type);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 21 + i] == record->quote_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 27 + i] == record->original_quote_number[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 33 + i] == record->original_quote_price[i]); }
+  assert(wire[at + 42] == record->bidask_type);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 43 + i] == record->price[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 52 + i] == record->quantity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 62 + i] == record->subscription_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 68 + i] == record->total_remaining_quantity_of_ask[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 78 + i] == record->total_remaining_quantity_of_bid[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 88 + i] == record->ask_best_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 97 + i] == record->remaining_quantity_of_ask_best_order[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 107 + i] == record->bid_best_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 116 + i] == record->remaining_quantity_of_bid_best_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 126 + i] == record->price_compare_remaining_quantity_of_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 136 + i] == record->original_price_compare_remaining_quantity_of_order[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 146 + i] == record->securities_company_number[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 149 + i] == record->branch_name[i]); }
+  for (size_t i = 0; i < 33; i++) { assert(wire[at + 161 + i] == record->filler_33[i]); }
+  assert(wire[at + 194] == record->end_keyword);
+}
+
 /* what was read of K Otc Quote Message is what was written, byte for byte */
 static void equal_k_otc_quote_message(const KOtcQuoteMessage *read, const KOtcQuoteMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -457,6 +523,7 @@ static void check_k_otc_quote_message(void) {
 
   any_k_otc_quote_message(&sent);
   assert(encode_k_otc_quote_message(&sent, wire, 0) == 195);
+  lies_k_otc_quote_message(&sent, wire, 0);
   assert(decode_k_otc_quote_message(&got, wire, 0) == 195);
   equal_k_otc_quote_message(&got, &sent);
 
@@ -588,6 +655,35 @@ static size_t decode_k_otc_order_filled_message(KOtcOrderFilledMessage *record, 
   return at;
 }
 
+/* every field of K Otc Order Filled Message lies on the wire at its own offset */
+static void lies_k_otc_order_filled_message(const KOtcOrderFilledMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->trading_number[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 26 + i] == record->trading_price[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 35 + i] == record->trading_volume_short[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 45 + i] == record->trading_time[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 51 + i] == record->ask_quote_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 57 + i] == record->bid_quote_number[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 63 + i] == record->high_price[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 72 + i] == record->low_price[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 81 + i] == record->weighted_average_stock_price[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 90 + i] == record->total_trading_accumulated_volume[i]); }
+  for (size_t i = 0; i < 14; i++) { assert(wire[at + 102 + i] == record->total_trading_accumulated_value[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 116 + i] == record->total_remaining_quantity_of_ask[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 126 + i] == record->total_remaining_quantity_of_bid[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 136 + i] == record->best_ask_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 145 + i] == record->remaining_quantity_of_best_ask_order[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 155 + i] == record->best_bid_order[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 164 + i] == record->remaining_quantity_of_best_bid_order[i]); }
+  assert(wire[at + 174] == record->compared_to_previous_day_type);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 175 + i] == record->compared_to_previous_day[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 184 + i] == record->trading_price_compare_remaining_quantity_of_ask[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 194 + i] == record->trading_price_compare_remaining_quantity_of_bid[i]); }
+  for (size_t i = 0; i < 40; i++) { assert(wire[at + 204 + i] == record->filler_40[i]); }
+  assert(wire[at + 244] == record->end_keyword);
+}
+
 /* what was read of K Otc Order Filled Message is what was written, byte for byte */
 static void equal_k_otc_order_filled_message(const KOtcOrderFilledMessage *read, const KOtcOrderFilledMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -626,6 +722,7 @@ static void check_k_otc_order_filled_message(void) {
 
   any_k_otc_order_filled_message(&sent);
   assert(encode_k_otc_order_filled_message(&sent, wire, 0) == 245);
+  lies_k_otc_order_filled_message(&sent, wire, 0);
   assert(decode_k_otc_order_filled_message(&got, wire, 0) == 245);
   equal_k_otc_order_filled_message(&got, &sent);
 
@@ -725,6 +822,27 @@ static size_t decode_otc_bond_traded_info_message(OtcBondTradedInfoMessage *reco
   return at;
 }
 
+/* every field of Otc Bond Traded Info Message lies on the wire at its own offset */
+static void lies_otc_bond_traded_info_message(const OtcBondTradedInfoMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->subcategory[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 14 + i] == record->trading_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 22 + i] == record->registered_time[i]); }
+  assert(wire[at + 28] == record->process_category);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->registered_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->originally_registered_number[i]); }
+  assert(wire[at + 45] == record->trading_type_category);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 46 + i] == record->volume[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 62 + i] == record->pretax_unit_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 70 + i] == record->pretax_yield[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 78 + i] == record->settlement_date_otc[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 86 + i] == record->market_base_rate[i]); }
+  assert(wire[at + 94] == record->fx_category);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 95 + i] == record->based_fx[i]); }
+  assert(wire[at + 103] == record->trading_category);
+  assert(wire[at + 104] == record->end_keyword);
+}
+
 /* what was read of Otc Bond Traded Info Message is what was written, byte for byte */
 static void equal_otc_bond_traded_info_message(const OtcBondTradedInfoMessage *read, const OtcBondTradedInfoMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -755,6 +873,7 @@ static void check_otc_bond_traded_info_message(void) {
 
   any_otc_bond_traded_info_message(&sent);
   assert(encode_otc_bond_traded_info_message(&sent, wire, 0) == 105);
+  lies_otc_bond_traded_info_message(&sent, wire, 0);
   assert(decode_otc_bond_traded_info_message(&got, wire, 0) == 105);
   equal_otc_bond_traded_info_message(&got, &sent);
 
@@ -834,6 +953,22 @@ static size_t decode_otc_bond_trades_per_institution_message(OtcBondTradesPerIns
   return at;
 }
 
+/* every field of Otc Bond Trades Per Institution Message lies on the wire at its own offset */
+static void lies_otc_bond_trades_per_institution_message(const OtcBondTradesPerInstitutionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->data_process_category);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 9 + i] == record->institution_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->bond_type_code[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 17 + i] == record->ask_yield_institution[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 25 + i] == record->ask_trading_volume_institution[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 40 + i] == record->ask_trading_value_institution[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 55 + i] == record->bid_yield_institution[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 63 + i] == record->bid_trading_volume_institution[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 78 + i] == record->bid_trading_value_institution[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 93 + i] == record->filler_11[i]); }
+  assert(wire[at + 104] == record->end_keyword);
+}
+
 /* what was read of Otc Bond Trades Per Institution Message is what was written, byte for byte */
 static void equal_otc_bond_trades_per_institution_message(const OtcBondTradesPerInstitutionMessage *read, const OtcBondTradesPerInstitutionMessage *written) {
   assert(read->data_process_category == written->data_process_category);
@@ -859,6 +994,7 @@ static void check_otc_bond_trades_per_institution_message(void) {
 
   any_otc_bond_trades_per_institution_message(&sent);
   assert(encode_otc_bond_trades_per_institution_message(&sent, wire, 0) == 105);
+  lies_otc_bond_trades_per_institution_message(&sent, wire, 0);
   assert(decode_otc_bond_trades_per_institution_message(&got, wire, 0) == 105);
   equal_otc_bond_trades_per_institution_message(&got, &sent);
 
@@ -938,6 +1074,22 @@ static size_t decode_otc_bond_types_per_investor_message(OtcBondTypesPerInvestor
   return at;
 }
 
+/* every field of Otc Bond Types Per Investor Message lies on the wire at its own offset */
+static void lies_otc_bond_types_per_investor_message(const OtcBondTypesPerInvestorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->trading_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->investor_category[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 32 + i] == record->ask_yield_investor[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 42 + i] == record->bid_yield_investor[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 52 + i] == record->ask_trading_volume_investor[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 72 + i] == record->bid_trading_volume_investor[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 92 + i] == record->ask_trading_value_investor[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 112 + i] == record->bid_trading_value_investor[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 132 + i] == record->filler_2[i]); }
+  assert(wire[at + 134] == record->end_keyword);
+}
+
 /* what was read of Otc Bond Types Per Investor Message is what was written, byte for byte */
 static void equal_otc_bond_types_per_investor_message(const OtcBondTypesPerInvestorMessage *read, const OtcBondTypesPerInvestorMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -963,6 +1115,7 @@ static void check_otc_bond_types_per_investor_message(void) {
 
   any_otc_bond_types_per_investor_message(&sent);
   assert(encode_otc_bond_types_per_investor_message(&sent, wire, 0) == 135);
+  lies_otc_bond_types_per_investor_message(&sent, wire, 0);
   assert(decode_otc_bond_types_per_investor_message(&got, wire, 0) == 135);
   equal_otc_bond_types_per_investor_message(&got, &sent);
 
@@ -1074,6 +1227,30 @@ static size_t decode_k_bond_message(KBondMessage *record, const uint8_t *wire, s
   return at;
 }
 
+/* every field of K Bond Message lies on the wire at its own offset */
+static void lies_k_bond_message(const KBondMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->data_small_category[i]); }
+  assert(wire[at + 14] == record->data_source_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 15 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 23 + i] == record->original_sequence_number[i]); }
+  assert(wire[at + 31] == record->replacement_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->previous_isin_of_replacement[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->input_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 48 + i] == record->quotes_offer_time[i]); }
+  for (size_t i = 0; i < 40; i++) { assert(wire[at + 54 + i] == record->bond_type_name[i]); }
+  assert(wire[at + 94] == record->change_category);
+  assert(wire[at + 95] == record->market_data_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 96 + i] == record->profit_rate_quotes_trading[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 104 + i] == record->price_quotes_trading[i]); }
+  assert(wire[at + 112] == record->contract_category);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 113 + i] == record->quotes_amount[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 129 + i] == record->contract_date[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 131 + i] == record->settlement_date_k_bond[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 133 + i] == record->filler_11[i]); }
+  assert(wire[at + 144] == record->end_keyword);
+}
+
 /* what was read of K Bond Message is what was written, byte for byte */
 static void equal_k_bond_message(const KBondMessage *read, const KBondMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -1107,6 +1284,7 @@ static void check_k_bond_message(void) {
 
   any_k_bond_message(&sent);
   assert(encode_k_bond_message(&sent, wire, 0) == 145);
+  lies_k_bond_message(&sent, wire, 0);
   assert(decode_k_bond_message(&got, wire, 0) == 145);
   equal_k_bond_message(&got, &sent);
 
@@ -1178,6 +1356,20 @@ static size_t decode_mkf_index_message(MkfIndexMessage *record, const uint8_t *w
   return at;
 }
 
+/* every field of Mkf Index Message lies on the wire at its own offset */
+static void lies_mkf_index_message(const MkfIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 6 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 24 + i] == record->index[i]); }
+  assert(wire[at + 33] == record->sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 34 + i] == record->comparison[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 43 + i] == record->trading_volume_long[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 55 + i] == record->trading_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 67 + i] == record->filler_4[i]); }
+  assert(wire[at + 71] == record->end_keyword);
+}
+
 /* what was read of Mkf Index Message is what was written, byte for byte */
 static void equal_mkf_index_message(const MkfIndexMessage *read, const MkfIndexMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->index_id[i] == written->index_id[i]); }
@@ -1201,6 +1393,7 @@ static void check_mkf_index_message(void) {
 
   any_mkf_index_message(&sent);
   assert(encode_mkf_index_message(&sent, wire, 0) == 72);
+  lies_mkf_index_message(&sent, wire, 0);
   assert(decode_mkf_index_message(&got, wire, 0) == 72);
   equal_mkf_index_message(&got, &sent);
 
@@ -1272,6 +1465,20 @@ static size_t decode_mkf_index_jpy_message(MkfIndexJpyMessage *record, const uin
   return at;
 }
 
+/* every field of Mkf Index Jpy Message lies on the wire at its own offset */
+static void lies_mkf_index_jpy_message(const MkfIndexJpyMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 6 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 24 + i] == record->index[i]); }
+  assert(wire[at + 33] == record->sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 34 + i] == record->comparison[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 43 + i] == record->trading_volume_long[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 55 + i] == record->trading_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 67 + i] == record->filler_4[i]); }
+  assert(wire[at + 71] == record->end_keyword);
+}
+
 /* what was read of Mkf Index Jpy Message is what was written, byte for byte */
 static void equal_mkf_index_jpy_message(const MkfIndexJpyMessage *read, const MkfIndexJpyMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->index_id[i] == written->index_id[i]); }
@@ -1295,6 +1502,7 @@ static void check_mkf_index_jpy_message(void) {
 
   any_mkf_index_jpy_message(&sent);
   assert(encode_mkf_index_jpy_message(&sent, wire, 0) == 72);
+  lies_mkf_index_jpy_message(&sent, wire, 0);
   assert(decode_mkf_index_jpy_message(&got, wire, 0) == 72);
   equal_mkf_index_jpy_message(&got, &sent);
 
@@ -1366,6 +1574,20 @@ static size_t decode_wisefn_index_message(WisefnIndexMessage *record, const uint
   return at;
 }
 
+/* every field of Wisefn Index Message lies on the wire at its own offset */
+static void lies_wisefn_index_message(const WisefnIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 6 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 24 + i] == record->index[i]); }
+  assert(wire[at + 33] == record->sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 34 + i] == record->comparison[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 43 + i] == record->trading_volume_long[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 55 + i] == record->trading_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 67 + i] == record->filler_4[i]); }
+  assert(wire[at + 71] == record->end_keyword);
+}
+
 /* what was read of Wisefn Index Message is what was written, byte for byte */
 static void equal_wisefn_index_message(const WisefnIndexMessage *read, const WisefnIndexMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->index_id[i] == written->index_id[i]); }
@@ -1389,6 +1611,7 @@ static void check_wisefn_index_message(void) {
 
   any_wisefn_index_message(&sent);
   assert(encode_wisefn_index_message(&sent, wire, 0) == 72);
+  lies_wisefn_index_message(&sent, wire, 0);
   assert(decode_wisefn_index_message(&got, wire, 0) == 72);
   equal_wisefn_index_message(&got, &sent);
 
@@ -1460,6 +1683,20 @@ static size_t decode_kis_index_message(KisIndexMessage *record, const uint8_t *w
   return at;
 }
 
+/* every field of Kis Index Message lies on the wire at its own offset */
+static void lies_kis_index_message(const KisIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 6 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 24 + i] == record->index[i]); }
+  assert(wire[at + 33] == record->sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 34 + i] == record->comparison[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 43 + i] == record->trading_volume_long[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 55 + i] == record->trading_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 67 + i] == record->filler_4[i]); }
+  assert(wire[at + 71] == record->end_keyword);
+}
+
 /* what was read of Kis Index Message is what was written, byte for byte */
 static void equal_kis_index_message(const KisIndexMessage *read, const KisIndexMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->index_id[i] == written->index_id[i]); }
@@ -1483,6 +1720,7 @@ static void check_kis_index_message(void) {
 
   any_kis_index_message(&sent);
   assert(encode_kis_index_message(&sent, wire, 0) == 72);
+  lies_kis_index_message(&sent, wire, 0);
   assert(decode_kis_index_message(&got, wire, 0) == 72);
   equal_kis_index_message(&got, &sent);
 
@@ -1578,6 +1816,26 @@ static size_t decode_mkf_bond_index_message(MkfBondIndexMessage *record, const u
   return at;
 }
 
+/* every field of Mkf Bond Index Message lies on the wire at its own offset */
+static void lies_mkf_bond_index_message(const MkfBondIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->standard_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->standard_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 24 + i] == record->total_profit_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 34 + i] == record->clean_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 44 + i] == record->market_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 54 + i] == record->call_re_investment_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 64 + i] == record->zero_re_investment_index[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 74 + i] == record->futures_basis_price[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->average_duration_nullable[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->average_convexity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 95 + i] == record->average_ytm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 101 + i] == record->average_forward_ytm[i]); }
+  assert(wire[at + 107] == record->filler_1);
+  assert(wire[at + 108] == record->end_keyword);
+}
+
 /* what was read of Mkf Bond Index Message is what was written, byte for byte */
 static void equal_mkf_bond_index_message(const MkfBondIndexMessage *read, const MkfBondIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
@@ -1607,6 +1865,7 @@ static void check_mkf_bond_index_message(void) {
 
   any_mkf_bond_index_message(&sent);
   assert(encode_mkf_bond_index_message(&sent, wire, 0) == 109);
+  lies_mkf_bond_index_message(&sent, wire, 0);
   assert(decode_mkf_bond_index_message(&got, wire, 0) == 109);
   equal_mkf_bond_index_message(&got, &sent);
 
@@ -1702,6 +1961,26 @@ static size_t decode_kis_bond_index_message(KisBondIndexMessage *record, const u
   return at;
 }
 
+/* every field of Kis Bond Index Message lies on the wire at its own offset */
+static void lies_kis_bond_index_message(const KisBondIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->standard_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->standard_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 24 + i] == record->total_profit_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 34 + i] == record->clean_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 44 + i] == record->market_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 54 + i] == record->call_re_investment_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 64 + i] == record->zero_re_investment_index[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 74 + i] == record->futures_basis_price[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->average_duration[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->average_convexity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 95 + i] == record->average_ytm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 101 + i] == record->average_forward_ytm[i]); }
+  assert(wire[at + 107] == record->filler_1);
+  assert(wire[at + 108] == record->end_keyword);
+}
+
 /* what was read of Kis Bond Index Message is what was written, byte for byte */
 static void equal_kis_bond_index_message(const KisBondIndexMessage *read, const KisBondIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
@@ -1731,6 +2010,7 @@ static void check_kis_bond_index_message(void) {
 
   any_kis_bond_index_message(&sent);
   assert(encode_kis_bond_index_message(&sent, wire, 0) == 109);
+  lies_kis_bond_index_message(&sent, wire, 0);
   assert(decode_kis_bond_index_message(&got, wire, 0) == 109);
   equal_kis_bond_index_message(&got, &sent);
 
@@ -1826,6 +2106,26 @@ static size_t decode_kebi_bond_index_message(KebiBondIndexMessage *record, const
   return at;
 }
 
+/* every field of Kebi Bond Index Message lies on the wire at its own offset */
+static void lies_kebi_bond_index_message(const KebiBondIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->standard_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->standard_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 24 + i] == record->total_profit_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 34 + i] == record->clean_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 44 + i] == record->market_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 54 + i] == record->call_re_investment_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 64 + i] == record->zero_re_investment_index[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 74 + i] == record->futures_basis_price[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->average_duration_nullable[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->average_convexity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 95 + i] == record->average_ytm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 101 + i] == record->average_forward_ytm[i]); }
+  assert(wire[at + 107] == record->filler_1);
+  assert(wire[at + 108] == record->end_keyword);
+}
+
 /* what was read of Kebi Bond Index Message is what was written, byte for byte */
 static void equal_kebi_bond_index_message(const KebiBondIndexMessage *read, const KebiBondIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
@@ -1855,6 +2155,7 @@ static void check_kebi_bond_index_message(void) {
 
   any_kebi_bond_index_message(&sent);
   assert(encode_kebi_bond_index_message(&sent, wire, 0) == 109);
+  lies_kebi_bond_index_message(&sent, wire, 0);
   assert(decode_kebi_bond_index_message(&got, wire, 0) == 109);
   equal_kebi_bond_index_message(&got, &sent);
 
@@ -1950,6 +2251,26 @@ static size_t decode_kabi_bond_index_message(KabiBondIndexMessage *record, const
   return at;
 }
 
+/* every field of Kabi Bond Index Message lies on the wire at its own offset */
+static void lies_kabi_bond_index_message(const KabiBondIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->standard_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->standard_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 24 + i] == record->total_profit_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 34 + i] == record->clean_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 44 + i] == record->market_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 54 + i] == record->call_re_investment_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 64 + i] == record->zero_re_investment_index[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 74 + i] == record->futures_basis_price_nullable[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->average_duration[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->average_convexity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 95 + i] == record->average_ytm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 101 + i] == record->average_forward_ytm_nullable[i]); }
+  assert(wire[at + 107] == record->filler_1);
+  assert(wire[at + 108] == record->end_keyword);
+}
+
 /* what was read of Kabi Bond Index Message is what was written, byte for byte */
 static void equal_kabi_bond_index_message(const KabiBondIndexMessage *read, const KabiBondIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
@@ -1979,6 +2300,7 @@ static void check_kabi_bond_index_message(void) {
 
   any_kabi_bond_index_message(&sent);
   assert(encode_kabi_bond_index_message(&sent, wire, 0) == 109);
+  lies_kabi_bond_index_message(&sent, wire, 0);
   assert(decode_kabi_bond_index_message(&got, wire, 0) == 109);
   equal_kabi_bond_index_message(&got, &sent);
 
@@ -2074,6 +2396,26 @@ static size_t decode_nicepni_bond_index_message(NicepniBondIndexMessage *record,
   return at;
 }
 
+/* every field of Nicepni Bond Index Message lies on the wire at its own offset */
+static void lies_nicepni_bond_index_message(const NicepniBondIndexMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->index_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->standard_date[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->standard_time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 24 + i] == record->total_profit_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 34 + i] == record->clean_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 44 + i] == record->market_price_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 54 + i] == record->call_re_investment_index[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 64 + i] == record->zero_re_investment_index[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 74 + i] == record->futures_basis_price[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 83 + i] == record->average_duration_nullable[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 89 + i] == record->average_convexity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 95 + i] == record->average_ytm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 101 + i] == record->average_forward_ytm[i]); }
+  assert(wire[at + 107] == record->filler_1);
+  assert(wire[at + 108] == record->end_keyword);
+}
+
 /* what was read of Nicepni Bond Index Message is what was written, byte for byte */
 static void equal_nicepni_bond_index_message(const NicepniBondIndexMessage *read, const NicepniBondIndexMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
@@ -2103,6 +2445,7 @@ static void check_nicepni_bond_index_message(void) {
 
   any_nicepni_bond_index_message(&sent);
   assert(encode_nicepni_bond_index_message(&sent, wire, 0) == 109);
+  lies_nicepni_bond_index_message(&sent, wire, 0);
   assert(decode_nicepni_bond_index_message(&got, wire, 0) == 109);
   equal_nicepni_bond_index_message(&got, &sent);
 
@@ -2158,6 +2501,16 @@ static size_t decode_domestic_etf_inav_message(DomesticEtfInavMessage *record, c
   return at;
 }
 
+/* every field of Domestic Etf Inav Message lies on the wire at its own offset */
+static void lies_domestic_etf_inav_message(const DomesticEtfInavMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 18 + i] == record->previous_nav[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 27 + i] == record->during_marketfinal_nav[i]); }
+  for (size_t i = 0; i < 28; i++) { assert(wire[at + 36 + i] == record->filler_28[i]); }
+  assert(wire[at + 64] == record->end_keyword);
+}
+
 /* what was read of Domestic Etf Inav Message is what was written, byte for byte */
 static void equal_domestic_etf_inav_message(const DomesticEtfInavMessage *read, const DomesticEtfInavMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2177,6 +2530,7 @@ static void check_domestic_etf_inav_message(void) {
 
   any_domestic_etf_inav_message(&sent);
   assert(encode_domestic_etf_inav_message(&sent, wire, 0) == 65);
+  lies_domestic_etf_inav_message(&sent, wire, 0);
   assert(decode_domestic_etf_inav_message(&got, wire, 0) == 65);
   equal_domestic_etf_inav_message(&got, &sent);
 
@@ -2232,6 +2586,16 @@ static size_t decode_domestic_etf_estimated_inav_message(DomesticEtfEstimatedIna
   return at;
 }
 
+/* every field of Domestic Etf Estimated Inav Message lies on the wire at its own offset */
+static void lies_domestic_etf_estimated_inav_message(const DomesticEtfEstimatedInavMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 18 + i] == record->previous_nav[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 27 + i] == record->during_marketfinal_market_nav[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 36 + i] == record->filler_8[i]); }
+  assert(wire[at + 44] == record->end_keyword);
+}
+
 /* what was read of Domestic Etf Estimated Inav Message is what was written, byte for byte */
 static void equal_domestic_etf_estimated_inav_message(const DomesticEtfEstimatedInavMessage *read, const DomesticEtfEstimatedInavMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2251,6 +2615,7 @@ static void check_domestic_etf_estimated_inav_message(void) {
 
   any_domestic_etf_estimated_inav_message(&sent);
   assert(encode_domestic_etf_estimated_inav_message(&sent, wire, 0) == 45);
+  lies_domestic_etf_estimated_inav_message(&sent, wire, 0);
   assert(decode_domestic_etf_estimated_inav_message(&got, wire, 0) == 45);
   equal_domestic_etf_estimated_inav_message(&got, &sent);
 
@@ -2306,6 +2671,16 @@ static size_t decode_global_etf_inav_message(GlobalEtfInavMessage *record, const
   return at;
 }
 
+/* every field of Global Etf Inav Message lies on the wire at its own offset */
+static void lies_global_etf_inav_message(const GlobalEtfInavMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->time[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 18 + i] == record->previous_nav[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 27 + i] == record->during_marketfinal_nav[i]); }
+  for (size_t i = 0; i < 28; i++) { assert(wire[at + 36 + i] == record->filler_28[i]); }
+  assert(wire[at + 64] == record->end_keyword);
+}
+
 /* what was read of Global Etf Inav Message is what was written, byte for byte */
 static void equal_global_etf_inav_message(const GlobalEtfInavMessage *read, const GlobalEtfInavMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2325,6 +2700,7 @@ static void check_global_etf_inav_message(void) {
 
   any_global_etf_inav_message(&sent);
   assert(encode_global_etf_inav_message(&sent, wire, 0) == 65);
+  lies_global_etf_inav_message(&sent, wire, 0);
   assert(decode_global_etf_inav_message(&got, wire, 0) == 65);
   equal_global_etf_inav_message(&got, &sent);
 
@@ -2388,6 +2764,18 @@ static size_t decode_etf_tracking_error_message(EtfTrackingErrorMessage *record,
   return at;
 }
 
+/* every field of Etf Tracking Error Message lies on the wire at its own offset */
+static void lies_etf_tracking_error_message(const EtfTrackingErrorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 28 + i] == record->tracking_error[i]); }
+  assert(wire[at + 37] == record->disparate_ratio_sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 38 + i] == record->disparate_ratio[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 47 + i] == record->filler_7[i]); }
+  assert(wire[at + 54] == record->end_keyword);
+}
+
 /* what was read of Etf Tracking Error Message is what was written, byte for byte */
 static void equal_etf_tracking_error_message(const EtfTrackingErrorMessage *read, const EtfTrackingErrorMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2409,6 +2797,7 @@ static void check_etf_tracking_error_message(void) {
 
   any_etf_tracking_error_message(&sent);
   assert(encode_etf_tracking_error_message(&sent, wire, 0) == 55);
+  lies_etf_tracking_error_message(&sent, wire, 0);
   assert(decode_etf_tracking_error_message(&got, wire, 0) == 55);
   equal_etf_tracking_error_message(&got, &sent);
 
@@ -2472,6 +2861,18 @@ static size_t decode_global_etf_tracking_error_message(GlobalEtfTrackingErrorMes
   return at;
 }
 
+/* every field of Global Etf Tracking Error Message lies on the wire at its own offset */
+static void lies_global_etf_tracking_error_message(const GlobalEtfTrackingErrorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 28 + i] == record->tracking_error[i]); }
+  assert(wire[at + 37] == record->disparate_ratio_sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 38 + i] == record->disparate_ratio[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 47 + i] == record->filler_7[i]); }
+  assert(wire[at + 54] == record->end_keyword);
+}
+
 /* what was read of Global Etf Tracking Error Message is what was written, byte for byte */
 static void equal_global_etf_tracking_error_message(const GlobalEtfTrackingErrorMessage *read, const GlobalEtfTrackingErrorMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2493,6 +2894,7 @@ static void check_global_etf_tracking_error_message(void) {
 
   any_global_etf_tracking_error_message(&sent);
   assert(encode_global_etf_tracking_error_message(&sent, wire, 0) == 55);
+  lies_global_etf_tracking_error_message(&sent, wire, 0);
   assert(decode_global_etf_tracking_error_message(&got, wire, 0) == 55);
   equal_global_etf_tracking_error_message(&got, &sent);
 
@@ -2580,6 +2982,24 @@ static size_t decode_etp_pdf_message(EtpPdfMessage *record, const uint8_t *wire,
   return at;
 }
 
+/* every field of Etp Pdf Message lies on the wire at its own offset */
+static void lies_etp_pdf_message(const EtpPdfMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 28 + i] == record->office_consignment_companys_registration_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 31 + i] == record->composition_issue_number[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 35 + i] == record->composition_issue_code[i]); }
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 47 + i] == record->c_u_unit_share_number_of_contract_k_r_w_cash_u_s_d_cash_converted_amount_k_r_w[i]); }
+  assert(wire[at + 65] == record->composition_issue_market_type);
+  for (size_t i = 0; i < 40; i++) { assert(wire[at + 66 + i] == record->composition_issue_name[i]); }
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 106 + i] == record->par_value_amount_cash_amount_converted_amount_krw[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 124 + i] == record->profit_distribution_basis_date[i]); }
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 132 + i] == record->appraised_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 150 + i] == record->filler_4[i]); }
+  assert(wire[at + 154] == record->end_keyword);
+}
+
 /* what was read of Etp Pdf Message is what was written, byte for byte */
 static void equal_etp_pdf_message(const EtpPdfMessage *read, const EtpPdfMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2607,6 +3027,7 @@ static void check_etp_pdf_message(void) {
 
   any_etp_pdf_message(&sent);
   assert(encode_etp_pdf_message(&sent, wire, 0) == 155);
+  lies_etp_pdf_message(&sent, wire, 0);
   assert(decode_etp_pdf_message(&got, wire, 0) == 155);
   equal_etp_pdf_message(&got, &sent);
 
@@ -2670,6 +3091,18 @@ static size_t decode_etp_operator_information_message(EtpOperatorInformationMess
   return at;
 }
 
+/* every field of Etp Operator Information Message lies on the wire at its own offset */
+static void lies_etp_operator_information_message(const EtpOperatorInformationMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->seq_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 20 + i] == record->office_consignment_companys_registration_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 23 + i] == record->operator_code[i]); }
+  for (size_t i = 0; i < 50; i++) { assert(wire[at + 29 + i] == record->operator_abbreviated_name_korean[i]); }
+  for (size_t i = 0; i < 40; i++) { assert(wire[at + 79 + i] == record->operator_abbreviated_name_english[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 119 + i] == record->filler_5[i]); }
+  assert(wire[at + 124] == record->end_keyword);
+}
+
 /* what was read of Etp Operator Information Message is what was written, byte for byte */
 static void equal_etp_operator_information_message(const EtpOperatorInformationMessage *read, const EtpOperatorInformationMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2691,6 +3124,7 @@ static void check_etp_operator_information_message(void) {
 
   any_etp_operator_information_message(&sent);
   assert(encode_etp_operator_information_message(&sent, wire, 0) == 125);
+  lies_etp_operator_information_message(&sent, wire, 0);
   assert(decode_etp_operator_information_message(&got, wire, 0) == 125);
   equal_etp_operator_information_message(&got, &sent);
 
@@ -2802,6 +3236,30 @@ static size_t decode_etp_transfer_agent_batch_message(EtpTransferAgentBatchMessa
   return at;
 }
 
+/* every field of Etp Transfer Agent Batch Message lies on the wire at its own offset */
+static void lies_etp_transfer_agent_batch_message(const EtpTransferAgentBatchMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 20 + i] == record->filler_10[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 30 + i] == record->etf_flow_net_asset_total_amount[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 45 + i] == record->etf_foreign_net_asset_value_amount[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 60 + i] == record->etf_net_asset_value_amount[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 69 + i] == record->etf_foreign_flow_net_asset_total_amount[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 84 + i] == record->etf_foreign_net_asset_total[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 99 + i] == record->etf_foreign_final_net_asset_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 108 + i] == record->etf_cu_quantity[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 116 + i] == record->previous_days_tax_base_nav[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 125 + i] == record->previous_days_tax_base_nav_before_dividend[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 134 + i] == record->previous_days_cash_dividend_amount[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 146 + i] == record->tax_base_nav_as_of_the_day_before_the_previous_day[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 155 + i] == record->previous_days_non_taxable_base_price_for_overseas_stocks[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 164 + i] == record->previous_days_non_taxable_base_price_before_dividend_for_overseas_stocks[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 173 + i] == record->day_before_previous_days_non_taxable_base_price_for_overseas_stocks[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 182 + i] == record->number_of_free_floating_etf_shares[i]); }
+  for (size_t i = 0; i < 46; i++) { assert(wire[at + 198 + i] == record->filler_46[i]); }
+  assert(wire[at + 244] == record->end_keyword);
+}
+
 /* what was read of Etp Transfer Agent Batch Message is what was written, byte for byte */
 static void equal_etp_transfer_agent_batch_message(const EtpTransferAgentBatchMessage *read, const EtpTransferAgentBatchMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2835,6 +3293,7 @@ static void check_etp_transfer_agent_batch_message(void) {
 
   any_etp_transfer_agent_batch_message(&sent);
   assert(encode_etp_transfer_agent_batch_message(&sent, wire, 0) == 245);
+  lies_etp_transfer_agent_batch_message(&sent, wire, 0);
   assert(decode_etp_transfer_agent_batch_message(&got, wire, 0) == 245);
   equal_etp_transfer_agent_batch_message(&got, &sent);
 
@@ -2922,6 +3381,24 @@ static size_t decode_etf_risk_appraisement_message(EtfRiskAppraisementMessage *r
   return at;
 }
 
+/* every field of Etf Risk Appraisement Message lies on the wire at its own offset */
+static void lies_etf_risk_appraisement_message(const EtfRiskAppraisementMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 28 + i] == record->office_consignment_companys_registration_number[i]); }
+  for (size_t i = 0; i < 50; i++) { assert(wire[at + 31 + i] == record->name_of_counterparty[i]); }
+  assert(wire[at + 81] == record->otc_derivatives_type);
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 82 + i] == record->net_assets_amount[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 97 + i] == record->total_danger_exposure_amount[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 112 + i] == record->security_appraisal_amount[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 127 + i] == record->security_rate[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 134 + i] == record->risk_appraisal_amount[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 149 + i] == record->risk_appraisal_amount_rate[i]); }
+  for (size_t i = 0; i < 38; i++) { assert(wire[at + 156 + i] == record->filler_38[i]); }
+  assert(wire[at + 194] == record->end_keyword);
+}
+
 /* what was read of Etf Risk Appraisement Message is what was written, byte for byte */
 static void equal_etf_risk_appraisement_message(const EtfRiskAppraisementMessage *read, const EtfRiskAppraisementMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -2949,6 +3426,7 @@ static void check_etf_risk_appraisement_message(void) {
 
   any_etf_risk_appraisement_message(&sent);
   assert(encode_etf_risk_appraisement_message(&sent, wire, 0) == 195);
+  lies_etf_risk_appraisement_message(&sent, wire, 0);
   assert(decode_etf_risk_appraisement_message(&got, wire, 0) == 195);
   equal_etf_risk_appraisement_message(&got, &sent);
 
@@ -3020,6 +3498,20 @@ static size_t decode_synthetic_etf_constituents_message(SyntheticEtfConstituents
   return at;
 }
 
+/* every field of Synthetic Etf Constituents Message lies on the wire at its own offset */
+static void lies_synthetic_etf_constituents_message(const SyntheticEtfConstituentsMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->data_seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 28 + i] == record->office_consignment_companys_registration_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 31 + i] == record->composition_constituents_number[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 35 + i] == record->composition_constituents_code[i]); }
+  for (size_t i = 0; i < 80; i++) { assert(wire[at + 47 + i] == record->composition_constituents_name[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 127 + i] == record->composition_ratio[i]); }
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 134 + i] == record->filler_60[i]); }
+  assert(wire[at + 194] == record->end_keyword);
+}
+
 /* what was read of Synthetic Etf Constituents Message is what was written, byte for byte */
 static void equal_synthetic_etf_constituents_message(const SyntheticEtfConstituentsMessage *read, const SyntheticEtfConstituentsMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -3043,6 +3535,7 @@ static void check_synthetic_etf_constituents_message(void) {
 
   any_synthetic_etf_constituents_message(&sent);
   assert(encode_synthetic_etf_constituents_message(&sent, wire, 0) == 195);
+  lies_synthetic_etf_constituents_message(&sent, wire, 0);
   assert(decode_synthetic_etf_constituents_message(&got, wire, 0) == 195);
   equal_synthetic_etf_constituents_message(&got, &sent);
 
@@ -3142,6 +3635,27 @@ static size_t decode_elw_investment_indicator_sensitivity_message(ElwInvestmentI
   return at;
 }
 
+/* every field of Elw Investment Indicator Sensitivity Message lies on the wire at its own offset */
+static void lies_elw_investment_indicator_sensitivity_message(const ElwInvestmentIndicatorSensitivityMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->time[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 18 + i] == record->theoretical_warrant_price[i]); }
+  assert(wire[at + 28] == record->sensitivity_delta_sign);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 29 + i] == record->sensitivity_delta[i]); }
+  assert(wire[at + 36] == record->sensitivity_gamma_sign);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 37 + i] == record->sensitivity_gamma[i]); }
+  assert(wire[at + 44] == record->sensitivity_theta_sign);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 45 + i] == record->sensitivity_theta[i]); }
+  assert(wire[at + 57] == record->sensitivity_vega_sign);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 58 + i] == record->sensitivity_vega[i]); }
+  assert(wire[at + 70] == record->sensitivity_rho_sign);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 71 + i] == record->sensitivity_rho[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 83 + i] == record->intrinsic_volatility[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 88 + i] == record->prerequisite_cost[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 98 + i] == record->filler_6[i]); }
+  assert(wire[at + 104] == record->end_keyword);
+}
+
 /* what was read of Elw Investment Indicator Sensitivity Message is what was written, byte for byte */
 static void equal_elw_investment_indicator_sensitivity_message(const ElwInvestmentIndicatorSensitivityMessage *read, const ElwInvestmentIndicatorSensitivityMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -3172,6 +3686,7 @@ static void check_elw_investment_indicator_sensitivity_message(void) {
 
   any_elw_investment_indicator_sensitivity_message(&sent);
   assert(encode_elw_investment_indicator_sensitivity_message(&sent, wire, 0) == 105);
+  lies_elw_investment_indicator_sensitivity_message(&sent, wire, 0);
   assert(decode_elw_investment_indicator_sensitivity_message(&got, wire, 0) == 105);
   equal_elw_investment_indicator_sensitivity_message(&got, &sent);
 
@@ -3227,6 +3742,16 @@ static size_t decode_etn_iiv_message(EtnIivMessage *record, const uint8_t *wire,
   return at;
 }
 
+/* every field of Etn Iiv Message lies on the wire at its own offset */
+static void lies_etn_iiv_message(const EtnIivMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->hours[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 18 + i] == record->previous_days_iv[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 27 + i] == record->during_market_hours_final_iv[i]); }
+  for (size_t i = 0; i < 28; i++) { assert(wire[at + 36 + i] == record->filler_28[i]); }
+  assert(wire[at + 64] == record->end_keyword);
+}
+
 /* what was read of Etn Iiv Message is what was written, byte for byte */
 static void equal_etn_iiv_message(const EtnIivMessage *read, const EtnIivMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -3246,6 +3771,7 @@ static void check_etn_iiv_message(void) {
 
   any_etn_iiv_message(&sent);
   assert(encode_etn_iiv_message(&sent, wire, 0) == 65);
+  lies_etn_iiv_message(&sent, wire, 0);
   assert(decode_etn_iiv_message(&got, wire, 0) == 65);
   equal_etn_iiv_message(&got, &sent);
 
@@ -3305,6 +3831,17 @@ static size_t decode_etn_disparate_ratio_message(EtnDisparateRatioMessage *recor
   return at;
 }
 
+/* every field of Etn Disparate Ratio Message lies on the wire at its own offset */
+static void lies_etn_disparate_ratio_message(const EtnDisparateRatioMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->seq_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->date[i]); }
+  assert(wire[at + 28] == record->disparate_ratio_sign);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 29 + i] == record->disparate_ratio[i]); }
+  for (size_t i = 0; i < 56; i++) { assert(wire[at + 38 + i] == record->filler_56[i]); }
+  assert(wire[at + 94] == record->end_keyword);
+}
+
 /* what was read of Etn Disparate Ratio Message is what was written, byte for byte */
 static void equal_etn_disparate_ratio_message(const EtnDisparateRatioMessage *read, const EtnDisparateRatioMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
@@ -3325,6 +3862,7 @@ static void check_etn_disparate_ratio_message(void) {
 
   any_etn_disparate_ratio_message(&sent);
   assert(encode_etn_disparate_ratio_message(&sent, wire, 0) == 95);
+  lies_etn_disparate_ratio_message(&sent, wire, 0);
   assert(decode_etn_disparate_ratio_message(&got, wire, 0) == 95);
   equal_etn_disparate_ratio_message(&got, &sent);
 
@@ -3376,6 +3914,15 @@ static size_t decode_loan_transaction_available_quantity_message(LoanTransaction
   return at;
 }
 
+/* every field of Loan Transaction Available Quantity Message lies on the wire at its own offset */
+static void lies_loan_transaction_available_quantity_message(const LoanTransactionAvailableQuantityMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 0 + i] == record->issue_code[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 12 + i] == record->business_code[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 15 + i] == record->available_lending_quantity[i]); }
+  for (size_t i = 0; i < 19; i++) { assert(wire[at + 25 + i] == record->filler_19[i]); }
+  assert(wire[at + 44] == record->end_keyword);
+}
+
 /* what was read of Loan Transaction Available Quantity Message is what was written, byte for byte */
 static void equal_loan_transaction_available_quantity_message(const LoanTransactionAvailableQuantityMessage *read, const LoanTransactionAvailableQuantityMessage *written) {
   for (size_t i = 0; i < 12; i++) { assert(read->issue_code[i] == written->issue_code[i]); }
@@ -3394,6 +3941,7 @@ static void check_loan_transaction_available_quantity_message(void) {
 
   any_loan_transaction_available_quantity_message(&sent);
   assert(encode_loan_transaction_available_quantity_message(&sent, wire, 0) == 45);
+  lies_loan_transaction_available_quantity_message(&sent, wire, 0);
   assert(decode_loan_transaction_available_quantity_message(&got, wire, 0) == 45);
   equal_loan_transaction_available_quantity_message(&got, &sent);
 

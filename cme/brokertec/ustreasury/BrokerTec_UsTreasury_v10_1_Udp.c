@@ -2,11 +2,12 @@
 /*
  * CME Group Us Treasuries
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_binary_packet_header(BinaryPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Binary Packet Header lies on the wire at its own offset */
+static void lies_binary_packet_header(const BinaryPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->packet_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Binary Packet Header is what was written, byte for byte */
 static void equal_binary_packet_header(const BinaryPacketHeader *read, const BinaryPacketHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->packet_sequence_number[i] == written->packet_sequence_number[i]); }
@@ -107,6 +114,7 @@ static void check_binary_packet_header(void) {
 
   any_binary_packet_header(&sent);
   assert(encode_binary_packet_header(&sent, wire, 0) == 12);
+  lies_binary_packet_header(&sent, wire, 0);
   assert(decode_binary_packet_header(&got, wire, 0) == 12);
   equal_binary_packet_header(&got, &sent);
 
@@ -154,6 +162,14 @@ static size_t decode_simple_binary_header(SimpleBinaryHeader *record, const uint
   return at;
 }
 
+/* every field of Simple Binary Header lies on the wire at its own offset */
+static void lies_simple_binary_header(const SimpleBinaryHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+}
+
 /* what was read of Simple Binary Header is what was written, byte for byte */
 static void equal_simple_binary_header(const SimpleBinaryHeader *read, const SimpleBinaryHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -171,6 +187,7 @@ static void check_simple_binary_header(void) {
 
   any_simple_binary_header(&sent);
   assert(encode_simple_binary_header(&sent, wire, 0) == 8);
+  lies_simple_binary_header(&sent, wire, 0);
   assert(decode_simple_binary_header(&got, wire, 0) == 8);
   equal_simple_binary_header(&got, &sent);
 
@@ -210,6 +227,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_size[i]); }
+  lies_simple_binary_header(&record->simple_binary_header, wire, at + 2);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_size[i] == written->message_size[i]); }
@@ -225,6 +248,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 10);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 10);
   equal_message_header(&got, &sent);
 
@@ -264,6 +288,12 @@ static size_t decode_group_size(GroupSize *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Group Size lies on the wire at its own offset */
+static void lies_group_size(const GroupSize *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  assert(wire[at + 2] == record->num_in_group);
+}
+
 /* what was read of Group Size is what was written, byte for byte */
 static void equal_group_size(const GroupSize *read, const GroupSize *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -279,6 +309,7 @@ static void check_group_size(void) {
 
   any_group_size(&sent);
   assert(encode_group_size(&sent, wire, 0) == 3);
+  lies_group_size(&sent, wire, 0);
   assert(decode_group_size(&got, wire, 0) == 3);
   equal_group_size(&got, &sent);
 
@@ -318,6 +349,12 @@ static size_t decode_md_entry_px(MdEntryPx *record, const uint8_t *wire, size_t 
   return at;
 }
 
+/* every field of Md Entry Px lies on the wire at its own offset */
+static void lies_md_entry_px(const MdEntryPx *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->mantissa[i]); }
+  assert(wire[at + 8] == record->exponent);
+}
+
 /* what was read of Md Entry Px is what was written, byte for byte */
 static void equal_md_entry_px(const MdEntryPx *read, const MdEntryPx *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->mantissa[i] == written->mantissa[i]); }
@@ -333,6 +370,7 @@ static void check_md_entry_px(void) {
 
   any_md_entry_px(&sent);
   assert(encode_md_entry_px(&sent, wire, 0) == 9);
+  lies_md_entry_px(&sent, wire, 0);
   assert(decode_md_entry_px(&got, wire, 0) == 9);
   equal_md_entry_px(&got, &sent);
 
@@ -372,6 +410,12 @@ static size_t decode_coupon_rate(CouponRate *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Coupon Rate lies on the wire at its own offset */
+static void lies_coupon_rate(const CouponRate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->mantissa_32[i]); }
+  assert(wire[at + 4] == record->exponent);
+}
+
 /* what was read of Coupon Rate is what was written, byte for byte */
 static void equal_coupon_rate(const CouponRate *read, const CouponRate *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->mantissa_32[i] == written->mantissa_32[i]); }
@@ -387,6 +431,7 @@ static void check_coupon_rate(void) {
 
   any_coupon_rate(&sent);
   assert(encode_coupon_rate(&sent, wire, 0) == 5);
+  lies_coupon_rate(&sent, wire, 0);
   assert(decode_coupon_rate(&got, wire, 0) == 5);
   equal_coupon_rate(&got, &sent);
 

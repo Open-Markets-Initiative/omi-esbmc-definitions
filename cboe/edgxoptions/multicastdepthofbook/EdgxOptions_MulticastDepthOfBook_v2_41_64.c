@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Multicast Depth Of Book
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,7 @@
  * What this definition does not state, and the model does:
  *   - the dispatch that chooses a message by its type
  *   - a run filling what frames it
- *   - a field read in bits
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -99,6 +100,14 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->length[i]); }
+  assert(wire[at + 2] == record->message_count);
+  assert(wire[at + 3] == record->unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->length[i] == written->length[i]); }
@@ -116,6 +125,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 8);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 8);
   equal_packet_header(&got, &sent);
 
@@ -154,6 +164,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_length);
+  assert(wire[at + 1] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   assert(read->message_length == written->message_length);
@@ -169,6 +185,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 2);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 2);
   equal_message_header(&got, &sent);
 
@@ -204,6 +221,11 @@ static size_t decode_ox_time_message(OxTimeMessage *record, const uint8_t *wire,
   return at;
 }
 
+/* every field of Ox Time Message lies on the wire at its own offset */
+static void lies_ox_time_message(const OxTimeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time[i]); }
+}
+
 /* what was read of Ox Time Message is what was written, byte for byte */
 static void equal_ox_time_message(const OxTimeMessage *read, const OxTimeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time[i] == written->time[i]); }
@@ -218,6 +240,7 @@ static void check_ox_time_message(void) {
 
   any_ox_time_message(&sent);
   assert(encode_ox_time_message(&sent, wire, 0) == 4);
+  lies_ox_time_message(&sent, wire, 0);
   assert(decode_ox_time_message(&got, wire, 0) == 4);
   equal_ox_time_message(&got, &sent);
 
@@ -253,6 +276,11 @@ static size_t decode_ox_unit_clear_message(OxUnitClearMessage *record, const uin
   return at;
 }
 
+/* every field of Ox Unit Clear Message lies on the wire at its own offset */
+static void lies_ox_unit_clear_message(const OxUnitClearMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+}
+
 /* what was read of Ox Unit Clear Message is what was written, byte for byte */
 static void equal_ox_unit_clear_message(const OxUnitClearMessage *read, const OxUnitClearMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -267,6 +295,7 @@ static void check_ox_unit_clear_message(void) {
 
   any_ox_unit_clear_message(&sent);
   assert(encode_ox_unit_clear_message(&sent, wire, 0) == 4);
+  lies_ox_unit_clear_message(&sent, wire, 0);
   assert(decode_ox_unit_clear_message(&got, wire, 0) == 4);
   equal_ox_unit_clear_message(&got, &sent);
 
@@ -302,6 +331,11 @@ static size_t decode_ox_transaction_begin_message(OxTransactionBeginMessage *rec
   return at;
 }
 
+/* every field of Ox Transaction Begin Message lies on the wire at its own offset */
+static void lies_ox_transaction_begin_message(const OxTransactionBeginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+}
+
 /* what was read of Ox Transaction Begin Message is what was written, byte for byte */
 static void equal_ox_transaction_begin_message(const OxTransactionBeginMessage *read, const OxTransactionBeginMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -316,6 +350,7 @@ static void check_ox_transaction_begin_message(void) {
 
   any_ox_transaction_begin_message(&sent);
   assert(encode_ox_transaction_begin_message(&sent, wire, 0) == 4);
+  lies_ox_transaction_begin_message(&sent, wire, 0);
   assert(decode_ox_transaction_begin_message(&got, wire, 0) == 4);
   equal_ox_transaction_begin_message(&got, &sent);
 
@@ -351,6 +386,11 @@ static size_t decode_ox_transaction_end_message(OxTransactionEndMessage *record,
   return at;
 }
 
+/* every field of Ox Transaction End Message lies on the wire at its own offset */
+static void lies_ox_transaction_end_message(const OxTransactionEndMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+}
+
 /* what was read of Ox Transaction End Message is what was written, byte for byte */
 static void equal_ox_transaction_end_message(const OxTransactionEndMessage *read, const OxTransactionEndMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -365,6 +405,7 @@ static void check_ox_transaction_end_message(void) {
 
   any_ox_transaction_end_message(&sent);
   assert(encode_ox_transaction_end_message(&sent, wire, 0) == 4);
+  lies_ox_transaction_end_message(&sent, wire, 0);
   assert(decode_ox_transaction_end_message(&got, wire, 0) == 4);
   equal_ox_transaction_end_message(&got, &sent);
 
@@ -372,6 +413,303 @@ static void check_ox_transaction_end_message(void) {
   assert(decode_ox_transaction_end_message(&got, wire, 0) == 4);
   assert(encode_ox_transaction_end_message(&got, again, 0) == 4);
   for (size_t i = 0; i < 4; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ox Add Order Long Message: 32 bytes ------------------------------------- */
+
+/* An Add Order message represents a newly accepted visible order on the Cboe book */
+typedef struct {
+  uint8_t time_offset[4];    /* bytes 0 to 3 */
+  uint8_t order_id[8];       /* bytes 4 to 11 */
+  uint8_t side_indicator;    /* byte 12 */
+  uint8_t quantity_long[4];  /* bytes 13 to 16 */
+  uint8_t symbol[6];         /* bytes 17 to 22 */
+  uint8_t price_long[8];     /* bytes 23 to 30 */
+  uint8_t add_flags;         /* byte 31 */
+} OxAddOrderLongMessage;
+
+/* any Ox Add Order Long Message at all: every byte one the checker chooses */
+static void any_ox_add_order_long_message(OxAddOrderLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  record->side_indicator = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 6; i++) { record->symbol[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = arbitrary(); }
+  record->add_flags = arbitrary();
+}
+
+/* Ox Add Order Long Message to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_ox_add_order_long_message(const OxAddOrderLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  wire[at++] = record->side_indicator;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->quantity_long[i]; }
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->symbol[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_long[i]; }
+  wire[at++] = record->add_flags;
+
+  return at;
+}
+
+/* Ox Add Order Long Message off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_ox_add_order_long_message(OxAddOrderLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  record->side_indicator = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 6; i++) { record->symbol[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = wire[at++]; }
+  record->add_flags = wire[at++];
+
+  return at;
+}
+
+/* every field of Ox Add Order Long Message lies on the wire at its own offset */
+static void lies_ox_add_order_long_message(const OxAddOrderLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->quantity_long[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 17 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 23 + i] == record->price_long[i]); }
+  assert(wire[at + 31] == record->add_flags);
+}
+
+/* what was read of Ox Add Order Long Message is what was written, byte for byte */
+static void equal_ox_add_order_long_message(const OxAddOrderLongMessage *read, const OxAddOrderLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  assert(read->side_indicator == written->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(read->quantity_long[i] == written->quantity_long[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(read->symbol[i] == written->symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->price_long[i] == written->price_long[i]); }
+  assert(read->add_flags == written->add_flags);
+}
+
+/* Ox Add Order Long Message: written and read back, then read and written back */
+static void check_ox_add_order_long_message(void) {
+  OxAddOrderLongMessage sent;
+  OxAddOrderLongMessage got;
+  uint8_t wire[32];
+  uint8_t again[32];
+
+  any_ox_add_order_long_message(&sent);
+  assert(encode_ox_add_order_long_message(&sent, wire, 0) == 32);
+  lies_ox_add_order_long_message(&sent, wire, 0);
+  assert(decode_ox_add_order_long_message(&got, wire, 0) == 32);
+  equal_ox_add_order_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_ox_add_order_long_message(&got, wire, 0) == 32);
+  assert(encode_ox_add_order_long_message(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ox Add Order Short Message: 24 bytes ------------------------------------ */
+
+/* An Add Order message represents a newly accepted visible order on the Cboe book */
+typedef struct {
+  uint8_t time_offset[4];     /* bytes 0 to 3 */
+  uint8_t order_id[8];        /* bytes 4 to 11 */
+  uint8_t side_indicator;     /* byte 12 */
+  uint8_t quantity_short[2];  /* bytes 13 to 14 */
+  uint8_t symbol[6];          /* bytes 15 to 20 */
+  uint8_t price_short[2];     /* bytes 21 to 22 */
+  uint8_t add_flags;          /* byte 23 */
+} OxAddOrderShortMessage;
+
+/* any Ox Add Order Short Message at all: every byte one the checker chooses */
+static void any_ox_add_order_short_message(OxAddOrderShortMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  record->side_indicator = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->quantity_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 6; i++) { record->symbol[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = arbitrary(); }
+  record->add_flags = arbitrary();
+}
+
+/* Ox Add Order Short Message to the wire: 24 bytes from at, returning where the next byte goes */
+static size_t encode_ox_add_order_short_message(const OxAddOrderShortMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  wire[at++] = record->side_indicator;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->quantity_short[i]; }
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->symbol[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->price_short[i]; }
+  wire[at++] = record->add_flags;
+
+  return at;
+}
+
+/* Ox Add Order Short Message off the wire: 24 bytes from at, returning where the next byte lies */
+static size_t decode_ox_add_order_short_message(OxAddOrderShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  record->side_indicator = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->quantity_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 6; i++) { record->symbol[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = wire[at++]; }
+  record->add_flags = wire[at++];
+
+  return at;
+}
+
+/* every field of Ox Add Order Short Message lies on the wire at its own offset */
+static void lies_ox_add_order_short_message(const OxAddOrderShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 13 + i] == record->quantity_short[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 15 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 21 + i] == record->price_short[i]); }
+  assert(wire[at + 23] == record->add_flags);
+}
+
+/* what was read of Ox Add Order Short Message is what was written, byte for byte */
+static void equal_ox_add_order_short_message(const OxAddOrderShortMessage *read, const OxAddOrderShortMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  assert(read->side_indicator == written->side_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(read->quantity_short[i] == written->quantity_short[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(read->symbol[i] == written->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->price_short[i] == written->price_short[i]); }
+  assert(read->add_flags == written->add_flags);
+}
+
+/* Ox Add Order Short Message: written and read back, then read and written back */
+static void check_ox_add_order_short_message(void) {
+  OxAddOrderShortMessage sent;
+  OxAddOrderShortMessage got;
+  uint8_t wire[24];
+  uint8_t again[24];
+
+  any_ox_add_order_short_message(&sent);
+  assert(encode_ox_add_order_short_message(&sent, wire, 0) == 24);
+  lies_ox_add_order_short_message(&sent, wire, 0);
+  assert(decode_ox_add_order_short_message(&got, wire, 0) == 24);
+  equal_ox_add_order_short_message(&got, &sent);
+
+  for (size_t i = 0; i < 24; i++) { wire[i] = arbitrary(); }
+  assert(decode_ox_add_order_short_message(&got, wire, 0) == 24);
+  assert(encode_ox_add_order_short_message(&got, again, 0) == 24);
+  for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ox Add Order Expanded Message: 48 bytes --------------------------------- */
+
+/* An Add Order message represents a newly accepted visible order on the Cboe book. Expanded version accommodates larger symbol sizes possible through the ISRA plan. */
+typedef struct {
+  uint8_t time_offset[4];      /* bytes 0 to 3 */
+  uint8_t order_id[8];         /* bytes 4 to 11 */
+  uint8_t side_indicator;      /* byte 12 */
+  uint8_t quantity_long[4];    /* bytes 13 to 16 */
+  uint8_t expanded_symbol[8];  /* bytes 17 to 24 */
+  uint8_t price_long[8];       /* bytes 25 to 32 */
+  uint8_t add_flags;           /* byte 33 */
+  uint8_t participant_id[4];   /* bytes 34 to 37 */
+  uint8_t customer_indicator;  /* byte 38 */
+  uint8_t client_id[4];        /* bytes 39 to 42 */
+  uint8_t reserved_5[5];       /* bytes 43 to 47 */
+} OxAddOrderExpandedMessage;
+
+/* any Ox Add Order Expanded Message at all: every byte one the checker chooses */
+static void any_ox_add_order_expanded_message(OxAddOrderExpandedMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  record->side_indicator = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->expanded_symbol[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = arbitrary(); }
+  record->add_flags = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->participant_id[i] = arbitrary(); }
+  record->customer_indicator = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->client_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 5; i++) { record->reserved_5[i] = arbitrary(); }
+}
+
+/* Ox Add Order Expanded Message to the wire: 48 bytes from at, returning where the next byte goes */
+static size_t encode_ox_add_order_expanded_message(const OxAddOrderExpandedMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  wire[at++] = record->side_indicator;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->quantity_long[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->expanded_symbol[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_long[i]; }
+  wire[at++] = record->add_flags;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->participant_id[i]; }
+  wire[at++] = record->customer_indicator;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->client_id[i]; }
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->reserved_5[i]; }
+
+  return at;
+}
+
+/* Ox Add Order Expanded Message off the wire: 48 bytes from at, returning where the next byte lies */
+static size_t decode_ox_add_order_expanded_message(OxAddOrderExpandedMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  record->side_indicator = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->expanded_symbol[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = wire[at++]; }
+  record->add_flags = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->participant_id[i] = wire[at++]; }
+  record->customer_indicator = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->client_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 5; i++) { record->reserved_5[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Ox Add Order Expanded Message lies on the wire at its own offset */
+static void lies_ox_add_order_expanded_message(const OxAddOrderExpandedMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->quantity_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 17 + i] == record->expanded_symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 25 + i] == record->price_long[i]); }
+  assert(wire[at + 33] == record->add_flags);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 34 + i] == record->participant_id[i]); }
+  assert(wire[at + 38] == record->customer_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 39 + i] == record->client_id[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 43 + i] == record->reserved_5[i]); }
+}
+
+/* what was read of Ox Add Order Expanded Message is what was written, byte for byte */
+static void equal_ox_add_order_expanded_message(const OxAddOrderExpandedMessage *read, const OxAddOrderExpandedMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  assert(read->side_indicator == written->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(read->quantity_long[i] == written->quantity_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->expanded_symbol[i] == written->expanded_symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->price_long[i] == written->price_long[i]); }
+  assert(read->add_flags == written->add_flags);
+  for (size_t i = 0; i < 4; i++) { assert(read->participant_id[i] == written->participant_id[i]); }
+  assert(read->customer_indicator == written->customer_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(read->client_id[i] == written->client_id[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(read->reserved_5[i] == written->reserved_5[i]); }
+}
+
+/* Ox Add Order Expanded Message: written and read back, then read and written back */
+static void check_ox_add_order_expanded_message(void) {
+  OxAddOrderExpandedMessage sent;
+  OxAddOrderExpandedMessage got;
+  uint8_t wire[48];
+  uint8_t again[48];
+
+  any_ox_add_order_expanded_message(&sent);
+  assert(encode_ox_add_order_expanded_message(&sent, wire, 0) == 48);
+  lies_ox_add_order_expanded_message(&sent, wire, 0);
+  assert(decode_ox_add_order_expanded_message(&got, wire, 0) == 48);
+  equal_ox_add_order_expanded_message(&got, &sent);
+
+  for (size_t i = 0; i < 48; i++) { wire[i] = arbitrary(); }
+  assert(decode_ox_add_order_expanded_message(&got, wire, 0) == 48);
+  assert(encode_ox_add_order_expanded_message(&got, again, 0) == 48);
+  for (size_t i = 0; i < 48; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Ox Order Executed Message: 25 bytes ------------------------------------- */
@@ -416,6 +754,15 @@ static size_t decode_ox_order_executed_message(OxOrderExecutedMessage *record, c
   return at;
 }
 
+/* every field of Ox Order Executed Message lies on the wire at its own offset */
+static void lies_ox_order_executed_message(const OxOrderExecutedMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->executed_quantity[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->execution_id[i]); }
+  assert(wire[at + 24] == record->trade_condition);
+}
+
 /* what was read of Ox Order Executed Message is what was written, byte for byte */
 static void equal_ox_order_executed_message(const OxOrderExecutedMessage *read, const OxOrderExecutedMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -434,6 +781,7 @@ static void check_ox_order_executed_message(void) {
 
   any_ox_order_executed_message(&sent);
   assert(encode_ox_order_executed_message(&sent, wire, 0) == 25);
+  lies_ox_order_executed_message(&sent, wire, 0);
   assert(decode_ox_order_executed_message(&got, wire, 0) == 25);
   equal_ox_order_executed_message(&got, &sent);
 
@@ -493,6 +841,17 @@ static size_t decode_ox_order_executed_at_price_size_message(OxOrderExecutedAtPr
   return at;
 }
 
+/* every field of Ox Order Executed At Price Size Message lies on the wire at its own offset */
+static void lies_ox_order_executed_at_price_size_message(const OxOrderExecutedAtPriceSizeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->executed_quantity[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->remaining_quantity[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->execution_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->price_long[i]); }
+  assert(wire[at + 36] == record->trade_condition);
+}
+
 /* what was read of Ox Order Executed At Price Size Message is what was written, byte for byte */
 static void equal_ox_order_executed_at_price_size_message(const OxOrderExecutedAtPriceSizeMessage *read, const OxOrderExecutedAtPriceSizeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -513,6 +872,7 @@ static void check_ox_order_executed_at_price_size_message(void) {
 
   any_ox_order_executed_at_price_size_message(&sent);
   assert(encode_ox_order_executed_at_price_size_message(&sent, wire, 0) == 37);
+  lies_ox_order_executed_at_price_size_message(&sent, wire, 0);
   assert(decode_ox_order_executed_at_price_size_message(&got, wire, 0) == 37);
   equal_ox_order_executed_at_price_size_message(&got, &sent);
 
@@ -556,6 +916,13 @@ static size_t decode_ox_reduce_size_long_message(OxReduceSizeLongMessage *record
   return at;
 }
 
+/* every field of Ox Reduce Size Long Message lies on the wire at its own offset */
+static void lies_ox_reduce_size_long_message(const OxReduceSizeLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->canceled_quantity_long[i]); }
+}
+
 /* what was read of Ox Reduce Size Long Message is what was written, byte for byte */
 static void equal_ox_reduce_size_long_message(const OxReduceSizeLongMessage *read, const OxReduceSizeLongMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -572,6 +939,7 @@ static void check_ox_reduce_size_long_message(void) {
 
   any_ox_reduce_size_long_message(&sent);
   assert(encode_ox_reduce_size_long_message(&sent, wire, 0) == 16);
+  lies_ox_reduce_size_long_message(&sent, wire, 0);
   assert(decode_ox_reduce_size_long_message(&got, wire, 0) == 16);
   equal_ox_reduce_size_long_message(&got, &sent);
 
@@ -615,6 +983,13 @@ static size_t decode_ox_reduce_size_short_message(OxReduceSizeShortMessage *reco
   return at;
 }
 
+/* every field of Ox Reduce Size Short Message lies on the wire at its own offset */
+static void lies_ox_reduce_size_short_message(const OxReduceSizeShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->canceled_quantity_short[i]); }
+}
+
 /* what was read of Ox Reduce Size Short Message is what was written, byte for byte */
 static void equal_ox_reduce_size_short_message(const OxReduceSizeShortMessage *read, const OxReduceSizeShortMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -631,6 +1006,7 @@ static void check_ox_reduce_size_short_message(void) {
 
   any_ox_reduce_size_short_message(&sent);
   assert(encode_ox_reduce_size_short_message(&sent, wire, 0) == 14);
+  lies_ox_reduce_size_short_message(&sent, wire, 0);
   assert(decode_ox_reduce_size_short_message(&got, wire, 0) == 14);
   equal_ox_reduce_size_short_message(&got, &sent);
 
@@ -638,6 +1014,164 @@ static void check_ox_reduce_size_short_message(void) {
   assert(decode_ox_reduce_size_short_message(&got, wire, 0) == 14);
   assert(encode_ox_reduce_size_short_message(&got, again, 0) == 14);
   for (size_t i = 0; i < 14; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ox Modify Order Long Message: 25 bytes ---------------------------------- */
+
+/* The Modify Order message is sent whenever an open order is visibly modified. The Order Id refers to the Order Id of the original Add Order message. */
+typedef struct {
+  uint8_t time_offset[4];    /* bytes 0 to 3 */
+  uint8_t order_id[8];       /* bytes 4 to 11 */
+  uint8_t quantity_long[4];  /* bytes 12 to 15 */
+  uint8_t price_long[8];     /* bytes 16 to 23 */
+  uint8_t modify_flags;      /* byte 24 */
+} OxModifyOrderLongMessage;
+
+/* any Ox Modify Order Long Message at all: every byte one the checker chooses */
+static void any_ox_modify_order_long_message(OxModifyOrderLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = arbitrary(); }
+  record->modify_flags = arbitrary();
+}
+
+/* Ox Modify Order Long Message to the wire: 25 bytes from at, returning where the next byte goes */
+static size_t encode_ox_modify_order_long_message(const OxModifyOrderLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->quantity_long[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_long[i]; }
+  wire[at++] = record->modify_flags;
+
+  return at;
+}
+
+/* Ox Modify Order Long Message off the wire: 25 bytes from at, returning where the next byte lies */
+static size_t decode_ox_modify_order_long_message(OxModifyOrderLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->quantity_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = wire[at++]; }
+  record->modify_flags = wire[at++];
+
+  return at;
+}
+
+/* every field of Ox Modify Order Long Message lies on the wire at its own offset */
+static void lies_ox_modify_order_long_message(const OxModifyOrderLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->quantity_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->price_long[i]); }
+  assert(wire[at + 24] == record->modify_flags);
+}
+
+/* what was read of Ox Modify Order Long Message is what was written, byte for byte */
+static void equal_ox_modify_order_long_message(const OxModifyOrderLongMessage *read, const OxModifyOrderLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->quantity_long[i] == written->quantity_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->price_long[i] == written->price_long[i]); }
+  assert(read->modify_flags == written->modify_flags);
+}
+
+/* Ox Modify Order Long Message: written and read back, then read and written back */
+static void check_ox_modify_order_long_message(void) {
+  OxModifyOrderLongMessage sent;
+  OxModifyOrderLongMessage got;
+  uint8_t wire[25];
+  uint8_t again[25];
+
+  any_ox_modify_order_long_message(&sent);
+  assert(encode_ox_modify_order_long_message(&sent, wire, 0) == 25);
+  lies_ox_modify_order_long_message(&sent, wire, 0);
+  assert(decode_ox_modify_order_long_message(&got, wire, 0) == 25);
+  equal_ox_modify_order_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 25; i++) { wire[i] = arbitrary(); }
+  assert(decode_ox_modify_order_long_message(&got, wire, 0) == 25);
+  assert(encode_ox_modify_order_long_message(&got, again, 0) == 25);
+  for (size_t i = 0; i < 25; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Ox Modify Order Short Message: 17 bytes --------------------------------- */
+
+/* The Modify Order message is sent whenever an open order is visibly modified. The Order Id refers to the Order Id of the original Add Order message. */
+typedef struct {
+  uint8_t time_offset[4];     /* bytes 0 to 3 */
+  uint8_t order_id[8];        /* bytes 4 to 11 */
+  uint8_t quantity_short[2];  /* bytes 12 to 13 */
+  uint8_t price_short[2];     /* bytes 14 to 15 */
+  uint8_t modify_flags;       /* byte 16 */
+} OxModifyOrderShortMessage;
+
+/* any Ox Modify Order Short Message at all: every byte one the checker chooses */
+static void any_ox_modify_order_short_message(OxModifyOrderShortMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->quantity_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = arbitrary(); }
+  record->modify_flags = arbitrary();
+}
+
+/* Ox Modify Order Short Message to the wire: 17 bytes from at, returning where the next byte goes */
+static size_t encode_ox_modify_order_short_message(const OxModifyOrderShortMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->time_offset[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->quantity_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->price_short[i]; }
+  wire[at++] = record->modify_flags;
+
+  return at;
+}
+
+/* Ox Modify Order Short Message off the wire: 17 bytes from at, returning where the next byte lies */
+static size_t decode_ox_modify_order_short_message(OxModifyOrderShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->time_offset[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->quantity_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = wire[at++]; }
+  record->modify_flags = wire[at++];
+
+  return at;
+}
+
+/* every field of Ox Modify Order Short Message lies on the wire at its own offset */
+static void lies_ox_modify_order_short_message(const OxModifyOrderShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->quantity_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->price_short[i]); }
+  assert(wire[at + 16] == record->modify_flags);
+}
+
+/* what was read of Ox Modify Order Short Message is what was written, byte for byte */
+static void equal_ox_modify_order_short_message(const OxModifyOrderShortMessage *read, const OxModifyOrderShortMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->quantity_short[i] == written->quantity_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->price_short[i] == written->price_short[i]); }
+  assert(read->modify_flags == written->modify_flags);
+}
+
+/* Ox Modify Order Short Message: written and read back, then read and written back */
+static void check_ox_modify_order_short_message(void) {
+  OxModifyOrderShortMessage sent;
+  OxModifyOrderShortMessage got;
+  uint8_t wire[17];
+  uint8_t again[17];
+
+  any_ox_modify_order_short_message(&sent);
+  assert(encode_ox_modify_order_short_message(&sent, wire, 0) == 17);
+  lies_ox_modify_order_short_message(&sent, wire, 0);
+  assert(decode_ox_modify_order_short_message(&got, wire, 0) == 17);
+  equal_ox_modify_order_short_message(&got, &sent);
+
+  for (size_t i = 0; i < 17; i++) { wire[i] = arbitrary(); }
+  assert(decode_ox_modify_order_short_message(&got, wire, 0) == 17);
+  assert(encode_ox_modify_order_short_message(&got, again, 0) == 17);
+  for (size_t i = 0; i < 17; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Ox Delete Order Message: 12 bytes --------------------------------------- */
@@ -670,6 +1204,12 @@ static size_t decode_ox_delete_order_message(OxDeleteOrderMessage *record, const
   return at;
 }
 
+/* every field of Ox Delete Order Message lies on the wire at its own offset */
+static void lies_ox_delete_order_message(const OxDeleteOrderMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+}
+
 /* what was read of Ox Delete Order Message is what was written, byte for byte */
 static void equal_ox_delete_order_message(const OxDeleteOrderMessage *read, const OxDeleteOrderMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -685,6 +1225,7 @@ static void check_ox_delete_order_message(void) {
 
   any_ox_delete_order_message(&sent);
   assert(encode_ox_delete_order_message(&sent, wire, 0) == 12);
+  lies_ox_delete_order_message(&sent, wire, 0);
   assert(decode_ox_delete_order_message(&got, wire, 0) == 12);
   equal_ox_delete_order_message(&got, &sent);
 
@@ -748,6 +1289,18 @@ static size_t decode_ox_trade_long_message(OxTradeLongMessage *record, const uin
   return at;
 }
 
+/* every field of Ox Trade Long Message lies on the wire at its own offset */
+static void lies_ox_trade_long_message(const OxTradeLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->quantity_long[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 17 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 23 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 31 + i] == record->execution_id[i]); }
+  assert(wire[at + 39] == record->trade_condition);
+}
+
 /* what was read of Ox Trade Long Message is what was written, byte for byte */
 static void equal_ox_trade_long_message(const OxTradeLongMessage *read, const OxTradeLongMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -769,6 +1322,7 @@ static void check_ox_trade_long_message(void) {
 
   any_ox_trade_long_message(&sent);
   assert(encode_ox_trade_long_message(&sent, wire, 0) == 40);
+  lies_ox_trade_long_message(&sent, wire, 0);
   assert(decode_ox_trade_long_message(&got, wire, 0) == 40);
   equal_ox_trade_long_message(&got, &sent);
 
@@ -832,6 +1386,18 @@ static size_t decode_ox_trade_short_message(OxTradeShortMessage *record, const u
   return at;
 }
 
+/* every field of Ox Trade Short Message lies on the wire at its own offset */
+static void lies_ox_trade_short_message(const OxTradeShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 13 + i] == record->quantity_short[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 15 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 21 + i] == record->price_short[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 23 + i] == record->execution_id[i]); }
+  assert(wire[at + 31] == record->trade_condition);
+}
+
 /* what was read of Ox Trade Short Message is what was written, byte for byte */
 static void equal_ox_trade_short_message(const OxTradeShortMessage *read, const OxTradeShortMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -853,6 +1419,7 @@ static void check_ox_trade_short_message(void) {
 
   any_ox_trade_short_message(&sent);
   assert(encode_ox_trade_short_message(&sent, wire, 0) == 32);
+  lies_ox_trade_short_message(&sent, wire, 0);
   assert(decode_ox_trade_short_message(&got, wire, 0) == 32);
   equal_ox_trade_short_message(&got, &sent);
 
@@ -916,6 +1483,18 @@ static size_t decode_ox_trade_expanded_message(OxTradeExpandedMessage *record, c
   return at;
 }
 
+/* every field of Ox Trade Expanded Message lies on the wire at its own offset */
+static void lies_ox_trade_expanded_message(const OxTradeExpandedMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  assert(wire[at + 12] == record->side_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->quantity_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 17 + i] == record->expanded_symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 25 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 33 + i] == record->execution_id[i]); }
+  assert(wire[at + 41] == record->trade_condition);
+}
+
 /* what was read of Ox Trade Expanded Message is what was written, byte for byte */
 static void equal_ox_trade_expanded_message(const OxTradeExpandedMessage *read, const OxTradeExpandedMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -937,6 +1516,7 @@ static void check_ox_trade_expanded_message(void) {
 
   any_ox_trade_expanded_message(&sent);
   assert(encode_ox_trade_expanded_message(&sent, wire, 0) == 42);
+  lies_ox_trade_expanded_message(&sent, wire, 0);
   assert(decode_ox_trade_expanded_message(&got, wire, 0) == 42);
   equal_ox_trade_expanded_message(&got, &sent);
 
@@ -976,6 +1556,12 @@ static size_t decode_ox_trade_break_message(OxTradeBreakMessage *record, const u
   return at;
 }
 
+/* every field of Ox Trade Break Message lies on the wire at its own offset */
+static void lies_ox_trade_break_message(const OxTradeBreakMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->execution_id[i]); }
+}
+
 /* what was read of Ox Trade Break Message is what was written, byte for byte */
 static void equal_ox_trade_break_message(const OxTradeBreakMessage *read, const OxTradeBreakMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -991,6 +1577,7 @@ static void check_ox_trade_break_message(void) {
 
   any_ox_trade_break_message(&sent);
   assert(encode_ox_trade_break_message(&sent, wire, 0) == 12);
+  lies_ox_trade_break_message(&sent, wire, 0);
   assert(decode_ox_trade_break_message(&got, wire, 0) == 12);
   equal_ox_trade_break_message(&got, &sent);
 
@@ -1026,6 +1613,11 @@ static size_t decode_ox_end_of_session(OxEndOfSession *record, const uint8_t *wi
   return at;
 }
 
+/* every field of Ox End Of Session lies on the wire at its own offset */
+static void lies_ox_end_of_session(const OxEndOfSession *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+}
+
 /* what was read of Ox End Of Session is what was written, byte for byte */
 static void equal_ox_end_of_session(const OxEndOfSession *read, const OxEndOfSession *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1040,6 +1632,7 @@ static void check_ox_end_of_session(void) {
 
   any_ox_end_of_session(&sent);
   assert(encode_ox_end_of_session(&sent, wire, 0) == 4);
+  lies_ox_end_of_session(&sent, wire, 0);
   assert(decode_ox_end_of_session(&got, wire, 0) == 4);
   equal_ox_end_of_session(&got, &sent);
 
@@ -1087,6 +1680,14 @@ static size_t decode_ox_symbol_mapping_message(OxSymbolMappingMessage *record, c
   return at;
 }
 
+/* every field of Ox Symbol Mapping Message lies on the wire at its own offset */
+static void lies_ox_symbol_mapping_message(const OxSymbolMappingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->feed_symbol[i]); }
+  for (size_t i = 0; i < 21; i++) { assert(wire[at + 6 + i] == record->osi_symbol[i]); }
+  assert(wire[at + 27] == record->symbol_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->underlying[i]); }
+}
+
 /* what was read of Ox Symbol Mapping Message is what was written, byte for byte */
 static void equal_ox_symbol_mapping_message(const OxSymbolMappingMessage *read, const OxSymbolMappingMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->feed_symbol[i] == written->feed_symbol[i]); }
@@ -1104,6 +1705,7 @@ static void check_ox_symbol_mapping_message(void) {
 
   any_ox_symbol_mapping_message(&sent);
   assert(encode_ox_symbol_mapping_message(&sent, wire, 0) == 36);
+  lies_ox_symbol_mapping_message(&sent, wire, 0);
   assert(decode_ox_symbol_mapping_message(&got, wire, 0) == 36);
   equal_ox_symbol_mapping_message(&got, &sent);
 
@@ -1163,6 +1765,17 @@ static size_t decode_ox_trading_status_message(OxTradingStatusMessage *record, c
   return at;
 }
 
+/* every field of Ox Trading Status Message lies on the wire at its own offset */
+static void lies_ox_trading_status_message(const OxTradingStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->reserved_2[i]); }
+  assert(wire[at + 12] == record->trading_status);
+  assert(wire[at + 13] == record->reserved_1);
+  assert(wire[at + 14] == record->gth_trading_status);
+  assert(wire[at + 15] == record->second_reserved_1);
+}
+
 /* what was read of Ox Trading Status Message is what was written, byte for byte */
 static void equal_ox_trading_status_message(const OxTradingStatusMessage *read, const OxTradingStatusMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1183,6 +1796,7 @@ static void check_ox_trading_status_message(void) {
 
   any_ox_trading_status_message(&sent);
   assert(encode_ox_trading_status_message(&sent, wire, 0) == 16);
+  lies_ox_trading_status_message(&sent, wire, 0);
   assert(decode_ox_trading_status_message(&got, wire, 0) == 16);
   equal_ox_trading_status_message(&got, &sent);
 
@@ -1230,6 +1844,14 @@ static size_t decode_ox_width_update_message(OxWidthUpdateMessage *record, const
   return at;
 }
 
+/* every field of Ox Width Update Message lies on the wire at its own offset */
+static void lies_ox_width_update_message(const OxWidthUpdateMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->underlying[i]); }
+  assert(wire[at + 12] == record->width_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->multiplier[i]); }
+}
+
 /* what was read of Ox Width Update Message is what was written, byte for byte */
 static void equal_ox_width_update_message(const OxWidthUpdateMessage *read, const OxWidthUpdateMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1247,6 +1869,7 @@ static void check_ox_width_update_message(void) {
 
   any_ox_width_update_message(&sent);
   assert(encode_ox_width_update_message(&sent, wire, 0) == 17);
+  lies_ox_width_update_message(&sent, wire, 0);
   assert(decode_ox_width_update_message(&got, wire, 0) == 17);
   equal_ox_width_update_message(&got, &sent);
 
@@ -1322,6 +1945,21 @@ static size_t decode_ox_options_auction_update_message(OxOptionsAuctionUpdateMes
   return at;
 }
 
+/* every field of Ox Options Auction Update Message lies on the wire at its own offset */
+static void lies_ox_options_auction_update_message(const OxOptionsAuctionUpdateMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->expanded_symbol[i]); }
+  assert(wire[at + 12] == record->auction_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->reference_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->buy_contracts[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->sell_contracts[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->indicative_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->auction_only_price[i]); }
+  assert(wire[at + 45] == record->opening_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 46 + i] == record->composite_market_bid_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 54 + i] == record->composite_market_offer_price[i]); }
+}
+
 /* what was read of Ox Options Auction Update Message is what was written, byte for byte */
 static void equal_ox_options_auction_update_message(const OxOptionsAuctionUpdateMessage *read, const OxOptionsAuctionUpdateMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1346,6 +1984,7 @@ static void check_ox_options_auction_update_message(void) {
 
   any_ox_options_auction_update_message(&sent);
   assert(encode_ox_options_auction_update_message(&sent, wire, 0) == 62);
+  lies_ox_options_auction_update_message(&sent, wire, 0);
   assert(decode_ox_options_auction_update_message(&got, wire, 0) == 62);
   equal_ox_options_auction_update_message(&got, &sent);
 
@@ -1397,6 +2036,15 @@ static size_t decode_ox_auction_summary_message(OxAuctionSummaryMessage *record,
   return at;
 }
 
+/* every field of Ox Auction Summary Message lies on the wire at its own offset */
+static void lies_ox_auction_summary_message(const OxAuctionSummaryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->stock_symbol[i]); }
+  assert(wire[at + 12] == record->auction_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->shares_contracts[i]); }
+}
+
 /* what was read of Ox Auction Summary Message is what was written, byte for byte */
 static void equal_ox_auction_summary_message(const OxAuctionSummaryMessage *read, const OxAuctionSummaryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1415,6 +2063,7 @@ static void check_ox_auction_summary_message(void) {
 
   any_ox_auction_summary_message(&sent);
   assert(encode_ox_auction_summary_message(&sent, wire, 0) == 25);
+  lies_ox_auction_summary_message(&sent, wire, 0);
   assert(decode_ox_auction_summary_message(&got, wire, 0) == 25);
   equal_ox_auction_summary_message(&got, &sent);
 
@@ -1490,6 +2139,21 @@ static size_t decode_ox_auction_notification_message(OxAuctionNotificationMessag
   return at;
 }
 
+/* every field of Ox Auction Notification Message lies on the wire at its own offset */
+static void lies_ox_auction_notification_message(const OxAuctionNotificationMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->auction_id[i]); }
+  assert(wire[at + 18] == record->auction_type);
+  assert(wire[at + 19] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->contracts[i]); }
+  assert(wire[at + 32] == record->customer_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 33 + i] == record->participant_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 37 + i] == record->auction_end_offset[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 41 + i] == record->client_id[i]); }
+}
+
 /* what was read of Ox Auction Notification Message is what was written, byte for byte */
 static void equal_ox_auction_notification_message(const OxAuctionNotificationMessage *read, const OxAuctionNotificationMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1514,6 +2178,7 @@ static void check_ox_auction_notification_message(void) {
 
   any_ox_auction_notification_message(&sent);
   assert(encode_ox_auction_notification_message(&sent, wire, 0) == 45);
+  lies_ox_auction_notification_message(&sent, wire, 0);
   assert(decode_ox_auction_notification_message(&got, wire, 0) == 45);
   equal_ox_auction_notification_message(&got, &sent);
 
@@ -1553,6 +2218,12 @@ static size_t decode_ox_auction_cancel_message(OxAuctionCancelMessage *record, c
   return at;
 }
 
+/* every field of Ox Auction Cancel Message lies on the wire at its own offset */
+static void lies_ox_auction_cancel_message(const OxAuctionCancelMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->auction_id[i]); }
+}
+
 /* what was read of Ox Auction Cancel Message is what was written, byte for byte */
 static void equal_ox_auction_cancel_message(const OxAuctionCancelMessage *read, const OxAuctionCancelMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1568,6 +2239,7 @@ static void check_ox_auction_cancel_message(void) {
 
   any_ox_auction_cancel_message(&sent);
   assert(encode_ox_auction_cancel_message(&sent, wire, 0) == 12);
+  lies_ox_auction_cancel_message(&sent, wire, 0);
   assert(decode_ox_auction_cancel_message(&got, wire, 0) == 12);
   equal_ox_auction_cancel_message(&got, &sent);
 
@@ -1619,6 +2291,15 @@ static size_t decode_ox_auction_trade_message(OxAuctionTradeMessage *record, con
   return at;
 }
 
+/* every field of Ox Auction Trade Message lies on the wire at its own offset */
+static void lies_ox_auction_trade_message(const OxAuctionTradeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->execution_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->contracts[i]); }
+}
+
 /* what was read of Ox Auction Trade Message is what was written, byte for byte */
 static void equal_ox_auction_trade_message(const OxAuctionTradeMessage *read, const OxAuctionTradeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1637,6 +2318,7 @@ static void check_ox_auction_trade_message(void) {
 
   any_ox_auction_trade_message(&sent);
   assert(encode_ox_auction_trade_message(&sent, wire, 0) == 32);
+  lies_ox_auction_trade_message(&sent, wire, 0);
   assert(decode_ox_auction_trade_message(&got, wire, 0) == 32);
   equal_ox_auction_trade_message(&got, &sent);
 
@@ -1684,6 +2366,14 @@ static size_t decode_ox_soq_strike_range_update_message(OxSoqStrikeRangeUpdateMe
   return at;
 }
 
+/* every field of Ox Soq Strike Range Update Message lies on the wire at its own offset */
+static void lies_ox_soq_strike_range_update_message(const OxSoqStrikeRangeUpdateMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->time_offset[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 4 + i] == record->soq_identifier[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->lower_strike_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->upper_strike_price[i]); }
+}
+
 /* what was read of Ox Soq Strike Range Update Message is what was written, byte for byte */
 static void equal_ox_soq_strike_range_update_message(const OxSoqStrikeRangeUpdateMessage *read, const OxSoqStrikeRangeUpdateMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->time_offset[i] == written->time_offset[i]); }
@@ -1701,6 +2391,7 @@ static void check_ox_soq_strike_range_update_message(void) {
 
   any_ox_soq_strike_range_update_message(&sent);
   assert(encode_ox_soq_strike_range_update_message(&sent, wire, 0) == 40);
+  lies_ox_soq_strike_range_update_message(&sent, wire, 0);
   assert(decode_ox_soq_strike_range_update_message(&got, wire, 0) == 40);
   equal_ox_soq_strike_range_update_message(&got, &sent);
 
@@ -1752,6 +2443,15 @@ static size_t decode_ox_constituent_symbol_mapping_message(OxConstituentSymbolMa
   return at;
 }
 
+/* every field of Ox Constituent Symbol Mapping Message lies on the wire at its own offset */
+static void lies_ox_constituent_symbol_mapping_message(const OxConstituentSymbolMappingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->feed_symbol[i]); }
+  for (size_t i = 0; i < 21; i++) { assert(wire[at + 6 + i] == record->osi_symbol[i]); }
+  assert(wire[at + 27] == record->symbol_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->underlying[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 36 + i] == record->soq_identifier[i]); }
+}
+
 /* what was read of Ox Constituent Symbol Mapping Message is what was written, byte for byte */
 static void equal_ox_constituent_symbol_mapping_message(const OxConstituentSymbolMappingMessage *read, const OxConstituentSymbolMappingMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->feed_symbol[i] == written->feed_symbol[i]); }
@@ -1770,6 +2470,7 @@ static void check_ox_constituent_symbol_mapping_message(void) {
 
   any_ox_constituent_symbol_mapping_message(&sent);
   assert(encode_ox_constituent_symbol_mapping_message(&sent, wire, 0) == 56);
+  lies_ox_constituent_symbol_mapping_message(&sent, wire, 0);
   assert(decode_ox_constituent_symbol_mapping_message(&got, wire, 0) == 56);
   equal_ox_constituent_symbol_mapping_message(&got, &sent);
 
@@ -1789,10 +2490,15 @@ static void checks(void) {
   check_ox_unit_clear_message();
   check_ox_transaction_begin_message();
   check_ox_transaction_end_message();
+  check_ox_add_order_long_message();
+  check_ox_add_order_short_message();
+  check_ox_add_order_expanded_message();
   check_ox_order_executed_message();
   check_ox_order_executed_at_price_size_message();
   check_ox_reduce_size_long_message();
   check_ox_reduce_size_short_message();
+  check_ox_modify_order_long_message();
+  check_ox_modify_order_short_message();
   check_ox_delete_order_message();
   check_ox_trade_long_message();
   check_ox_trade_short_message();

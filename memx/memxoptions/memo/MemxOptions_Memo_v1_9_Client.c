@@ -2,11 +2,12 @@
 /*
  * The Members Exchange Members Orders
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -22,9 +23,9 @@
  *   - a Reassemble rule
  *   - a length prefix framing what follows
  *   - the dispatch that chooses a message by its type
- *   - a field read in bits
  *   - a block whose stated length holds more than its fields
  *   - a run counted by a field
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -95,6 +96,12 @@ static size_t decode_common_header(CommonHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Common Header lies on the wire at its own offset */
+static void lies_common_header(const CommonHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->message_length[i]); }
+}
+
 /* what was read of Common Header is what was written, byte for byte */
 static void equal_common_header(const CommonHeader *read, const CommonHeader *written) {
   assert(read->message_type == written->message_type);
@@ -110,6 +117,7 @@ static void check_common_header(void) {
 
   any_common_header(&sent);
   assert(encode_common_header(&sent, wire, 0) == 3);
+  lies_common_header(&sent, wire, 0);
   assert(decode_common_header(&got, wire, 0) == 3);
   equal_common_header(&got, &sent);
 
@@ -153,6 +161,13 @@ static size_t decode_replay_request_message(ReplayRequestMessage *record, const 
   return at;
 }
 
+/* every field of Replay Request Message lies on the wire at its own offset */
+static void lies_replay_request_message(const ReplayRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->count[i]); }
+}
+
 /* what was read of Replay Request Message is what was written, byte for byte */
 static void equal_replay_request_message(const ReplayRequestMessage *read, const ReplayRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -169,6 +184,7 @@ static void check_replay_request_message(void) {
 
   any_replay_request_message(&sent);
   assert(encode_replay_request_message(&sent, wire, 0) == 20);
+  lies_replay_request_message(&sent, wire, 0);
   assert(decode_replay_request_message(&got, wire, 0) == 20);
   equal_replay_request_message(&got, &sent);
 
@@ -204,6 +220,11 @@ static size_t decode_replay_all_request_message(ReplayAllRequestMessage *record,
   return at;
 }
 
+/* every field of Replay All Request Message lies on the wire at its own offset */
+static void lies_replay_all_request_message(const ReplayAllRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+}
+
 /* what was read of Replay All Request Message is what was written, byte for byte */
 static void equal_replay_all_request_message(const ReplayAllRequestMessage *read, const ReplayAllRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -218,6 +239,7 @@ static void check_replay_all_request_message(void) {
 
   any_replay_all_request_message(&sent);
   assert(encode_replay_all_request_message(&sent, wire, 0) == 8);
+  lies_replay_all_request_message(&sent, wire, 0);
   assert(decode_replay_all_request_message(&got, wire, 0) == 8);
   equal_replay_all_request_message(&got, &sent);
 
@@ -257,6 +279,12 @@ static size_t decode_stream_request_message(StreamRequestMessage *record, const 
   return at;
 }
 
+/* every field of Stream Request Message lies on the wire at its own offset */
+static void lies_stream_request_message(const StreamRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of Stream Request Message is what was written, byte for byte */
 static void equal_stream_request_message(const StreamRequestMessage *read, const StreamRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -272,6 +300,7 @@ static void check_stream_request_message(void) {
 
   any_stream_request_message(&sent);
   assert(encode_stream_request_message(&sent, wire, 0) == 16);
+  lies_stream_request_message(&sent, wire, 0);
   assert(decode_stream_request_message(&got, wire, 0) == 16);
   equal_stream_request_message(&got, &sent);
 
@@ -323,6 +352,15 @@ static size_t decode_sbe_header(SbeHeader *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Sbe Header lies on the wire at its own offset */
+static void lies_sbe_header(const SbeHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  assert(wire[at + 2] == record->template_id);
+  assert(wire[at + 3] == record->schema_id);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->version[i]); }
+  assert(wire[at + 6] == record->num_groups);
+}
+
 /* what was read of Sbe Header is what was written, byte for byte */
 static void equal_sbe_header(const SbeHeader *read, const SbeHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -341,6 +379,7 @@ static void check_sbe_header(void) {
 
   any_sbe_header(&sent);
   assert(encode_sbe_header(&sent, wire, 0) == 7);
+  lies_sbe_header(&sent, wire, 0);
   assert(decode_sbe_header(&got, wire, 0) == 7);
   equal_sbe_header(&got, &sent);
 
@@ -380,6 +419,12 @@ static size_t decode_repeating_group_dimensions(RepeatingGroupDimensions *record
   return at;
 }
 
+/* every field of Repeating Group Dimensions lies on the wire at its own offset */
+static void lies_repeating_group_dimensions(const RepeatingGroupDimensions *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->block_length_short);
+  assert(wire[at + 1] == record->num_in_group);
+}
+
 /* what was read of Repeating Group Dimensions is what was written, byte for byte */
 static void equal_repeating_group_dimensions(const RepeatingGroupDimensions *read, const RepeatingGroupDimensions *written) {
   assert(read->block_length_short == written->block_length_short);
@@ -395,6 +440,7 @@ static void check_repeating_group_dimensions(void) {
 
   any_repeating_group_dimensions(&sent);
   assert(encode_repeating_group_dimensions(&sent, wire, 0) == 2);
+  lies_repeating_group_dimensions(&sent, wire, 0);
   assert(decode_repeating_group_dimensions(&got, wire, 0) == 2);
   equal_repeating_group_dimensions(&got, &sent);
 
@@ -466,6 +512,20 @@ static size_t decode_order_cancel_replace_request_message(OrderCancelReplaceRequ
   return at;
 }
 
+/* every field of Order Cancel Replace Request Message lies on the wire at its own offset */
+static void lies_order_cancel_replace_request_message(const OrderCancelReplaceRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->order_id_optional[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 16 + i] == record->cl_ord_id[i]); }
+  assert(wire[at + 36] == record->list_seq_no);
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 37 + i] == record->orig_cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 57 + i] == record->security_id[i]); }
+  assert(wire[at + 65] == record->side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 66 + i] == record->order_qty[i]); }
+  assert(wire[at + 70] == record->ord_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 71 + i] == record->price_optional[i]); }
+}
+
 /* what was read of Order Cancel Replace Request Message is what was written, byte for byte */
 static void equal_order_cancel_replace_request_message(const OrderCancelReplaceRequestMessage *read, const OrderCancelReplaceRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -489,6 +549,7 @@ static void check_order_cancel_replace_request_message(void) {
 
   any_order_cancel_replace_request_message(&sent);
   assert(encode_order_cancel_replace_request_message(&sent, wire, 0) == 79);
+  lies_order_cancel_replace_request_message(&sent, wire, 0);
   assert(decode_order_cancel_replace_request_message(&got, wire, 0) == 79);
   equal_order_cancel_replace_request_message(&got, &sent);
 
@@ -548,6 +609,17 @@ static size_t decode_order_cancel_request_message(OrderCancelRequestMessage *rec
   return at;
 }
 
+/* every field of Order Cancel Request Message lies on the wire at its own offset */
+static void lies_order_cancel_request_message(const OrderCancelRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->order_id_optional[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 16 + i] == record->cl_ord_id[i]); }
+  assert(wire[at + 36] == record->list_seq_no);
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 37 + i] == record->orig_cl_ord_id_optional[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 57 + i] == record->security_id[i]); }
+  assert(wire[at + 65] == record->side_optional);
+}
+
 /* what was read of Order Cancel Request Message is what was written, byte for byte */
 static void equal_order_cancel_request_message(const OrderCancelRequestMessage *read, const OrderCancelRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -568,6 +640,7 @@ static void check_order_cancel_request_message(void) {
 
   any_order_cancel_request_message(&sent);
   assert(encode_order_cancel_request_message(&sent, wire, 0) == 66);
+  lies_order_cancel_request_message(&sent, wire, 0);
   assert(decode_order_cancel_request_message(&got, wire, 0) == 66);
   equal_order_cancel_request_message(&got, &sent);
 
@@ -575,6 +648,103 @@ static void check_order_cancel_request_message(void) {
   assert(decode_order_cancel_request_message(&got, wire, 0) == 66);
   assert(encode_order_cancel_request_message(&got, again, 0) == 66);
   for (size_t i = 0; i < 66; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Mass Cancel Request Message: 50 bytes ----------------------------------- */
+
+/* MassCancelRequestMessage */
+typedef struct {
+  uint8_t sending_time[8];                  /* bytes 0 to 7 */
+  uint8_t cl_ord_id[20];                    /* bytes 8 to 27 */
+  uint8_t efid_optional[4];                 /* bytes 28 to 31 */
+  uint8_t underlying_or_series;             /* byte 32 */
+  uint8_t underlier[6];                     /* bytes 33 to 38 */
+  uint8_t options_security_id_optional[8];  /* bytes 39 to 46 */
+  uint8_t cancel_group_id[2];               /* bytes 47 to 48 */
+  uint8_t mass_cancel_inst;                 /* byte 49 */
+} MassCancelRequestMessage;
+
+/* any Mass Cancel Request Message at all: every byte one the checker chooses */
+static void any_mass_cancel_request_message(MassCancelRequestMessage *record) {
+  for (size_t i = 0; i < 8; i++) { record->sending_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 20; i++) { record->cl_ord_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->efid_optional[i] = arbitrary(); }
+  record->underlying_or_series = arbitrary();
+  for (size_t i = 0; i < 6; i++) { record->underlier[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->options_security_id_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->cancel_group_id[i] = arbitrary(); }
+  record->mass_cancel_inst = arbitrary();
+}
+
+/* Mass Cancel Request Message to the wire: 50 bytes from at, returning where the next byte goes */
+static size_t encode_mass_cancel_request_message(const MassCancelRequestMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->sending_time[i]; }
+  for (size_t i = 0; i < 20; i++) { wire[at++] = record->cl_ord_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->efid_optional[i]; }
+  wire[at++] = record->underlying_or_series;
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->underlier[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->options_security_id_optional[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->cancel_group_id[i]; }
+  wire[at++] = record->mass_cancel_inst;
+
+  return at;
+}
+
+/* Mass Cancel Request Message off the wire: 50 bytes from at, returning where the next byte lies */
+static size_t decode_mass_cancel_request_message(MassCancelRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { record->sending_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 20; i++) { record->cl_ord_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->efid_optional[i] = wire[at++]; }
+  record->underlying_or_series = wire[at++];
+  for (size_t i = 0; i < 6; i++) { record->underlier[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->options_security_id_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->cancel_group_id[i] = wire[at++]; }
+  record->mass_cancel_inst = wire[at++];
+
+  return at;
+}
+
+/* every field of Mass Cancel Request Message lies on the wire at its own offset */
+static void lies_mass_cancel_request_message(const MassCancelRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->efid_optional[i]); }
+  assert(wire[at + 32] == record->underlying_or_series);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 33 + i] == record->underlier[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 39 + i] == record->options_security_id_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 47 + i] == record->cancel_group_id[i]); }
+  assert(wire[at + 49] == record->mass_cancel_inst);
+}
+
+/* what was read of Mass Cancel Request Message is what was written, byte for byte */
+static void equal_mass_cancel_request_message(const MassCancelRequestMessage *read, const MassCancelRequestMessage *written) {
+  for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->efid_optional[i] == written->efid_optional[i]); }
+  assert(read->underlying_or_series == written->underlying_or_series);
+  for (size_t i = 0; i < 6; i++) { assert(read->underlier[i] == written->underlier[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->options_security_id_optional[i] == written->options_security_id_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->cancel_group_id[i] == written->cancel_group_id[i]); }
+  assert(read->mass_cancel_inst == written->mass_cancel_inst);
+}
+
+/* Mass Cancel Request Message: written and read back, then read and written back */
+static void check_mass_cancel_request_message(void) {
+  MassCancelRequestMessage sent;
+  MassCancelRequestMessage got;
+  uint8_t wire[50];
+  uint8_t again[50];
+
+  any_mass_cancel_request_message(&sent);
+  assert(encode_mass_cancel_request_message(&sent, wire, 0) == 50);
+  lies_mass_cancel_request_message(&sent, wire, 0);
+  assert(decode_mass_cancel_request_message(&got, wire, 0) == 50);
+  equal_mass_cancel_request_message(&got, &sent);
+
+  for (size_t i = 0; i < 50; i++) { wire[i] = arbitrary(); }
+  assert(decode_mass_cancel_request_message(&got, wire, 0) == 50);
+  assert(encode_mass_cancel_request_message(&got, again, 0) == 50);
+  for (size_t i = 0; i < 50; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Mass Cancel Clear Lockout Request Message: 42 bytes --------------------- */
@@ -615,6 +785,14 @@ static size_t decode_mass_cancel_clear_lockout_request_message(MassCancelClearLo
   return at;
 }
 
+/* every field of Mass Cancel Clear Lockout Request Message lies on the wire at its own offset */
+static void lies_mass_cancel_clear_lockout_request_message(const MassCancelClearLockoutRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 28 + i] == record->underlier[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 34 + i] == record->lockout_id[i]); }
+}
+
 /* what was read of Mass Cancel Clear Lockout Request Message is what was written, byte for byte */
 static void equal_mass_cancel_clear_lockout_request_message(const MassCancelClearLockoutRequestMessage *read, const MassCancelClearLockoutRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -632,6 +810,7 @@ static void check_mass_cancel_clear_lockout_request_message(void) {
 
   any_mass_cancel_clear_lockout_request_message(&sent);
   assert(encode_mass_cancel_clear_lockout_request_message(&sent, wire, 0) == 42);
+  lies_mass_cancel_clear_lockout_request_message(&sent, wire, 0);
   assert(decode_mass_cancel_clear_lockout_request_message(&got, wire, 0) == 42);
   equal_mass_cancel_clear_lockout_request_message(&got, &sent);
 
@@ -671,6 +850,12 @@ static size_t decode_mass_cancel_bulk_clear_all_lockouts_request_message(MassCan
   return at;
 }
 
+/* every field of Mass Cancel Bulk Clear All Lockouts Request Message lies on the wire at its own offset */
+static void lies_mass_cancel_bulk_clear_all_lockouts_request_message(const MassCancelBulkClearAllLockoutsRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+}
+
 /* what was read of Mass Cancel Bulk Clear All Lockouts Request Message is what was written, byte for byte */
 static void equal_mass_cancel_bulk_clear_all_lockouts_request_message(const MassCancelBulkClearAllLockoutsRequestMessage *read, const MassCancelBulkClearAllLockoutsRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -686,6 +871,7 @@ static void check_mass_cancel_bulk_clear_all_lockouts_request_message(void) {
 
   any_mass_cancel_bulk_clear_all_lockouts_request_message(&sent);
   assert(encode_mass_cancel_bulk_clear_all_lockouts_request_message(&sent, wire, 0) == 28);
+  lies_mass_cancel_bulk_clear_all_lockouts_request_message(&sent, wire, 0);
   assert(decode_mass_cancel_bulk_clear_all_lockouts_request_message(&got, wire, 0) == 28);
   equal_mass_cancel_bulk_clear_all_lockouts_request_message(&got, &sent);
 
@@ -733,6 +919,14 @@ static size_t decode_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_reques
   return at;
 }
 
+/* every field of Mass Cancel Bulk Clear Lockouts By Efid Or Underlier Request Message lies on the wire at its own offset */
+static void lies_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(const MassCancelBulkClearLockoutsByEfidOrUnderlierRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->underlier_optional[i]); }
+}
+
 /* what was read of Mass Cancel Bulk Clear Lockouts By Efid Or Underlier Request Message is what was written, byte for byte */
 static void equal_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(const MassCancelBulkClearLockoutsByEfidOrUnderlierRequestMessage *read, const MassCancelBulkClearLockoutsByEfidOrUnderlierRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -750,6 +944,7 @@ static void check_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_m
 
   any_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(&sent);
   assert(encode_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(&sent, wire, 0) == 38);
+  lies_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(&sent, wire, 0);
   assert(decode_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(&got, wire, 0) == 38);
   equal_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message(&got, &sent);
 
@@ -771,6 +966,7 @@ static void checks(void) {
   check_repeating_group_dimensions();
   check_order_cancel_replace_request_message();
   check_order_cancel_request_message();
+  check_mass_cancel_request_message();
   check_mass_cancel_clear_lockout_request_message();
   check_mass_cancel_bulk_clear_all_lockouts_request_message();
   check_mass_cancel_bulk_clear_lockouts_by_efid_or_underlier_request_message();

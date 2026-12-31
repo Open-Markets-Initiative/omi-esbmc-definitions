@@ -5,8 +5,8 @@
 
 | Division | [Protocol][Omi.Bitnomial.Protocol.Definitions] | [Encoding][Omi.Encoding.Definitions] | Version | Date | Size | [Deployment][Omi.Glossary.Deployment] | [Testing][Omi.Glossary.Testing] | [Documentation][Omi.Bitnomial.Specifications] |
 | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
-| [BitnomialExchange][BitnomialExchange.Exchange] | [Pricefeed][Bitnomial.BitnomialExchange.Pricefeed] | [Btp][Omi.Encoding.Btp] | [3][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Definition] | 12/11/2026 | 633 | [Active][Omi.Glossary.Deployment.Active] | [Untested][Omi.Glossary.Testing.Untested] | [url][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Url] - [html][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Html] |
-| [BitnomialExchange][BitnomialExchange.Exchange] | [Pricefeed][Bitnomial.BitnomialExchange.Pricefeed] | [Btp][Omi.Encoding.Btp] | [4][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Definition] | 12/11/2026 | 793 | [Active][Omi.Glossary.Deployment.Active] | [Untested][Omi.Glossary.Testing.Untested] | [url][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Url] - [html][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Html] |
+| [BitnomialExchange][BitnomialExchange.Exchange] | [Pricefeed][Bitnomial.BitnomialExchange.Pricefeed] | [Btp][Omi.Encoding.Btp] | [3][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Definition] | 12/11/2026 | 709 | [Active][Omi.Glossary.Deployment.Active] | [Untested][Omi.Glossary.Testing.Untested] | [url][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Url] - [html][Bitnomial.BitnomialExchange.Pricefeed.Btp.v3.Html] |
+| [BitnomialExchange][BitnomialExchange.Exchange] | [Pricefeed][Bitnomial.BitnomialExchange.Pricefeed] | [Btp][Omi.Encoding.Btp] | [4][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Definition] | 12/11/2026 | 889 | [Active][Omi.Glossary.Deployment.Active] | [Untested][Omi.Glossary.Testing.Untested] | [url][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Url] - [html][Bitnomial.BitnomialExchange.Pricefeed.Btp.v4.Html] |
 
 
 <p align="center"><a href="https://bitnomial.com" title="Bitnomial Website"><img src="https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/raw/main/About/Icons/Website.png" alt="Website" width="32" height="32"></a></p>
@@ -25,7 +25,7 @@
 [Omi.Glossary.Testing.Beta]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol has not been tested and structure is speculative"
 [Omi.Glossary.Testing.Untested]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol has not been tested on live data"
 [Omi.Glossary.Testing.Unavailable]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol does not state a testing status"
-[Omi.Encoding.Definitions]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Protocols/ReadMe.md "Encoding Directory"
+[Omi.Encoding.Definitions]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Protocols/README.md "Encoding Directory"
 [Omi.Bitnomial.Protocol.Definitions]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Organizations/Bitnomial/Protocols "Bitnomial Protocol Directory"
 [Omi.Bitnomial.Specifications]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Organizations/Bitnomial/Specifications "Bitnomial Specifications Directory"
 [Omi.Encoding.Btp]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Btp.md "Btp Encoding"

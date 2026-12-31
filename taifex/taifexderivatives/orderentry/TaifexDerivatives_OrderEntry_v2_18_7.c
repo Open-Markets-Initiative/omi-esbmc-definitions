@@ -2,11 +2,12 @@
 /*
  * Taiwan Futures Exchange Order Entry
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -94,6 +95,12 @@ static size_t decode_header_time(HeaderTime *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Header Time lies on the wire at its own offset */
+static void lies_header_time(const HeaderTime *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->header_epoch_s[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->header_ms[i]); }
+}
+
 /* what was read of Header Time is what was written, byte for byte */
 static void equal_header_time(const HeaderTime *read, const HeaderTime *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->header_epoch_s[i] == written->header_epoch_s[i]); }
@@ -109,6 +116,7 @@ static void check_header_time(void) {
 
   any_header_time(&sent);
   assert(encode_header_time(&sent, wire, 0) == 6);
+  lies_header_time(&sent, wire, 0);
   assert(decode_header_time(&got, wire, 0) == 6);
   equal_header_time(&got, &sent);
 
@@ -164,6 +172,16 @@ static size_t decode_hdr(Hdr *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Hdr lies on the wire at its own offset */
+static void lies_hdr(const Hdr *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->msg_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->msg_seq_num[i]); }
+  lies_header_time(&record->header_time, wire, at + 6);
+  assert(wire[at + 12] == record->message_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 13 + i] == record->fcm_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 15 + i] == record->session_id[i]); }
+}
+
 /* what was read of Hdr is what was written, byte for byte */
 static void equal_hdr(const Hdr *read, const Hdr *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->msg_length[i] == written->msg_length[i]); }
@@ -183,6 +201,7 @@ static void check_hdr(void) {
 
   any_hdr(&sent);
   assert(encode_hdr(&sent, wire, 0) == 17);
+  lies_hdr(&sent, wire, 0);
   assert(decode_hdr(&got, wire, 0) == 17);
   equal_hdr(&got, &sent);
 
@@ -222,6 +241,12 @@ static size_t decode_wake_up_call_message(WakeUpCallMessage *record, const uint8
   return at;
 }
 
+/* every field of Wake Up Call Message lies on the wire at its own offset */
+static void lies_wake_up_call_message(const WakeUpCallMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->start_in_bound_num[i]); }
+}
+
 /* what was read of Wake Up Call Message is what was written, byte for byte */
 static void equal_wake_up_call_message(const WakeUpCallMessage *read, const WakeUpCallMessage *written) {
   assert(read->status_code == written->status_code);
@@ -237,6 +262,7 @@ static void check_wake_up_call_message(void) {
 
   any_wake_up_call_message(&sent);
   assert(encode_wake_up_call_message(&sent, wire, 0) == 5);
+  lies_wake_up_call_message(&sent, wire, 0);
   assert(decode_wake_up_call_message(&got, wire, 0) == 5);
   equal_wake_up_call_message(&got, &sent);
 
@@ -272,6 +298,11 @@ static size_t decode_wake_up_call_confirmed_message(WakeUpCallConfirmedMessage *
   return at;
 }
 
+/* every field of Wake Up Call Confirmed Message lies on the wire at its own offset */
+static void lies_wake_up_call_confirmed_message(const WakeUpCallConfirmedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->version);
+}
+
 /* what was read of Wake Up Call Confirmed Message is what was written, byte for byte */
 static void equal_wake_up_call_confirmed_message(const WakeUpCallConfirmedMessage *read, const WakeUpCallConfirmedMessage *written) {
   assert(read->version == written->version);
@@ -286,6 +317,7 @@ static void check_wake_up_call_confirmed_message(void) {
 
   any_wake_up_call_confirmed_message(&sent);
   assert(encode_wake_up_call_confirmed_message(&sent, wire, 0) == 1);
+  lies_wake_up_call_confirmed_message(&sent, wire, 0);
   assert(decode_wake_up_call_confirmed_message(&got, wire, 0) == 1);
   equal_wake_up_call_confirmed_message(&got, &sent);
 
@@ -337,6 +369,15 @@ static size_t decode_logon_notice_message(LogonNoticeMessage *record, const uint
   return at;
 }
 
+/* every field of Logon Notice Message lies on the wire at its own offset */
+static void lies_logon_notice_message(const LogonNoticeMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->append_no[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 3 + i] == record->end_out_bound_num[i]); }
+  assert(wire[at + 7] == record->system_type);
+  assert(wire[at + 8] == record->encrypt_method);
+}
+
 /* what was read of Logon Notice Message is what was written, byte for byte */
 static void equal_logon_notice_message(const LogonNoticeMessage *read, const LogonNoticeMessage *written) {
   assert(read->status_code == written->status_code);
@@ -355,6 +396,7 @@ static void check_logon_notice_message(void) {
 
   any_logon_notice_message(&sent);
   assert(encode_logon_notice_message(&sent, wire, 0) == 9);
+  lies_logon_notice_message(&sent, wire, 0);
   assert(decode_logon_notice_message(&got, wire, 0) == 9);
   equal_logon_notice_message(&got, &sent);
 
@@ -398,6 +440,13 @@ static size_t decode_sub_hdr(SubHdr *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Sub Hdr lies on the wire at its own offset */
+static void lies_sub_hdr(const SubHdr *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->msg_type_ext);
+  assert(wire[at + 1] == record->preserve);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->msg_time_ns[i]); }
+}
+
 /* what was read of Sub Hdr is what was written, byte for byte */
 static void equal_sub_hdr(const SubHdr *read, const SubHdr *written) {
   assert(read->msg_type_ext == written->msg_type_ext);
@@ -414,6 +463,7 @@ static void check_sub_hdr(void) {
 
   any_sub_hdr(&sent);
   assert(encode_sub_hdr(&sent, wire, 0) == 6);
+  lies_sub_hdr(&sent, wire, 0);
   assert(decode_sub_hdr(&got, wire, 0) == 6);
   equal_sub_hdr(&got, &sent);
 
@@ -465,6 +515,15 @@ static size_t decode_final_sequential_number_notification_for_group_message(Fina
   return at;
 }
 
+/* every field of Final Sequential Number Notification For Group Message lies on the wire at its own offset */
+static void lies_final_sequential_number_notification_for_group_message(const FinalSequentialNumberNotificationForGroupMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->wide_status_code[i]); }
+  assert(wire[at + 8] == record->part_id);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 9 + i] == record->end_out_bound_num[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->reserved_8[i]); }
+}
+
 /* what was read of Final Sequential Number Notification For Group Message is what was written, byte for byte */
 static void equal_final_sequential_number_notification_for_group_message(const FinalSequentialNumberNotificationForGroupMessage *read, const FinalSequentialNumberNotificationForGroupMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -483,6 +542,7 @@ static void check_final_sequential_number_notification_for_group_message(void) {
 
   any_final_sequential_number_notification_for_group_message(&sent);
   assert(encode_final_sequential_number_notification_for_group_message(&sent, wire, 0) == 21);
+  lies_final_sequential_number_notification_for_group_message(&sent, wire, 0);
   assert(decode_final_sequential_number_notification_for_group_message(&got, wire, 0) == 21);
   equal_final_sequential_number_notification_for_group_message(&got, &sent);
 
@@ -550,6 +610,19 @@ static size_t decode_request_logon_message(RequestLogonMessage *record, const ui
   return at;
 }
 
+/* every field of Request Logon Message lies on the wire at its own offset */
+static void lies_request_logon_message(const RequestLogonMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->append_no[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->fcm_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->session_id[i]); }
+  assert(wire[at + 7] == record->system_type);
+  assert(wire[at + 8] == record->ap_code);
+  assert(wire[at + 9] == record->key_value);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 10 + i] == record->request_start_seq[i]); }
+  assert(wire[at + 14] == record->cancel_order_sec);
+}
+
 /* what was read of Request Logon Message is what was written, byte for byte */
 static void equal_request_logon_message(const RequestLogonMessage *read, const RequestLogonMessage *written) {
   assert(read->status_code == written->status_code);
@@ -572,6 +645,7 @@ static void check_request_logon_message(void) {
 
   any_request_logon_message(&sent);
   assert(encode_request_logon_message(&sent, wire, 0) == 15);
+  lies_request_logon_message(&sent, wire, 0);
   assert(decode_request_logon_message(&got, wire, 0) == 15);
   equal_request_logon_message(&got, &sent);
 
@@ -607,6 +681,11 @@ static size_t decode_resend_report_confirmed_message(ResendReportConfirmedMessag
   return at;
 }
 
+/* every field of Resend Report Confirmed Message lies on the wire at its own offset */
+static void lies_resend_report_confirmed_message(const ResendReportConfirmedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+}
+
 /* what was read of Resend Report Confirmed Message is what was written, byte for byte */
 static void equal_resend_report_confirmed_message(const ResendReportConfirmedMessage *read, const ResendReportConfirmedMessage *written) {
   assert(read->status_code == written->status_code);
@@ -621,6 +700,7 @@ static void check_resend_report_confirmed_message(void) {
 
   any_resend_report_confirmed_message(&sent);
   assert(encode_resend_report_confirmed_message(&sent, wire, 0) == 1);
+  lies_resend_report_confirmed_message(&sent, wire, 0);
   assert(decode_resend_report_confirmed_message(&got, wire, 0) == 1);
   equal_resend_report_confirmed_message(&got, &sent);
 
@@ -664,6 +744,13 @@ static size_t decode_activate_application_system_message(ActivateApplicationSyst
   return at;
 }
 
+/* every field of Activate Application System Message lies on the wire at its own offset */
+static void lies_activate_application_system_message(const ActivateApplicationSystemMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  assert(wire[at + 1] == record->heart_bt_int);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->max_flow_ctrl_cnt[i]); }
+}
+
 /* what was read of Activate Application System Message is what was written, byte for byte */
 static void equal_activate_application_system_message(const ActivateApplicationSystemMessage *read, const ActivateApplicationSystemMessage *written) {
   assert(read->status_code == written->status_code);
@@ -680,6 +767,7 @@ static void check_activate_application_system_message(void) {
 
   any_activate_application_system_message(&sent);
   assert(encode_activate_application_system_message(&sent, wire, 0) == 4);
+  lies_activate_application_system_message(&sent, wire, 0);
   assert(decode_activate_application_system_message(&got, wire, 0) == 4);
   equal_activate_application_system_message(&got, &sent);
 
@@ -715,6 +803,11 @@ static size_t decode_activate_application_system_confirmed_message(ActivateAppli
   return at;
 }
 
+/* every field of Activate Application System Confirmed Message lies on the wire at its own offset */
+static void lies_activate_application_system_confirmed_message(const ActivateApplicationSystemConfirmedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+}
+
 /* what was read of Activate Application System Confirmed Message is what was written, byte for byte */
 static void equal_activate_application_system_confirmed_message(const ActivateApplicationSystemConfirmedMessage *read, const ActivateApplicationSystemConfirmedMessage *written) {
   assert(read->status_code == written->status_code);
@@ -729,6 +822,7 @@ static void check_activate_application_system_confirmed_message(void) {
 
   any_activate_application_system_confirmed_message(&sent);
   assert(encode_activate_application_system_confirmed_message(&sent, wire, 0) == 1);
+  lies_activate_application_system_confirmed_message(&sent, wire, 0);
   assert(decode_activate_application_system_confirmed_message(&got, wire, 0) == 1);
   equal_activate_application_system_confirmed_message(&got, &sent);
 
@@ -764,6 +858,11 @@ static size_t decode_logout_confirmed_message(LogoutConfirmedMessage *record, co
   return at;
 }
 
+/* every field of Logout Confirmed Message lies on the wire at its own offset */
+static void lies_logout_confirmed_message(const LogoutConfirmedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+}
+
 /* what was read of Logout Confirmed Message is what was written, byte for byte */
 static void equal_logout_confirmed_message(const LogoutConfirmedMessage *read, const LogoutConfirmedMessage *written) {
   assert(read->status_code == written->status_code);
@@ -778,6 +877,7 @@ static void check_logout_confirmed_message(void) {
 
   any_logout_confirmed_message(&sent);
   assert(encode_logout_confirmed_message(&sent, wire, 0) == 1);
+  lies_logout_confirmed_message(&sent, wire, 0);
   assert(decode_logout_confirmed_message(&got, wire, 0) == 1);
   equal_logout_confirmed_message(&got, &sent);
 
@@ -813,6 +913,11 @@ static size_t decode_confirm_connection_message(ConfirmConnectionMessage *record
   return at;
 }
 
+/* every field of Confirm Connection Message lies on the wire at its own offset */
+static void lies_confirm_connection_message(const ConfirmConnectionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+}
+
 /* what was read of Confirm Connection Message is what was written, byte for byte */
 static void equal_confirm_connection_message(const ConfirmConnectionMessage *read, const ConfirmConnectionMessage *written) {
   assert(read->status_code == written->status_code);
@@ -827,6 +932,7 @@ static void check_confirm_connection_message(void) {
 
   any_confirm_connection_message(&sent);
   assert(encode_confirm_connection_message(&sent, wire, 0) == 1);
+  lies_confirm_connection_message(&sent, wire, 0);
   assert(decode_confirm_connection_message(&got, wire, 0) == 1);
   equal_confirm_connection_message(&got, &sent);
 
@@ -862,6 +968,11 @@ static size_t decode_connection_confirmed_message(ConnectionConfirmedMessage *re
   return at;
 }
 
+/* every field of Connection Confirmed Message lies on the wire at its own offset */
+static void lies_connection_confirmed_message(const ConnectionConfirmedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+}
+
 /* what was read of Connection Confirmed Message is what was written, byte for byte */
 static void equal_connection_confirmed_message(const ConnectionConfirmedMessage *read, const ConnectionConfirmedMessage *written) {
   assert(read->status_code == written->status_code);
@@ -876,6 +987,7 @@ static void check_connection_confirmed_message(void) {
 
   any_connection_confirmed_message(&sent);
   assert(encode_connection_confirmed_message(&sent, wire, 0) == 1);
+  lies_connection_confirmed_message(&sent, wire, 0);
   assert(decode_connection_confirmed_message(&got, wire, 0) == 1);
   equal_connection_confirmed_message(&got, &sent);
 
@@ -923,6 +1035,14 @@ static size_t decode_trade_session_status_request_message(TradeSessionStatusRequ
   return at;
 }
 
+/* every field of Trade Session Status Request Message lies on the wire at its own offset */
+static void lies_trade_session_status_request_message(const TradeSessionStatusRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->trade_req_id[i]); }
+  assert(wire[at + 3] == record->flow_group_no);
+  assert(wire[at + 4] == record->subscription_request_type);
+}
+
 /* what was read of Trade Session Status Request Message is what was written, byte for byte */
 static void equal_trade_session_status_request_message(const TradeSessionStatusRequestMessage *read, const TradeSessionStatusRequestMessage *written) {
   assert(read->status_code == written->status_code);
@@ -940,6 +1060,7 @@ static void check_trade_session_status_request_message(void) {
 
   any_trade_session_status_request_message(&sent);
   assert(encode_trade_session_status_request_message(&sent, wire, 0) == 5);
+  lies_trade_session_status_request_message(&sent, wire, 0);
   assert(decode_trade_session_status_request_message(&got, wire, 0) == 5);
   equal_trade_session_status_request_message(&got, &sent);
 
@@ -987,6 +1108,14 @@ static size_t decode_trade_session_status_report_message(TradeSessionStatusRepor
   return at;
 }
 
+/* every field of Trade Session Status Report Message lies on the wire at its own offset */
+static void lies_trade_session_status_report_message(const TradeSessionStatusReportMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->trade_req_id[i]); }
+  assert(wire[at + 3] == record->flow_group_no);
+  assert(wire[at + 4] == record->trade_status);
+}
+
 /* what was read of Trade Session Status Report Message is what was written, byte for byte */
 static void equal_trade_session_status_report_message(const TradeSessionStatusReportMessage *read, const TradeSessionStatusReportMessage *written) {
   assert(read->status_code == written->status_code);
@@ -1004,6 +1133,7 @@ static void check_trade_session_status_report_message(void) {
 
   any_trade_session_status_report_message(&sent);
   assert(encode_trade_session_status_report_message(&sent, wire, 0) == 5);
+  lies_trade_session_status_report_message(&sent, wire, 0);
   assert(decode_trade_session_status_report_message(&got, wire, 0) == 5);
   equal_trade_session_status_report_message(&got, &sent);
 
@@ -1039,6 +1169,11 @@ static size_t decode_symbol_text(SymbolText *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Symbol Text lies on the wire at its own offset */
+static void lies_symbol_text(const SymbolText *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->symbol[i]); }
+}
+
 /* what was read of Symbol Text is what was written, byte for byte */
 static void equal_symbol_text(const SymbolText *read, const SymbolText *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->symbol[i] == written->symbol[i]); }
@@ -1053,6 +1188,7 @@ static void check_symbol_text(void) {
 
   any_symbol_text(&sent);
   assert(encode_symbol_text(&sent, wire, 0) == 20);
+  lies_symbol_text(&sent, wire, 0);
   assert(decode_symbol_text(&got, wire, 0) == 20);
   equal_symbol_text(&got, &sent);
 
@@ -1088,6 +1224,11 @@ static size_t decode_long_symbol_text(LongSymbolText *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Long Symbol Text lies on the wire at its own offset */
+static void lies_long_symbol_text(const LongSymbolText *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 40; i++) { assert(wire[at + 0 + i] == record->long_symbol[i]); }
+}
+
 /* what was read of Long Symbol Text is what was written, byte for byte */
 static void equal_long_symbol_text(const LongSymbolText *read, const LongSymbolText *written) {
   for (size_t i = 0; i < 40; i++) { assert(read->long_symbol[i] == written->long_symbol[i]); }
@@ -1102,6 +1243,7 @@ static void check_long_symbol_text(void) {
 
   any_long_symbol_text(&sent);
   assert(encode_long_symbol_text(&sent, wire, 0) == 40);
+  lies_long_symbol_text(&sent, wire, 0);
   assert(decode_long_symbol_text(&got, wire, 0) == 40);
   equal_long_symbol_text(&got, &sent);
 
@@ -1141,6 +1283,12 @@ static size_t decode_org_trans_time_msg_time(OrgTransTimeMsgTime *record, const 
   return at;
 }
 
+/* every field of Org Trans Time Msg Time lies on the wire at its own offset */
+static void lies_org_trans_time_msg_time(const OrgTransTimeMsgTime *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_epoch_s[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->ms[i]); }
+}
+
 /* what was read of Org Trans Time Msg Time is what was written, byte for byte */
 static void equal_org_trans_time_msg_time(const OrgTransTimeMsgTime *read, const OrgTransTimeMsgTime *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_epoch_s[i] == written->msg_time_epoch_s[i]); }
@@ -1156,6 +1304,7 @@ static void check_org_trans_time_msg_time(void) {
 
   any_org_trans_time_msg_time(&sent);
   assert(encode_org_trans_time_msg_time(&sent, wire, 0) == 6);
+  lies_org_trans_time_msg_time(&sent, wire, 0);
   assert(decode_org_trans_time_msg_time(&got, wire, 0) == 6);
   equal_org_trans_time_msg_time(&got, &sent);
 
@@ -1195,6 +1344,12 @@ static size_t decode_transact_time_msg_time(TransactTimeMsgTime *record, const u
   return at;
 }
 
+/* every field of Transact Time Msg Time lies on the wire at its own offset */
+static void lies_transact_time_msg_time(const TransactTimeMsgTime *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_epoch_s[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->ms[i]); }
+}
+
 /* what was read of Transact Time Msg Time is what was written, byte for byte */
 static void equal_transact_time_msg_time(const TransactTimeMsgTime *read, const TransactTimeMsgTime *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_epoch_s[i] == written->msg_time_epoch_s[i]); }
@@ -1210,6 +1365,7 @@ static void check_transact_time_msg_time(void) {
 
   any_transact_time_msg_time(&sent);
   assert(encode_transact_time_msg_time(&sent, wire, 0) == 6);
+  lies_transact_time_msg_time(&sent, wire, 0);
   assert(decode_transact_time_msg_time(&got, wire, 0) == 6);
   equal_transact_time_msg_time(&got, &sent);
 
@@ -1273,6 +1429,18 @@ static size_t decode_error_report_message(ErrorReportMessage *record, const uint
   return at;
 }
 
+/* every field of Error Report Message lies on the wire at its own offset */
+static void lies_error_report_message(const ErrorReportMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->status_code);
+  assert(wire[at + 1] == record->exec_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->fcm_id[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 4 + i] == record->order_no[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 9 + i] == record->ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->user_define[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->rpt_seq[i]); }
+  assert(wire[at + 25] == record->side);
+}
+
 /* what was read of Error Report Message is what was written, byte for byte */
 static void equal_error_report_message(const ErrorReportMessage *read, const ErrorReportMessage *written) {
   assert(read->status_code == written->status_code);
@@ -1294,6 +1462,7 @@ static void check_error_report_message(void) {
 
   any_error_report_message(&sent);
   assert(encode_error_report_message(&sent, wire, 0) == 26);
+  lies_error_report_message(&sent, wire, 0);
   assert(decode_error_report_message(&got, wire, 0) == 26);
   equal_error_report_message(&got, &sent);
 
@@ -1333,6 +1502,12 @@ static size_t decode_bulletin_time_msg_time(BulletinTimeMsgTime *record, const u
   return at;
 }
 
+/* every field of Bulletin Time Msg Time lies on the wire at its own offset */
+static void lies_bulletin_time_msg_time(const BulletinTimeMsgTime *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_epoch_s[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->ms[i]); }
+}
+
 /* what was read of Bulletin Time Msg Time is what was written, byte for byte */
 static void equal_bulletin_time_msg_time(const BulletinTimeMsgTime *read, const BulletinTimeMsgTime *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_epoch_s[i] == written->msg_time_epoch_s[i]); }
@@ -1348,6 +1523,7 @@ static void check_bulletin_time_msg_time(void) {
 
   any_bulletin_time_msg_time(&sent);
   assert(encode_bulletin_time_msg_time(&sent, wire, 0) == 6);
+  lies_bulletin_time_msg_time(&sent, wire, 0);
   assert(decode_bulletin_time_msg_time(&got, wire, 0) == 6);
   equal_bulletin_time_msg_time(&got, &sent);
 
@@ -1383,6 +1559,11 @@ static size_t decode_symbol_num_x(SymbolNumX *record, const uint8_t *wire, size_
   return at;
 }
 
+/* every field of Symbol Num X lies on the wire at its own offset */
+static void lies_symbol_num_x(const SymbolNumX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->pseq[i]); }
+}
+
 /* what was read of Symbol Num X is what was written, byte for byte */
 static void equal_symbol_num_x(const SymbolNumX *read, const SymbolNumX *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->pseq[i] == written->pseq[i]); }
@@ -1397,6 +1578,7 @@ static void check_symbol_num_x(void) {
 
   any_symbol_num_x(&sent);
   assert(encode_symbol_num_x(&sent, wire, 0) == 4);
+  lies_symbol_num_x(&sent, wire, 0);
   assert(decode_symbol_num_x(&got, wire, 0) == 4);
   equal_symbol_num_x(&got, &sent);
 
@@ -1432,6 +1614,11 @@ static size_t decode_symbol_txt_x(SymbolTxtX *record, const uint8_t *wire, size_
   return at;
 }
 
+/* every field of Symbol Txt X lies on the wire at its own offset */
+static void lies_symbol_txt_x(const SymbolTxtX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->prod_id[i]); }
+}
+
 /* what was read of Symbol Txt X is what was written, byte for byte */
 static void equal_symbol_txt_x(const SymbolTxtX *read, const SymbolTxtX *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->prod_id[i] == written->prod_id[i]); }
@@ -1446,6 +1633,7 @@ static void check_symbol_txt_x(void) {
 
   any_symbol_txt_x(&sent);
   assert(encode_symbol_txt_x(&sent, wire, 0) == 20);
+  lies_symbol_txt_x(&sent, wire, 0);
   assert(decode_symbol_txt_x(&got, wire, 0) == 20);
   equal_symbol_txt_x(&got, &sent);
 
@@ -1481,6 +1669,11 @@ static size_t decode_leg_sym_symbol_num_x(LegSymSymbolNumX *record, const uint8_
   return at;
 }
 
+/* every field of Leg Sym Symbol Num X lies on the wire at its own offset */
+static void lies_leg_sym_symbol_num_x(const LegSymSymbolNumX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->pseq[i]); }
+}
+
 /* what was read of Leg Sym Symbol Num X is what was written, byte for byte */
 static void equal_leg_sym_symbol_num_x(const LegSymSymbolNumX *read, const LegSymSymbolNumX *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->pseq[i] == written->pseq[i]); }
@@ -1495,6 +1688,7 @@ static void check_leg_sym_symbol_num_x(void) {
 
   any_leg_sym_symbol_num_x(&sent);
   assert(encode_leg_sym_symbol_num_x(&sent, wire, 0) == 4);
+  lies_leg_sym_symbol_num_x(&sent, wire, 0);
   assert(decode_leg_sym_symbol_num_x(&got, wire, 0) == 4);
   equal_leg_sym_symbol_num_x(&got, &sent);
 
@@ -1530,6 +1724,11 @@ static size_t decode_leg_sym_symbol_txt_x(LegSymSymbolTxtX *record, const uint8_
   return at;
 }
 
+/* every field of Leg Sym Symbol Txt X lies on the wire at its own offset */
+static void lies_leg_sym_symbol_txt_x(const LegSymSymbolTxtX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->prod_id[i]); }
+}
+
 /* what was read of Leg Sym Symbol Txt X is what was written, byte for byte */
 static void equal_leg_sym_symbol_txt_x(const LegSymSymbolTxtX *read, const LegSymSymbolTxtX *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->prod_id[i] == written->prod_id[i]); }
@@ -1544,6 +1743,7 @@ static void check_leg_sym_symbol_txt_x(void) {
 
   any_leg_sym_symbol_txt_x(&sent);
   assert(encode_leg_sym_symbol_txt_x(&sent, wire, 0) == 20);
+  lies_leg_sym_symbol_txt_x(&sent, wire, 0);
   assert(decode_leg_sym_symbol_txt_x(&got, wire, 0) == 20);
   equal_leg_sym_symbol_txt_x(&got, &sent);
 
@@ -1587,6 +1787,13 @@ static size_t decode_request_for_supplementary_flex_group_report_message(Request
   return at;
 }
 
+/* every field of Request For Supplementary Flex Group Report Message lies on the wire at its own offset */
+static void lies_request_for_supplementary_flex_group_report_message(const RequestForSupplementaryFlexGroupReportMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  assert(wire[at + 6] == record->part_id);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->request_start_seq[i]); }
+}
+
 /* what was read of Request For Supplementary Flex Group Report Message is what was written, byte for byte */
 static void equal_request_for_supplementary_flex_group_report_message(const RequestForSupplementaryFlexGroupReportMessage *read, const RequestForSupplementaryFlexGroupReportMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -1603,6 +1810,7 @@ static void check_request_for_supplementary_flex_group_report_message(void) {
 
   any_request_for_supplementary_flex_group_report_message(&sent);
   assert(encode_request_for_supplementary_flex_group_report_message(&sent, wire, 0) == 11);
+  lies_request_for_supplementary_flex_group_report_message(&sent, wire, 0);
   assert(decode_request_for_supplementary_flex_group_report_message(&got, wire, 0) == 11);
   equal_request_for_supplementary_flex_group_report_message(&got, &sent);
 
@@ -1642,6 +1850,12 @@ static size_t decode_temporary_suspension_of_supplementary_flex_group_report_mes
   return at;
 }
 
+/* every field of Temporary Suspension Of Supplementary Flex Group Report Message lies on the wire at its own offset */
+static void lies_temporary_suspension_of_supplementary_flex_group_report_message(const TemporarySuspensionOfSupplementaryFlexGroupReportMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  assert(wire[at + 6] == record->part_id);
+}
+
 /* what was read of Temporary Suspension Of Supplementary Flex Group Report Message is what was written, byte for byte */
 static void equal_temporary_suspension_of_supplementary_flex_group_report_message(const TemporarySuspensionOfSupplementaryFlexGroupReportMessage *read, const TemporarySuspensionOfSupplementaryFlexGroupReportMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -1657,6 +1871,7 @@ static void check_temporary_suspension_of_supplementary_flex_group_report_messag
 
   any_temporary_suspension_of_supplementary_flex_group_report_message(&sent);
   assert(encode_temporary_suspension_of_supplementary_flex_group_report_message(&sent, wire, 0) == 7);
+  lies_temporary_suspension_of_supplementary_flex_group_report_message(&sent, wire, 0);
   assert(decode_temporary_suspension_of_supplementary_flex_group_report_message(&got, wire, 0) == 7);
   equal_temporary_suspension_of_supplementary_flex_group_report_message(&got, &sent);
 
@@ -1740,6 +1955,23 @@ static size_t decode_flex_product_definition_request_message(FlexProductDefiniti
   return at;
 }
 
+/* every field of Flex Product Definition Request Message lies on the wire at its own offset */
+static void lies_flex_product_definition_request_message(const FlexProductDefinitionRequestMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  assert(wire[at + 6] == record->security_request_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->security_req_id[i]); }
+  assert(wire[at + 11] == record->type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->fcm_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 14 + i] == record->investor_acno[i]); }
+  assert(wire[at + 18] == record->application_type);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 19 + i] == record->root_symbol[i]); }
+  assert(wire[at + 22] == record->expiry_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 23 + i] == record->contract_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 31 + i] == record->strike_price[i]); }
+  assert(wire[at + 35] == record->call_put_code);
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 36 + i] == record->reserved_20[i]); }
+}
+
 /* what was read of Flex Product Definition Request Message is what was written, byte for byte */
 static void equal_flex_product_definition_request_message(const FlexProductDefinitionRequestMessage *read, const FlexProductDefinitionRequestMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -1766,6 +1998,7 @@ static void check_flex_product_definition_request_message(void) {
 
   any_flex_product_definition_request_message(&sent);
   assert(encode_flex_product_definition_request_message(&sent, wire, 0) == 56);
+  lies_flex_product_definition_request_message(&sent, wire, 0);
   assert(decode_flex_product_definition_request_message(&got, wire, 0) == 56);
   equal_flex_product_definition_request_message(&got, &sent);
 
@@ -1805,6 +2038,12 @@ static size_t decode_org_trans_time_msg_time_x(OrgTransTimeMsgTimeX *record, con
   return at;
 }
 
+/* every field of Org Trans Time Msg Time X lies on the wire at its own offset */
+static void lies_org_trans_time_msg_time_x(const OrgTransTimeMsgTimeX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_x_epoch_s[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->nanosecond[i]); }
+}
+
 /* what was read of Org Trans Time Msg Time X is what was written, byte for byte */
 static void equal_org_trans_time_msg_time_x(const OrgTransTimeMsgTimeX *read, const OrgTransTimeMsgTimeX *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_x_epoch_s[i] == written->msg_time_x_epoch_s[i]); }
@@ -1820,6 +2059,7 @@ static void check_org_trans_time_msg_time_x(void) {
 
   any_org_trans_time_msg_time_x(&sent);
   assert(encode_org_trans_time_msg_time_x(&sent, wire, 0) == 8);
+  lies_org_trans_time_msg_time_x(&sent, wire, 0);
   assert(decode_org_trans_time_msg_time_x(&got, wire, 0) == 8);
   equal_org_trans_time_msg_time_x(&got, &sent);
 
@@ -1859,6 +2099,12 @@ static size_t decode_transact_time_msg_time_x(TransactTimeMsgTimeX *record, cons
   return at;
 }
 
+/* every field of Transact Time Msg Time X lies on the wire at its own offset */
+static void lies_transact_time_msg_time_x(const TransactTimeMsgTimeX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_x_epoch_s[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->nanosecond[i]); }
+}
+
 /* what was read of Transact Time Msg Time X is what was written, byte for byte */
 static void equal_transact_time_msg_time_x(const TransactTimeMsgTimeX *read, const TransactTimeMsgTimeX *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_x_epoch_s[i] == written->msg_time_x_epoch_s[i]); }
@@ -1874,6 +2120,7 @@ static void check_transact_time_msg_time_x(void) {
 
   any_transact_time_msg_time_x(&sent);
   assert(encode_transact_time_msg_time_x(&sent, wire, 0) == 8);
+  lies_transact_time_msg_time_x(&sent, wire, 0);
   assert(decode_transact_time_msg_time_x(&got, wire, 0) == 8);
   equal_transact_time_msg_time_x(&got, &sent);
 
@@ -1953,6 +2200,22 @@ static size_t decode_flex_error_report_message(FlexErrorReportMessage *record, c
   return at;
 }
 
+/* every field of Flex Error Report Message lies on the wire at its own offset */
+static void lies_flex_error_report_message(const FlexErrorReportMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  assert(wire[at + 6] == record->part_id);
+  assert(wire[at + 7] == record->ori_message_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->wide_status_code[i]); }
+  assert(wire[at + 10] == record->exec_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 11 + i] == record->fcm_id[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 13 + i] == record->order_no[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 18 + i] == record->ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 22 + i] == record->user_define[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->rpt_seq[i]); }
+  assert(wire[at + 34] == record->side);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 35 + i] == record->reserved_12[i]); }
+}
+
 /* what was read of Flex Error Report Message is what was written, byte for byte */
 static void equal_flex_error_report_message(const FlexErrorReportMessage *read, const FlexErrorReportMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -1978,6 +2241,7 @@ static void check_flex_error_report_message(void) {
 
   any_flex_error_report_message(&sent);
   assert(encode_flex_error_report_message(&sent, wire, 0) == 47);
+  lies_flex_error_report_message(&sent, wire, 0);
   assert(decode_flex_error_report_message(&got, wire, 0) == 47);
   equal_flex_error_report_message(&got, &sent);
 
@@ -2025,6 +2289,14 @@ static size_t decode_flex_product_definition_message(FlexProductDefinitionMessag
   return at;
 }
 
+/* every field of Flex Product Definition Message lies on the wire at its own offset */
+static void lies_flex_product_definition_message(const FlexProductDefinitionMessage *record, const uint8_t *wire, size_t at) {
+  lies_sub_hdr(&record->sub_hdr, wire, at + 0);
+  assert(wire[at + 6] == record->security_request_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->security_req_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 11 + i] == record->wide_status_code[i]); }
+}
+
 /* what was read of Flex Product Definition Message is what was written, byte for byte */
 static void equal_flex_product_definition_message(const FlexProductDefinitionMessage *read, const FlexProductDefinitionMessage *written) {
   equal_sub_hdr(&read->sub_hdr, &written->sub_hdr);
@@ -2042,6 +2314,7 @@ static void check_flex_product_definition_message(void) {
 
   any_flex_product_definition_message(&sent);
   assert(encode_flex_product_definition_message(&sent, wire, 0) == 13);
+  lies_flex_product_definition_message(&sent, wire, 0);
   assert(decode_flex_product_definition_message(&got, wire, 0) == 13);
   equal_flex_product_definition_message(&got, &sent);
 
@@ -2081,6 +2354,12 @@ static size_t decode_bulletin_time_msg_time_x(BulletinTimeMsgTimeX *record, cons
   return at;
 }
 
+/* every field of Bulletin Time Msg Time X lies on the wire at its own offset */
+static void lies_bulletin_time_msg_time_x(const BulletinTimeMsgTimeX *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_time_x_epoch_s[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->nanosecond[i]); }
+}
+
 /* what was read of Bulletin Time Msg Time X is what was written, byte for byte */
 static void equal_bulletin_time_msg_time_x(const BulletinTimeMsgTimeX *read, const BulletinTimeMsgTimeX *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_time_x_epoch_s[i] == written->msg_time_x_epoch_s[i]); }
@@ -2096,6 +2375,7 @@ static void check_bulletin_time_msg_time_x(void) {
 
   any_bulletin_time_msg_time_x(&sent);
   assert(encode_bulletin_time_msg_time_x(&sent, wire, 0) == 8);
+  lies_bulletin_time_msg_time_x(&sent, wire, 0);
   assert(decode_bulletin_time_msg_time_x(&got, wire, 0) == 8);
   equal_bulletin_time_msg_time_x(&got, &sent);
 
@@ -2131,6 +2411,11 @@ static size_t decode_message_tail(MessageTail *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Message Tail lies on the wire at its own offset */
+static void lies_message_tail(const MessageTail *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->check_sum);
+}
+
 /* what was read of Message Tail is what was written, byte for byte */
 static void equal_message_tail(const MessageTail *read, const MessageTail *written) {
   assert(read->check_sum == written->check_sum);
@@ -2145,6 +2430,7 @@ static void check_message_tail(void) {
 
   any_message_tail(&sent);
   assert(encode_message_tail(&sent, wire, 0) == 1);
+  lies_message_tail(&sent, wire, 0);
   assert(decode_message_tail(&got, wire, 0) == 1);
   equal_message_tail(&got, &sent);
 

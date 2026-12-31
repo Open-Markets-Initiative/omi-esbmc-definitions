@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Drop Copy
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -22,7 +23,6 @@
  *   - a run filling what frames it
  *   - a field filling what is left of what holds it
  *   - a Composite rule
- *   - a field read in bits
  *
  * License: MIT No Attribution
  */
@@ -97,6 +97,13 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->packet_sequence_number[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 6 + i] == record->checksum[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -113,6 +120,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 22);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 22);
   equal_packet_header(&got, &sent);
 
@@ -152,6 +160,12 @@ static size_t decode_response_message_header(ResponseMessageHeader *record, cons
   return at;
 }
 
+/* every field of Response Message Header lies on the wire at its own offset */
+static void lies_response_message_header(const ResponseMessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->environment_type);
+  assert(wire[at + 1] == record->compression_indicator);
+}
+
 /* what was read of Response Message Header is what was written, byte for byte */
 static void equal_response_message_header(const ResponseMessageHeader *read, const ResponseMessageHeader *written) {
   assert(read->environment_type == written->environment_type);
@@ -167,6 +181,7 @@ static void check_response_message_header(void) {
 
   any_response_message_header(&sent);
   assert(encode_response_message_header(&sent, wire, 0) == 2);
+  lies_response_message_header(&sent, wire, 0);
   assert(decode_response_message_header(&got, wire, 0) == 2);
   equal_response_message_header(&got, &sent);
 
@@ -214,6 +229,14 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->transaction_code[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->error_code[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->message_length[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->transaction_code[i] == written->transaction_code[i]); }
@@ -231,6 +254,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 14);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 14);
   equal_message_header(&got, &sent);
 
@@ -274,6 +298,13 @@ static size_t decode_ip_details_partition_wise(IpDetailsPartitionWise *record, c
   return at;
 }
 
+/* every field of Ip Details Partition Wise lies on the wire at its own offset */
+static void lies_ip_details_partition_wise(const IpDetailsPartitionWise *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->ip_address[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->port[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->partition_id[i]); }
+}
+
 /* what was read of Ip Details Partition Wise is what was written, byte for byte */
 static void equal_ip_details_partition_wise(const IpDetailsPartitionWise *read, const IpDetailsPartitionWise *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->ip_address[i] == written->ip_address[i]); }
@@ -290,6 +321,7 @@ static void check_ip_details_partition_wise(void) {
 
   any_ip_details_partition_wise(&sent);
   assert(encode_ip_details_partition_wise(&sent, wire, 0) == 26);
+  lies_ip_details_partition_wise(&sent, wire, 0);
   assert(decode_ip_details_partition_wise(&got, wire, 0) == 26);
   equal_ip_details_partition_wise(&got, &sent);
 
@@ -345,6 +377,16 @@ static size_t decode_gr_response_message(GrResponseMessage *record, const uint8_
   return at;
 }
 
+/* every field of Gr Response Message lies on the wire at its own offset */
+static void lies_gr_response_message(const GrResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_indicator[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->partition_count[i]); }
+  lies_ip_details_partition_wise(&record->ip_details_partition_wise, wire, at + 4);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 30 + i] == record->session_key[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 38 + i] == record->cryptographic_key[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 70 + i] == record->cryptographic_iv[i]); }
+}
+
 /* what was read of Gr Response Message is what was written, byte for byte */
 static void equal_gr_response_message(const GrResponseMessage *read, const GrResponseMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_indicator[i] == written->message_indicator[i]); }
@@ -364,6 +406,7 @@ static void check_gr_response_message(void) {
 
   any_gr_response_message(&sent);
   assert(encode_gr_response_message(&sent, wire, 0) == 86);
+  lies_gr_response_message(&sent, wire, 0);
   assert(decode_gr_response_message(&got, wire, 0) == 86);
   equal_gr_response_message(&got, &sent);
 
@@ -407,6 +450,13 @@ static size_t decode_dc_signon_out_message(DcSignonOutMessage *record, const uin
   return at;
 }
 
+/* every field of Dc Signon Out Message lies on the wire at its own offset */
+static void lies_dc_signon_out_message(const DcSignonOutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->partition_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->concurrent_login_id[i]); }
+}
+
 /* what was read of Dc Signon Out Message is what was written, byte for byte */
 static void equal_dc_signon_out_message(const DcSignonOutMessage *read, const DcSignonOutMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_id[i] == written->user_id[i]); }
@@ -423,6 +473,7 @@ static void check_dc_signon_out_message(void) {
 
   any_dc_signon_out_message(&sent);
   assert(encode_dc_signon_out_message(&sent, wire, 0) == 12);
+  lies_dc_signon_out_message(&sent, wire, 0);
   assert(decode_dc_signon_out_message(&got, wire, 0) == 12);
   equal_dc_signon_out_message(&got, &sent);
 
@@ -458,6 +509,11 @@ static size_t decode_dc_error_response_trade_message(DcErrorResponseTradeMessage
   return at;
 }
 
+/* every field of Dc Error Response Trade Message lies on the wire at its own offset */
+static void lies_dc_error_response_trade_message(const DcErrorResponseTradeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 128; i++) { assert(wire[at + 0 + i] == record->error_message[i]); }
+}
+
 /* what was read of Dc Error Response Trade Message is what was written, byte for byte */
 static void equal_dc_error_response_trade_message(const DcErrorResponseTradeMessage *read, const DcErrorResponseTradeMessage *written) {
   for (size_t i = 0; i < 128; i++) { assert(read->error_message[i] == written->error_message[i]); }
@@ -472,6 +528,7 @@ static void check_dc_error_response_trade_message(void) {
 
   any_dc_error_response_trade_message(&sent);
   assert(encode_dc_error_response_trade_message(&sent, wire, 0) == 128);
+  lies_dc_error_response_trade_message(&sent, wire, 0);
   assert(decode_dc_error_response_trade_message(&got, wire, 0) == 128);
   equal_dc_error_response_trade_message(&got, &sent);
 
@@ -507,6 +564,11 @@ static size_t decode_dc_error_response_order_message(DcErrorResponseOrderMessage
   return at;
 }
 
+/* every field of Dc Error Response Order Message lies on the wire at its own offset */
+static void lies_dc_error_response_order_message(const DcErrorResponseOrderMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 128; i++) { assert(wire[at + 0 + i] == record->error_message[i]); }
+}
+
 /* what was read of Dc Error Response Order Message is what was written, byte for byte */
 static void equal_dc_error_response_order_message(const DcErrorResponseOrderMessage *read, const DcErrorResponseOrderMessage *written) {
   for (size_t i = 0; i < 128; i++) { assert(read->error_message[i] == written->error_message[i]); }
@@ -521,6 +583,7 @@ static void check_dc_error_response_order_message(void) {
 
   any_dc_error_response_order_message(&sent);
   assert(encode_dc_error_response_order_message(&sent, wire, 0) == 128);
+  lies_dc_error_response_order_message(&sent, wire, 0);
   assert(decode_dc_error_response_order_message(&got, wire, 0) == 128);
   equal_dc_error_response_order_message(&got, &sent);
 

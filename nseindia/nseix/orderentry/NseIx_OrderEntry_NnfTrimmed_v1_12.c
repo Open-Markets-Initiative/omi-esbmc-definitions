@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Order Entry
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,6 @@
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
  *   - the dispatch that chooses a message by its type
- *   - a field read in bits
  *   - a Composite rule
  *
  * License: MIT No Attribution
@@ -105,6 +105,15 @@ static size_t decode_contract_desc_tr(ContractDescTr *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Contract Desc Tr lies on the wire at its own offset */
+static void lies_contract_desc_tr(const ContractDescTr *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->instrument_name[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 6 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->expiry_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->strike_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 24 + i] == record->option_type[i]); }
+}
+
 /* what was read of Contract Desc Tr is what was written, byte for byte */
 static void equal_contract_desc_tr(const ContractDescTr *read, const ContractDescTr *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->instrument_name[i] == written->instrument_name[i]); }
@@ -123,6 +132,7 @@ static void check_contract_desc_tr(void) {
 
   any_contract_desc_tr(&sent);
   assert(encode_contract_desc_tr(&sent, wire, 0) == 26);
+  lies_contract_desc_tr(&sent, wire, 0);
   assert(decode_contract_desc_tr(&got, wire, 0) == 26);
   equal_contract_desc_tr(&got, &sent);
 

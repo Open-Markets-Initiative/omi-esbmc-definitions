@@ -2,11 +2,12 @@
 /*
  * London Stock Exchange MiFID II Post Trade Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,7 @@
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
  *   - a run counted by a field
- *   - a field read in bits
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -100,6 +101,14 @@ static size_t decode_unit_header(UnitHeader *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Unit Header lies on the wire at its own offset */
+static void lies_unit_header(const UnitHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->length[i]); }
+  assert(wire[at + 2] == record->message_count);
+  assert(wire[at + 3] == record->market_data_group);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Unit Header is what was written, byte for byte */
 static void equal_unit_header(const UnitHeader *read, const UnitHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->length[i] == written->length[i]); }
@@ -117,6 +126,7 @@ static void check_unit_header(void) {
 
   any_unit_header(&sent);
   assert(encode_unit_header(&sent, wire, 0) == 8);
+  lies_unit_header(&sent, wire, 0);
   assert(decode_unit_header(&got, wire, 0) == 8);
   equal_unit_header(&got, &sent);
 
@@ -156,6 +166,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -171,6 +187,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 3);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 3);
   equal_message_header(&got, &sent);
 
@@ -206,6 +223,11 @@ static size_t decode_login_request_message(LoginRequestMessage *record, const ui
   return at;
 }
 
+/* every field of Login Request Message lies on the wire at its own offset */
+static void lies_login_request_message(const LoginRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->username[i]); }
+}
+
 /* what was read of Login Request Message is what was written, byte for byte */
 static void equal_login_request_message(const LoginRequestMessage *read, const LoginRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->username[i] == written->username[i]); }
@@ -220,6 +242,7 @@ static void check_login_request_message(void) {
 
   any_login_request_message(&sent);
   assert(encode_login_request_message(&sent, wire, 0) == 8);
+  lies_login_request_message(&sent, wire, 0);
   assert(decode_login_request_message(&got, wire, 0) == 8);
   equal_login_request_message(&got, &sent);
 
@@ -283,6 +306,18 @@ static size_t decode_recovery_request_message(RecoveryRequestMessage *record, co
   return at;
 }
 
+/* every field of Recovery Request Message lies on the wire at its own offset */
+static void lies_recovery_request_message(const RecoveryRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->request_level);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 9 + i] == record->group_id[i]); }
+  assert(wire[at + 15] == record->request_order_book_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->source_venue[i]); }
+  assert(wire[at + 18] == record->recovery_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 19 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 23 + i] == record->request_id[i]); }
+}
+
 /* what was read of Recovery Request Message is what was written, byte for byte */
 static void equal_recovery_request_message(const RecoveryRequestMessage *read, const RecoveryRequestMessage *written) {
   assert(read->request_level == written->request_level);
@@ -304,6 +339,7 @@ static void check_recovery_request_message(void) {
 
   any_recovery_request_message(&sent);
   assert(encode_recovery_request_message(&sent, wire, 0) == 27);
+  lies_recovery_request_message(&sent, wire, 0);
   assert(decode_recovery_request_message(&got, wire, 0) == 27);
   equal_recovery_request_message(&got, &sent);
 
@@ -339,6 +375,11 @@ static size_t decode_login_response_message(LoginResponseMessage *record, const 
   return at;
 }
 
+/* every field of Login Response Message lies on the wire at its own offset */
+static void lies_login_response_message(const LoginResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->login_status);
+}
+
 /* what was read of Login Response Message is what was written, byte for byte */
 static void equal_login_response_message(const LoginResponseMessage *read, const LoginResponseMessage *written) {
   assert(read->login_status == written->login_status);
@@ -353,6 +394,7 @@ static void check_login_response_message(void) {
 
   any_login_response_message(&sent);
   assert(encode_login_response_message(&sent, wire, 0) == 1);
+  lies_login_response_message(&sent, wire, 0);
   assert(decode_login_response_message(&got, wire, 0) == 1);
   equal_login_response_message(&got, &sent);
 
@@ -400,6 +442,14 @@ static size_t decode_recovery_response_message(RecoveryResponseMessage *record, 
   return at;
 }
 
+/* every field of Recovery Response Message lies on the wire at its own offset */
+static void lies_recovery_response_message(const RecoveryResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->count[i]); }
+  assert(wire[at + 8] == record->recovery_status);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 9 + i] == record->request_id[i]); }
+}
+
 /* what was read of Recovery Response Message is what was written, byte for byte */
 static void equal_recovery_response_message(const RecoveryResponseMessage *read, const RecoveryResponseMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -417,6 +467,7 @@ static void check_recovery_response_message(void) {
 
   any_recovery_response_message(&sent);
   assert(encode_recovery_response_message(&sent, wire, 0) == 13);
+  lies_recovery_response_message(&sent, wire, 0);
   assert(decode_recovery_response_message(&got, wire, 0) == 13);
   equal_recovery_response_message(&got, &sent);
 
@@ -456,6 +507,12 @@ static size_t decode_replay_and_recovery_complete_message(ReplayAndRecoveryCompl
   return at;
 }
 
+/* every field of Replay And Recovery Complete Message lies on the wire at its own offset */
+static void lies_replay_and_recovery_complete_message(const ReplayAndRecoveryCompleteMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->request_id[i]); }
+  assert(wire[at + 4] == record->trading_status);
+}
+
 /* what was read of Replay And Recovery Complete Message is what was written, byte for byte */
 static void equal_replay_and_recovery_complete_message(const ReplayAndRecoveryCompleteMessage *read, const ReplayAndRecoveryCompleteMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->request_id[i] == written->request_id[i]); }
@@ -471,6 +528,7 @@ static void check_replay_and_recovery_complete_message(void) {
 
   any_replay_and_recovery_complete_message(&sent);
   assert(encode_replay_and_recovery_complete_message(&sent, wire, 0) == 5);
+  lies_replay_and_recovery_complete_message(&sent, wire, 0);
   assert(decode_replay_and_recovery_complete_message(&got, wire, 0) == 5);
   equal_replay_and_recovery_complete_message(&got, &sent);
 
@@ -514,6 +572,13 @@ static size_t decode_system_event_message(SystemEventMessage *record, const uint
   return at;
 }
 
+/* every field of System Event Message lies on the wire at its own offset */
+static void lies_system_event_message(const SystemEventMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  assert(wire[at + 8] == record->event_code);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 9 + i] == record->source_venue[i]); }
+}
+
 /* what was read of System Event Message is what was written, byte for byte */
 static void equal_system_event_message(const SystemEventMessage *read, const SystemEventMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -530,6 +595,7 @@ static void check_system_event_message(void) {
 
   any_system_event_message(&sent);
   assert(encode_system_event_message(&sent, wire, 0) == 11);
+  lies_system_event_message(&sent, wire, 0);
   assert(decode_system_event_message(&got, wire, 0) == 11);
   equal_system_event_message(&got, &sent);
 
@@ -537,6 +603,181 @@ static void check_system_event_message(void) {
   assert(decode_system_event_message(&got, wire, 0) == 11);
   assert(encode_system_event_message(&got, again, 0) == 11);
   for (size_t i = 0; i < 11; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Instrument Directory Message: 138 bytes --------------------------------- */
+
+/* Used to disseminate a limited set of data for all configured instrument types on the real-time channels */
+typedef struct {
+  uint8_t timestamp[8];                           /* bytes 0 to 7 */
+  uint8_t instrument[8];                          /* bytes 8 to 15 */
+  uint8_t isin[12];                               /* bytes 16 to 27 */
+  uint8_t allowed_book_types;                     /* byte 28 */
+  uint8_t source_venue[2];                        /* bytes 29 to 30 */
+  uint8_t venue_instrument_id[11];                /* bytes 31 to 41 */
+  uint8_t tick_id[2];                             /* bytes 42 to 43 */
+  uint8_t price_band_tolerances[8];               /* bytes 44 to 51 */
+  uint8_t dynamic_circuit_breaker_tolerances[8];  /* bytes 52 to 59 */
+  uint8_t static_circuit_breaker_tolerances[8];   /* bytes 60 to 67 */
+  uint8_t segment[6];                             /* bytes 68 to 73 */
+  uint8_t reserved_12[12];                        /* bytes 74 to 85 */
+  uint8_t security_exchange[11];                  /* bytes 86 to 96 */
+  uint8_t currency[3];                            /* bytes 97 to 99 */
+  uint8_t reserved_1;                             /* byte 100 */
+  uint8_t reserved_4[4];                          /* bytes 101 to 104 */
+  uint8_t average_daily_turnover_adt[8];          /* bytes 105 to 112 */
+  uint8_t reserved_8[8];                          /* bytes 113 to 120 */
+  uint8_t second_reserved_1;                      /* byte 121 */
+  uint8_t second_reserved_8[8];                   /* bytes 122 to 129 */
+  uint8_t third_reserved_8[8];                    /* bytes 130 to 137 */
+} InstrumentDirectoryMessage;
+
+/* any Instrument Directory Message at all: every byte one the checker chooses */
+static void any_instrument_directory_message(InstrumentDirectoryMessage *record) {
+  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->instrument[i] = arbitrary(); }
+  for (size_t i = 0; i < 12; i++) { record->isin[i] = arbitrary(); }
+  record->allowed_book_types = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->source_venue[i] = arbitrary(); }
+  for (size_t i = 0; i < 11; i++) { record->venue_instrument_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->tick_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->price_band_tolerances[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->dynamic_circuit_breaker_tolerances[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->static_circuit_breaker_tolerances[i] = arbitrary(); }
+  for (size_t i = 0; i < 6; i++) { record->segment[i] = arbitrary(); }
+  for (size_t i = 0; i < 12; i++) { record->reserved_12[i] = arbitrary(); }
+  for (size_t i = 0; i < 11; i++) { record->security_exchange[i] = arbitrary(); }
+  for (size_t i = 0; i < 3; i++) { record->currency[i] = arbitrary(); }
+  record->reserved_1 = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->reserved_4[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->average_daily_turnover_adt[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->reserved_8[i] = arbitrary(); }
+  record->second_reserved_1 = arbitrary();
+  for (size_t i = 0; i < 8; i++) { record->second_reserved_8[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->third_reserved_8[i] = arbitrary(); }
+}
+
+/* Instrument Directory Message to the wire: 138 bytes from at, returning where the next byte goes */
+static size_t encode_instrument_directory_message(const InstrumentDirectoryMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->timestamp[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->instrument[i]; }
+  for (size_t i = 0; i < 12; i++) { wire[at++] = record->isin[i]; }
+  wire[at++] = record->allowed_book_types;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->source_venue[i]; }
+  for (size_t i = 0; i < 11; i++) { wire[at++] = record->venue_instrument_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->tick_id[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_band_tolerances[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->dynamic_circuit_breaker_tolerances[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->static_circuit_breaker_tolerances[i]; }
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->segment[i]; }
+  for (size_t i = 0; i < 12; i++) { wire[at++] = record->reserved_12[i]; }
+  for (size_t i = 0; i < 11; i++) { wire[at++] = record->security_exchange[i]; }
+  for (size_t i = 0; i < 3; i++) { wire[at++] = record->currency[i]; }
+  wire[at++] = record->reserved_1;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->reserved_4[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->average_daily_turnover_adt[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->reserved_8[i]; }
+  wire[at++] = record->second_reserved_1;
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->second_reserved_8[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->third_reserved_8[i]; }
+
+  return at;
+}
+
+/* Instrument Directory Message off the wire: 138 bytes from at, returning where the next byte lies */
+static size_t decode_instrument_directory_message(InstrumentDirectoryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { record->timestamp[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->instrument[i] = wire[at++]; }
+  for (size_t i = 0; i < 12; i++) { record->isin[i] = wire[at++]; }
+  record->allowed_book_types = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->source_venue[i] = wire[at++]; }
+  for (size_t i = 0; i < 11; i++) { record->venue_instrument_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->tick_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->price_band_tolerances[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->dynamic_circuit_breaker_tolerances[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->static_circuit_breaker_tolerances[i] = wire[at++]; }
+  for (size_t i = 0; i < 6; i++) { record->segment[i] = wire[at++]; }
+  for (size_t i = 0; i < 12; i++) { record->reserved_12[i] = wire[at++]; }
+  for (size_t i = 0; i < 11; i++) { record->security_exchange[i] = wire[at++]; }
+  for (size_t i = 0; i < 3; i++) { record->currency[i] = wire[at++]; }
+  record->reserved_1 = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->reserved_4[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->average_daily_turnover_adt[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->reserved_8[i] = wire[at++]; }
+  record->second_reserved_1 = wire[at++];
+  for (size_t i = 0; i < 8; i++) { record->second_reserved_8[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->third_reserved_8[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Instrument Directory Message lies on the wire at its own offset */
+static void lies_instrument_directory_message(const InstrumentDirectoryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 16 + i] == record->isin[i]); }
+  assert(wire[at + 28] == record->allowed_book_types);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 29 + i] == record->source_venue[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 31 + i] == record->venue_instrument_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 42 + i] == record->tick_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 44 + i] == record->price_band_tolerances[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 52 + i] == record->dynamic_circuit_breaker_tolerances[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 60 + i] == record->static_circuit_breaker_tolerances[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 68 + i] == record->segment[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 74 + i] == record->reserved_12[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 86 + i] == record->security_exchange[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 97 + i] == record->currency[i]); }
+  assert(wire[at + 100] == record->reserved_1);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 101 + i] == record->reserved_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 105 + i] == record->average_daily_turnover_adt[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 113 + i] == record->reserved_8[i]); }
+  assert(wire[at + 121] == record->second_reserved_1);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 122 + i] == record->second_reserved_8[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 130 + i] == record->third_reserved_8[i]); }
+}
+
+/* what was read of Instrument Directory Message is what was written, byte for byte */
+static void equal_instrument_directory_message(const InstrumentDirectoryMessage *read, const InstrumentDirectoryMessage *written) {
+  for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->instrument[i] == written->instrument[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(read->isin[i] == written->isin[i]); }
+  assert(read->allowed_book_types == written->allowed_book_types);
+  for (size_t i = 0; i < 2; i++) { assert(read->source_venue[i] == written->source_venue[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(read->venue_instrument_id[i] == written->venue_instrument_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->tick_id[i] == written->tick_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->price_band_tolerances[i] == written->price_band_tolerances[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->dynamic_circuit_breaker_tolerances[i] == written->dynamic_circuit_breaker_tolerances[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->static_circuit_breaker_tolerances[i] == written->static_circuit_breaker_tolerances[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(read->segment[i] == written->segment[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(read->reserved_12[i] == written->reserved_12[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(read->security_exchange[i] == written->security_exchange[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(read->currency[i] == written->currency[i]); }
+  assert(read->reserved_1 == written->reserved_1);
+  for (size_t i = 0; i < 4; i++) { assert(read->reserved_4[i] == written->reserved_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->average_daily_turnover_adt[i] == written->average_daily_turnover_adt[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->reserved_8[i] == written->reserved_8[i]); }
+  assert(read->second_reserved_1 == written->second_reserved_1);
+  for (size_t i = 0; i < 8; i++) { assert(read->second_reserved_8[i] == written->second_reserved_8[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->third_reserved_8[i] == written->third_reserved_8[i]); }
+}
+
+/* Instrument Directory Message: written and read back, then read and written back */
+static void check_instrument_directory_message(void) {
+  InstrumentDirectoryMessage sent;
+  InstrumentDirectoryMessage got;
+  uint8_t wire[138];
+  uint8_t again[138];
+
+  any_instrument_directory_message(&sent);
+  assert(encode_instrument_directory_message(&sent, wire, 0) == 138);
+  lies_instrument_directory_message(&sent, wire, 0);
+  assert(decode_instrument_directory_message(&got, wire, 0) == 138);
+  equal_instrument_directory_message(&got, &sent);
+
+  for (size_t i = 0; i < 138; i++) { wire[i] = arbitrary(); }
+  assert(decode_instrument_directory_message(&got, wire, 0) == 138);
+  assert(encode_instrument_directory_message(&got, again, 0) == 138);
+  for (size_t i = 0; i < 138; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Instrument Status Message: 27 bytes ------------------------------------- */
@@ -589,6 +830,17 @@ static size_t decode_instrument_status_message(InstrumentStatusMessage *record, 
   return at;
 }
 
+/* every field of Instrument Status Message lies on the wire at its own offset */
+static void lies_instrument_status_message(const InstrumentStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->source_venue[i]); }
+  assert(wire[at + 18] == record->trading_status);
+  assert(wire[at + 19] == record->session_change_reason);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->new_end_time[i]); }
+  assert(wire[at + 26] == record->order_book_type);
+}
+
 /* what was read of Instrument Status Message is what was written, byte for byte */
 static void equal_instrument_status_message(const InstrumentStatusMessage *read, const InstrumentStatusMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -609,6 +861,7 @@ static void check_instrument_status_message(void) {
 
   any_instrument_status_message(&sent);
   assert(encode_instrument_status_message(&sent, wire, 0) == 27);
+  lies_instrument_status_message(&sent, wire, 0);
   assert(decode_instrument_status_message(&got, wire, 0) == 27);
   equal_instrument_status_message(&got, &sent);
 
@@ -796,6 +1049,49 @@ static size_t decode_statistics_snapshot_message(StatisticsSnapshotMessage *reco
   return at;
 }
 
+/* every field of Statistics Snapshot Message lies on the wire at its own offset */
+static void lies_statistics_snapshot_message(const StatisticsSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->source_venue[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->volume[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 26 + i] == record->volume_on_book_only[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 34 + i] == record->vwap[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 42 + i] == record->vwap_on_book_only[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 50 + i] == record->number_of_trades[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 54 + i] == record->number_of_trades_on_book_only[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 58 + i] == record->turnover[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 66 + i] == record->turnover_on_book_only[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->official_opening_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 82 + i] == record->official_closing_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 90 + i] == record->trade_high_on_book_only[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 98 + i] == record->trade_low_on_book_only[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 106 + i] == record->trade_high[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 114 + i] == record->trade_low[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 122 + i] == record->fifty_two_week_trade_high[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 130 + i] == record->fifty_two_week_trade_low[i]); }
+  assert(wire[at + 138] == record->opening_price_indicator);
+  assert(wire[at + 139] == record->closing_price_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 140 + i] == record->iau_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 148 + i] == record->iau_paired_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 156 + i] == record->imbalance_quantity[i]); }
+  assert(wire[at + 164] == record->imbalance_direction);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 165 + i] == record->best_closing_bid_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 173 + i] == record->best_closing_ask_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 181 + i] == record->best_closing_bid_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 189 + i] == record->best_closing_ask_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 197 + i] == record->trade_high_off_book[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 205 + i] == record->trade_low_off_book[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 213 + i] == record->reserved_8[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 221 + i] == record->second_reserved_8[i]); }
+  assert(wire[at + 229] == record->auction_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 230 + i] == record->last_trade_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 238 + i] == record->last_trade_quantity[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 246 + i] == record->last_trade_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 254 + i] == record->static_reference_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 262 + i] == record->dynamic_reference_price[i]); }
+}
+
 /* what was read of Statistics Snapshot Message is what was written, byte for byte */
 static void equal_statistics_snapshot_message(const StatisticsSnapshotMessage *read, const StatisticsSnapshotMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -848,6 +1144,7 @@ static void check_statistics_snapshot_message(void) {
 
   any_statistics_snapshot_message(&sent);
   assert(encode_statistics_snapshot_message(&sent, wire, 0) == 270);
+  lies_statistics_snapshot_message(&sent, wire, 0);
   assert(decode_statistics_snapshot_message(&got, wire, 0) == 270);
   equal_statistics_snapshot_message(&got, &sent);
 
@@ -1235,6 +1532,99 @@ static size_t decode_mifid_ii_trade_report_message(MifidIiTradeReportMessage *re
   return at;
 }
 
+/* every field of Mifid Ii Trade Report Message lies on the wire at its own offset */
+static void lies_mifid_ii_trade_report_message(const MifidIiTradeReportMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 52; i++) { assert(wire[at + 16 + i] == record->transaction_identification_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 68 + i] == record->total_number_of_transactions[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 72 + i] == record->asset_class[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 76 + i] == record->instrument_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 80 + i] == record->source_venue[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 82 + i] == record->price[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 102 + i] == record->quantity[i]); }
+  for (size_t i = 0; i < 27; i++) { assert(wire[at + 122 + i] == record->trading_date_and_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 149 + i] == record->instrument_identification_code_type[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 153 + i] == record->instrument_identification_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 165 + i] == record->price_notation[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 169 + i] == record->price_major_currency_price_currency[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 172 + i] == record->notional_amount[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 192 + i] == record->notional_currency[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 195 + i] == record->venue_of_execution[i]); }
+  for (size_t i = 0; i < 27; i++) { assert(wire[at + 199 + i] == record->publication_date_and_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 226 + i] == record->benchmark_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 230 + i] == record->underlying_asset_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 234 + i] == record->non_price_forming_transactions_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 238 + i] == record->non_price_contribution_to_discovery[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 242 + i] == record->special_dividend_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 246 + i] == record->pt_deferral_reason_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 250 + i] == record->reference_price_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 254 + i] == record->nt_liquidity_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 258 + i] == record->nt_price_conditions_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 262 + i] == record->algo_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 266 + i] == record->pt_illiquid_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 270 + i] == record->delivery_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 274 + i] == record->cancellation_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 278 + i] == record->amendment_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 282 + i] == record->notional_schedule[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 286 + i] == record->exchange_for_physicals_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 290 + i] == record->limited_details_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 294 + i] == record->ld_full_details_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 298 + i] == record->daily_aggregated_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 302 + i] == record->da_full_details_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 306 + i] == record->volume_omission_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 310 + i] == record->vo_full_details_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 314 + i] == record->four_weeks_aggregation_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 318 + i] == record->fa_full_details_flag[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 322 + i] == record->trade_report_id[i]); }
+  assert(wire[at + 334] == record->reserved_1);
+  assert(wire[at + 335] == record->venue_type);
+  assert(wire[at + 336] == record->venue_book_definition_id);
+  for (size_t i = 0; i < 25; i++) { assert(wire[at + 337 + i] == record->notation_of_the_quantity_in_measurement_unit[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 362 + i] == record->quantity_in_measurement_unit[i]); }
+  assert(wire[at + 382] == record->transaction_to_be_cleared);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 383 + i] == record->emission_allowance_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 387 + i] == record->venue_of_publication[i]); }
+  assert(wire[at + 391] == record->market_mechanism);
+  assert(wire[at + 392] == record->trading_mode);
+  assert(wire[at + 393] == record->transaction_category);
+  assert(wire[at + 394] == record->negotiation_indicator);
+  assert(wire[at + 395] == record->agency_cross_indicator);
+  assert(wire[at + 396] == record->modification_indicator);
+  assert(wire[at + 397] == record->reference_price_indicator);
+  assert(wire[at + 398] == record->special_dividend_indicator);
+  assert(wire[at + 399] == record->off_book_automated_indicator);
+  assert(wire[at + 400] == record->price_formation_indicator);
+  assert(wire[at + 401] == record->algorithmic_indicator);
+  assert(wire[at + 402] == record->post_trade_deferral_reason);
+  assert(wire[at + 403] == record->deferral_enrichment_type);
+  assert(wire[at + 404] == record->duplicative_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 405 + i] == record->third_country_trading_venue_of_execution[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 409 + i] == record->portfolio_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 413 + i] == record->contingent_transaction_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 417 + i] == record->missing_price_price_conditions[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 421 + i] == record->market_closing_price_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 425 + i] == record->nt_large_in_scale_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 429 + i] == record->nt_pre_trade_transparency_flag[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 433 + i] == record->effective_date_of_the_contract[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 443 + i] == record->maturity_date_of_the_contract[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 453 + i] == record->spread[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 473 + i] == record->upfront_payment[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 493 + i] == record->lei_of_clearing_house[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 513 + i] == record->matched_principal_trade_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 517 + i] == record->esma_standard_deferral_flags[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 521 + i] == record->negotiation_trade_flag[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 525 + i] == record->esma_supplementary_deferral_flags[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 529 + i] == record->trading_system[i]); }
+  for (size_t i = 0; i < 27; i++) { assert(wire[at + 533 + i] == record->apa_received_date_and_time[i]); }
+  for (size_t i = 0; i < 25; i++) { assert(wire[at + 560 + i] == record->underlying_reference_rate[i]); }
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 585 + i] == record->term_of_underlying_reference_rate[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 592 + i] == record->contractual_term[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 596 + i] == record->effective_date_offset[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 600 + i] == record->standard_business_terms[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 605 + i] == record->roll_convention[i]); }
+}
+
 /* what was read of Mifid Ii Trade Report Message is what was written, byte for byte */
 static void equal_mifid_ii_trade_report_message(const MifidIiTradeReportMessage *read, const MifidIiTradeReportMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -1337,6 +1727,7 @@ static void check_mifid_ii_trade_report_message(void) {
 
   any_mifid_ii_trade_report_message(&sent);
   assert(encode_mifid_ii_trade_report_message(&sent, wire, 0) == 609);
+  lies_mifid_ii_trade_report_message(&sent, wire, 0);
   assert(decode_mifid_ii_trade_report_message(&got, wire, 0) == 609);
   equal_mifid_ii_trade_report_message(&got, &sent);
 
@@ -1358,6 +1749,7 @@ static void checks(void) {
   check_recovery_response_message();
   check_replay_and_recovery_complete_message();
   check_system_event_message();
+  check_instrument_directory_message();
   check_instrument_status_message();
   check_statistics_snapshot_message();
   check_mifid_ii_trade_report_message();

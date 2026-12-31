@@ -2,11 +2,12 @@
 /*
  * Eurex Exchange Cash Enhanced Trading Interface
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->body_len[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->template_id[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->body_len[i] == written->body_len[i]); }
@@ -107,6 +114,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 6);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 6);
   equal_message_header(&got, &sent);
 
@@ -141,6 +149,11 @@ static size_t decode_notif_header_comp(NotifHeaderComp *record, const uint8_t *w
   return at;
 }
 
+/* every field of Notif Header Comp lies on the wire at its own offset */
+static void lies_notif_header_comp(const NotifHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Notif Header Comp is what was written, byte for byte */
 static void equal_notif_header_comp(const NotifHeaderComp *read, const NotifHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -155,6 +168,7 @@ static void check_notif_header_comp(void) {
 
   any_notif_header_comp(&sent);
   assert(encode_notif_header_comp(&sent, wire, 0) == 8);
+  lies_notif_header_comp(&sent, wire, 0);
   assert(decode_notif_header_comp(&got, wire, 0) == 8);
   equal_notif_header_comp(&got, &sent);
 
@@ -217,6 +231,18 @@ static size_t decode_nr_response_header_me_comp(NrResponseHeaderMeComp *record, 
   return at;
 }
 
+/* every field of Nr Response Header Me Comp lies on the wire at its own offset */
+static void lies_nr_response_header_me_comp(const NrResponseHeaderMeComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->request_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trd_reg_ts_time_in[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->trd_reg_ts_time_out[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->response_in[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->msg_seq_num[i]); }
+  assert(wire[at + 44] == record->last_fragment);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 45 + i] == record->pad3[i]); }
+}
+
 /* what was read of Nr Response Header Me Comp is what was written, byte for byte */
 static void equal_nr_response_header_me_comp(const NrResponseHeaderMeComp *read, const NrResponseHeaderMeComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->request_time[i] == written->request_time[i]); }
@@ -238,6 +264,7 @@ static void check_nr_response_header_me_comp(void) {
 
   any_nr_response_header_me_comp(&sent);
   assert(encode_nr_response_header_me_comp(&sent, wire, 0) == 48);
+  lies_nr_response_header_me_comp(&sent, wire, 0);
   assert(decode_nr_response_header_me_comp(&got, wire, 0) == 48);
   equal_nr_response_header_me_comp(&got, &sent);
 
@@ -308,6 +335,20 @@ static size_t decode_rbc_header_me_comp(RbcHeaderMeComp *record, const uint8_t *
   return at;
 }
 
+/* every field of Rbc Header Me Comp lies on the wire at its own offset */
+static void lies_rbc_header_me_comp(const RbcHeaderMeComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->trd_reg_ts_time_out[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->notification_in[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->appl_sub_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 28 + i] == record->partition_id[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 30 + i] == record->appl_msg_id[i]); }
+  assert(wire[at + 46] == record->appl_id);
+  assert(wire[at + 47] == record->appl_resend_flag);
+  assert(wire[at + 48] == record->last_fragment);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 49 + i] == record->pad7[i]); }
+}
+
 /* what was read of Rbc Header Me Comp is what was written, byte for byte */
 static void equal_rbc_header_me_comp(const RbcHeaderMeComp *read, const RbcHeaderMeComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->trd_reg_ts_time_out[i] == written->trd_reg_ts_time_out[i]); }
@@ -331,6 +372,7 @@ static void check_rbc_header_me_comp(void) {
 
   any_rbc_header_me_comp(&sent);
   assert(encode_rbc_header_me_comp(&sent, wire, 0) == 56);
+  lies_rbc_header_me_comp(&sent, wire, 0);
   assert(decode_rbc_header_me_comp(&got, wire, 0) == 56);
   equal_rbc_header_me_comp(&got, &sent);
 
@@ -401,6 +443,20 @@ static size_t decode_response_header_me_comp(ResponseHeaderMeComp *record, const
   return at;
 }
 
+/* every field of Response Header Me Comp lies on the wire at its own offset */
+static void lies_response_header_me_comp(const ResponseHeaderMeComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->request_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trd_reg_ts_time_in[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->trd_reg_ts_time_out[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->response_in[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->msg_seq_num[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 44 + i] == record->partition_id[i]); }
+  assert(wire[at + 46] == record->appl_id);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 47 + i] == record->appl_msg_id[i]); }
+  assert(wire[at + 63] == record->last_fragment);
+}
+
 /* what was read of Response Header Me Comp is what was written, byte for byte */
 static void equal_response_header_me_comp(const ResponseHeaderMeComp *read, const ResponseHeaderMeComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->request_time[i] == written->request_time[i]); }
@@ -424,6 +480,7 @@ static void check_response_header_me_comp(void) {
 
   any_response_header_me_comp(&sent);
   assert(encode_response_header_me_comp(&sent, wire, 0) == 64);
+  lies_response_header_me_comp(&sent, wire, 0);
   assert(decode_response_header_me_comp(&got, wire, 0) == 64);
   equal_response_header_me_comp(&got, &sent);
 
@@ -470,6 +527,14 @@ static size_t decode_response_header_comp(ResponseHeaderComp *record, const uint
   return at;
 }
 
+/* every field of Response Header Comp lies on the wire at its own offset */
+static void lies_response_header_comp(const ResponseHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->request_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->msg_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->pad4[i]); }
+}
+
 /* what was read of Response Header Comp is what was written, byte for byte */
 static void equal_response_header_comp(const ResponseHeaderComp *read, const ResponseHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->request_time[i] == written->request_time[i]); }
@@ -487,6 +552,7 @@ static void check_response_header_comp(void) {
 
   any_response_header_comp(&sent);
   assert(encode_response_header_comp(&sent, wire, 0) == 24);
+  lies_response_header_comp(&sent, wire, 0);
   assert(decode_response_header_comp(&got, wire, 0) == 24);
   equal_response_header_comp(&got, &sent);
 
@@ -549,6 +615,18 @@ static size_t decode_rbc_header_comp(RbcHeaderComp *record, const uint8_t *wire,
   return at;
 }
 
+/* every field of Rbc Header Comp lies on the wire at its own offset */
+static void lies_rbc_header_comp(const RbcHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->appl_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->appl_sub_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 20 + i] == record->partition_id[i]); }
+  assert(wire[at + 22] == record->appl_resend_flag);
+  assert(wire[at + 23] == record->appl_id);
+  assert(wire[at + 24] == record->last_fragment);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 25 + i] == record->pad7[i]); }
+}
+
 /* what was read of Rbc Header Comp is what was written, byte for byte */
 static void equal_rbc_header_comp(const RbcHeaderComp *read, const RbcHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -570,6 +648,7 @@ static void check_rbc_header_comp(void) {
 
   any_rbc_header_comp(&sent);
   assert(encode_rbc_header_comp(&sent, wire, 0) == 32);
+  lies_rbc_header_comp(&sent, wire, 0);
   assert(decode_rbc_header_comp(&got, wire, 0) == 32);
   equal_rbc_header_comp(&got, &sent);
 
@@ -620,6 +699,15 @@ static size_t decode_nrbc_header_comp(NrbcHeaderComp *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Nrbc Header Comp lies on the wire at its own offset */
+static void lies_nrbc_header_comp(const NrbcHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->appl_sub_id[i]); }
+  assert(wire[at + 12] == record->appl_id);
+  assert(wire[at + 13] == record->last_fragment);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->pad2[i]); }
+}
+
 /* what was read of Nrbc Header Comp is what was written, byte for byte */
 static void equal_nrbc_header_comp(const NrbcHeaderComp *read, const NrbcHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -638,6 +726,7 @@ static void check_nrbc_header_comp(void) {
 
   any_nrbc_header_comp(&sent);
   assert(encode_nrbc_header_comp(&sent, wire, 0) == 16);
+  lies_nrbc_header_comp(&sent, wire, 0);
   assert(decode_nrbc_header_comp(&got, wire, 0) == 16);
   equal_nrbc_header_comp(&got, &sent);
 

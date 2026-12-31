@@ -2,11 +2,12 @@
 /*
  * Japan Exchange Group Market By Order
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_tcp_packet_header(TcpPacketHeader *record, const uint8_t *w
   return at;
 }
 
+/* every field of Tcp Packet Header lies on the wire at its own offset */
+static void lies_tcp_packet_header(const TcpPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  assert(wire[at + 2] == record->packet_type);
+}
+
 /* what was read of Tcp Packet Header is what was written, byte for byte */
 static void equal_tcp_packet_header(const TcpPacketHeader *read, const TcpPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -106,6 +113,7 @@ static void check_tcp_packet_header(void) {
 
   any_tcp_packet_header(&sent);
   assert(encode_tcp_packet_header(&sent, wire, 0) == 3);
+  lies_tcp_packet_header(&sent, wire, 0);
   assert(decode_tcp_packet_header(&got, wire, 0) == 3);
   equal_tcp_packet_header(&got, &sent);
 
@@ -157,6 +165,15 @@ static size_t decode_login_request_retransmission_message(LoginRequestRetransmis
   return at;
 }
 
+/* every field of Login Request Retransmission Message lies on the wire at its own offset */
+static void lies_login_request_retransmission_message(const LoginRequestRetransmissionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->user_id[i]); }
+  assert(wire[at + 6] == record->multicast_group_number);
+  assert(wire[at + 7] == record->number_of_system_reboots);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 12 + i] == record->requested_message_count[i]); }
+}
+
 /* what was read of Login Request Retransmission Message is what was written, byte for byte */
 static void equal_login_request_retransmission_message(const LoginRequestRetransmissionMessage *read, const LoginRequestRetransmissionMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->user_id[i] == written->user_id[i]); }
@@ -175,6 +192,7 @@ static void check_login_request_retransmission_message(void) {
 
   any_login_request_retransmission_message(&sent);
   assert(encode_login_request_retransmission_message(&sent, wire, 0) == 15);
+  lies_login_request_retransmission_message(&sent, wire, 0);
   assert(decode_login_request_retransmission_message(&got, wire, 0) == 15);
   equal_login_request_retransmission_message(&got, &sent);
 
@@ -226,6 +244,15 @@ static size_t decode_login_request_snapshot_message(LoginRequestSnapshotMessage 
   return at;
 }
 
+/* every field of Login Request Snapshot Message lies on the wire at its own offset */
+static void lies_login_request_snapshot_message(const LoginRequestSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->user_id[i]); }
+  assert(wire[at + 6] == record->multicast_group_number);
+  assert(wire[at + 7] == record->number_of_system_reboots);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 12 + i] == record->requested_message_count[i]); }
+}
+
 /* what was read of Login Request Snapshot Message is what was written, byte for byte */
 static void equal_login_request_snapshot_message(const LoginRequestSnapshotMessage *read, const LoginRequestSnapshotMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->user_id[i] == written->user_id[i]); }
@@ -244,6 +271,7 @@ static void check_login_request_snapshot_message(void) {
 
   any_login_request_snapshot_message(&sent);
   assert(encode_login_request_snapshot_message(&sent, wire, 0) == 15);
+  lies_login_request_snapshot_message(&sent, wire, 0);
   assert(decode_login_request_snapshot_message(&got, wire, 0) == 15);
   equal_login_request_snapshot_message(&got, &sent);
 
@@ -283,6 +311,12 @@ static size_t decode_login_result_accepted_message(LoginResultAcceptedMessage *r
   return at;
 }
 
+/* every field of Login Result Accepted Message lies on the wire at its own offset */
+static void lies_login_result_accepted_message(const LoginResultAcceptedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->multicast_group_number);
+  assert(wire[at + 1] == record->result_code);
+}
+
 /* what was read of Login Result Accepted Message is what was written, byte for byte */
 static void equal_login_result_accepted_message(const LoginResultAcceptedMessage *read, const LoginResultAcceptedMessage *written) {
   assert(read->multicast_group_number == written->multicast_group_number);
@@ -298,6 +332,7 @@ static void check_login_result_accepted_message(void) {
 
   any_login_result_accepted_message(&sent);
   assert(encode_login_result_accepted_message(&sent, wire, 0) == 2);
+  lies_login_result_accepted_message(&sent, wire, 0);
   assert(decode_login_result_accepted_message(&got, wire, 0) == 2);
   equal_login_result_accepted_message(&got, &sent);
 
@@ -337,6 +372,12 @@ static size_t decode_login_result_rejected_message(LoginResultRejectedMessage *r
   return at;
 }
 
+/* every field of Login Result Rejected Message lies on the wire at its own offset */
+static void lies_login_result_rejected_message(const LoginResultRejectedMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->multicast_group_number);
+  assert(wire[at + 1] == record->result_code);
+}
+
 /* what was read of Login Result Rejected Message is what was written, byte for byte */
 static void equal_login_result_rejected_message(const LoginResultRejectedMessage *read, const LoginResultRejectedMessage *written) {
   assert(read->multicast_group_number == written->multicast_group_number);
@@ -352,6 +393,7 @@ static void check_login_result_rejected_message(void) {
 
   any_login_result_rejected_message(&sent);
   assert(encode_login_result_rejected_message(&sent, wire, 0) == 2);
+  lies_login_result_rejected_message(&sent, wire, 0);
   assert(decode_login_result_rejected_message(&got, wire, 0) == 2);
   equal_login_result_rejected_message(&got, &sent);
 
@@ -395,6 +437,13 @@ static size_t decode_end_of_message_message(EndOfMessageMessage *record, const u
   return at;
 }
 
+/* every field of End Of Message Message lies on the wire at its own offset */
+static void lies_end_of_message_message(const EndOfMessageMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->multicast_group_number);
+  assert(wire[at + 1] == record->number_of_system_reboots);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of End Of Message Message is what was written, byte for byte */
 static void equal_end_of_message_message(const EndOfMessageMessage *read, const EndOfMessageMessage *written) {
   assert(read->multicast_group_number == written->multicast_group_number);
@@ -411,6 +460,7 @@ static void check_end_of_message_message(void) {
 
   any_end_of_message_message(&sent);
   assert(encode_end_of_message_message(&sent, wire, 0) == 6);
+  lies_end_of_message_message(&sent, wire, 0);
   assert(decode_end_of_message_message(&got, wire, 0) == 6);
   equal_end_of_message_message(&got, &sent);
 

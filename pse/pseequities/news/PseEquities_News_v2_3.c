@@ -2,11 +2,12 @@
 /*
  * Philippine Stock Exchange Pse Equities Itch News
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -96,6 +97,13 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->session[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->message_count[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->session[i] == written->session[i]); }
@@ -112,6 +120,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 20);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 20);
   equal_packet_header(&got, &sent);
 
@@ -151,6 +160,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -166,6 +181,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 3);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 3);
   equal_message_header(&got, &sent);
 
@@ -201,6 +217,11 @@ static size_t decode_time_stamp_seconds_message(TimeStampSecondsMessage *record,
   return at;
 }
 
+/* every field of Time Stamp Seconds Message lies on the wire at its own offset */
+static void lies_time_stamp_seconds_message(const TimeStampSecondsMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->second[i]); }
+}
+
 /* what was read of Time Stamp Seconds Message is what was written, byte for byte */
 static void equal_time_stamp_seconds_message(const TimeStampSecondsMessage *read, const TimeStampSecondsMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->second[i] == written->second[i]); }
@@ -215,6 +236,7 @@ static void check_time_stamp_seconds_message(void) {
 
   any_time_stamp_seconds_message(&sent);
   assert(encode_time_stamp_seconds_message(&sent, wire, 0) == 4);
+  lies_time_stamp_seconds_message(&sent, wire, 0);
   assert(decode_time_stamp_seconds_message(&got, wire, 0) == 4);
   equal_time_stamp_seconds_message(&got, &sent);
 
@@ -262,6 +284,14 @@ static size_t decode_system_event_message(SystemEventMessage *record, const uint
   return at;
 }
 
+/* every field of System Event Message lies on the wire at its own offset */
+static void lies_system_event_message(const SystemEventMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->group[i]); }
+  assert(wire[at + 12] == record->event_code);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->orderbook[i]); }
+}
+
 /* what was read of System Event Message is what was written, byte for byte */
 static void equal_system_event_message(const SystemEventMessage *read, const SystemEventMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -279,6 +309,7 @@ static void check_system_event_message(void) {
 
   any_system_event_message(&sent);
   assert(encode_system_event_message(&sent, wire, 0) == 17);
+  lies_system_event_message(&sent, wire, 0);
   assert(decode_system_event_message(&got, wire, 0) == 17);
   equal_system_event_message(&got, &sent);
 
@@ -374,6 +405,26 @@ static size_t decode_orderbook_directory_message(OrderbookDirectoryMessage *reco
   return at;
 }
 
+/* every field of Orderbook Directory Message lies on the wire at its own offset */
+static void lies_orderbook_directory_message(const OrderbookDirectoryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->orderbook[i]); }
+  assert(wire[at + 8] == record->price_type);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 9 + i] == record->isin[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 21 + i] == record->sec_code[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 33 + i] == record->currency[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 36 + i] == record->group[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 44 + i] == record->lot_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 52 + i] == record->quantity_tick_size_table_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 56 + i] == record->price_tick_size_table_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 60 + i] == record->price_decimals[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 64 + i] == record->delisting_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 68 + i] == record->delisting_time[i]); }
+  assert(wire[at + 72] == record->instrument_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 73 + i] == record->shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 81 + i] == record->product_code[i]); }
+}
+
 /* what was read of Orderbook Directory Message is what was written, byte for byte */
 static void equal_orderbook_directory_message(const OrderbookDirectoryMessage *read, const OrderbookDirectoryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -403,6 +454,7 @@ static void check_orderbook_directory_message(void) {
 
   any_orderbook_directory_message(&sent);
   assert(encode_orderbook_directory_message(&sent, wire, 0) == 89);
+  lies_orderbook_directory_message(&sent, wire, 0);
   assert(decode_orderbook_directory_message(&got, wire, 0) == 89);
   equal_orderbook_directory_message(&got, &sent);
 

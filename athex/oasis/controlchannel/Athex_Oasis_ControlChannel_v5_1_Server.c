@@ -2,11 +2,12 @@
 /*
  * Athens Exchange Group Iocp Control Channel
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -86,6 +87,11 @@ static size_t decode_server_message_header(ServerMessageHeader *record, const ui
   return at;
 }
 
+/* every field of Server Message Header lies on the wire at its own offset */
+static void lies_server_message_header(const ServerMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->server_message_type[i]); }
+}
+
 /* what was read of Server Message Header is what was written, byte for byte */
 static void equal_server_message_header(const ServerMessageHeader *read, const ServerMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->server_message_type[i] == written->server_message_type[i]); }
@@ -100,6 +106,7 @@ static void check_server_message_header(void) {
 
   any_server_message_header(&sent);
   assert(encode_server_message_header(&sent, wire, 0) == 2);
+  lies_server_message_header(&sent, wire, 0);
   assert(decode_server_message_header(&got, wire, 0) == 2);
   equal_server_message_header(&got, &sent);
 
@@ -139,6 +146,12 @@ static size_t decode_server_login_message(ServerLoginMessage *record, const uint
   return at;
 }
 
+/* every field of Server Login Message lies on the wire at its own offset */
+static void lies_server_login_message(const ServerLoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->result[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->snum[i]); }
+}
+
 /* what was read of Server Login Message is what was written, byte for byte */
 static void equal_server_login_message(const ServerLoginMessage *read, const ServerLoginMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->result[i] == written->result[i]); }
@@ -154,6 +167,7 @@ static void check_server_login_message(void) {
 
   any_server_login_message(&sent);
   assert(encode_server_login_message(&sent, wire, 0) == 6);
+  lies_server_login_message(&sent, wire, 0);
   assert(decode_server_login_message(&got, wire, 0) == 6);
   equal_server_login_message(&got, &sent);
 
@@ -197,6 +211,13 @@ static size_t decode_server_close_connection_message(ServerCloseConnectionMessag
   return at;
 }
 
+/* every field of Server Close Connection Message lies on the wire at its own offset */
+static void lies_server_close_connection_message(const ServerCloseConnectionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->result[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->snum[i]); }
+  assert(wire[at + 6] == record->channel);
+}
+
 /* what was read of Server Close Connection Message is what was written, byte for byte */
 static void equal_server_close_connection_message(const ServerCloseConnectionMessage *read, const ServerCloseConnectionMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->result[i] == written->result[i]); }
@@ -213,6 +234,7 @@ static void check_server_close_connection_message(void) {
 
   any_server_close_connection_message(&sent);
   assert(encode_server_close_connection_message(&sent, wire, 0) == 7);
+  lies_server_close_connection_message(&sent, wire, 0);
   assert(decode_server_close_connection_message(&got, wire, 0) == 7);
   equal_server_close_connection_message(&got, &sent);
 
@@ -256,6 +278,13 @@ static size_t decode_server_channel_status_message(ServerChannelStatusMessage *r
   return at;
 }
 
+/* every field of Server Channel Status Message lies on the wire at its own offset */
+static void lies_server_channel_status_message(const ServerChannelStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->result[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->snum[i]); }
+  assert(wire[at + 6] == record->channel);
+}
+
 /* what was read of Server Channel Status Message is what was written, byte for byte */
 static void equal_server_channel_status_message(const ServerChannelStatusMessage *read, const ServerChannelStatusMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->result[i] == written->result[i]); }
@@ -272,6 +301,7 @@ static void check_server_channel_status_message(void) {
 
   any_server_channel_status_message(&sent);
   assert(encode_server_channel_status_message(&sent, wire, 0) == 7);
+  lies_server_channel_status_message(&sent, wire, 0);
   assert(decode_server_channel_status_message(&got, wire, 0) == 7);
   equal_server_channel_status_message(&got, &sent);
 
@@ -319,6 +349,14 @@ static size_t decode_server_transmission_message(ServerTransmissionMessage *reco
   return at;
 }
 
+/* every field of Server Transmission Message lies on the wire at its own offset */
+static void lies_server_transmission_message(const ServerTransmissionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->result[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->snum[i]); }
+  assert(wire[at + 6] == record->state);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->lstpacksent[i]); }
+}
+
 /* what was read of Server Transmission Message is what was written, byte for byte */
 static void equal_server_transmission_message(const ServerTransmissionMessage *read, const ServerTransmissionMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->result[i] == written->result[i]); }
@@ -336,6 +374,7 @@ static void check_server_transmission_message(void) {
 
   any_server_transmission_message(&sent);
   assert(encode_server_transmission_message(&sent, wire, 0) == 11);
+  lies_server_transmission_message(&sent, wire, 0);
   assert(decode_server_transmission_message(&got, wire, 0) == 11);
   equal_server_transmission_message(&got, &sent);
 
@@ -391,6 +430,16 @@ static size_t decode_server_retransmission_message(ServerRetransmissionMessage *
   return at;
 }
 
+/* every field of Server Retransmission Message lies on the wire at its own offset */
+static void lies_server_retransmission_message(const ServerRetransmissionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->result[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->snum[i]); }
+  assert(wire[at + 6] == record->state);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->rid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 11 + i] == record->rrangeb[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 15 + i] == record->rrangee[i]); }
+}
+
 /* what was read of Server Retransmission Message is what was written, byte for byte */
 static void equal_server_retransmission_message(const ServerRetransmissionMessage *read, const ServerRetransmissionMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->result[i] == written->result[i]); }
@@ -410,6 +459,7 @@ static void check_server_retransmission_message(void) {
 
   any_server_retransmission_message(&sent);
   assert(encode_server_retransmission_message(&sent, wire, 0) == 19);
+  lies_server_retransmission_message(&sent, wire, 0);
   assert(decode_server_retransmission_message(&got, wire, 0) == 19);
   equal_server_retransmission_message(&got, &sent);
 
@@ -449,6 +499,12 @@ static size_t decode_server_authentication_challenge_message(ServerAuthenticatio
   return at;
 }
 
+/* every field of Server Authentication Challenge Message lies on the wire at its own offset */
+static void lies_server_authentication_challenge_message(const ServerAuthenticationChallengeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->randnum[i]); }
+}
+
 /* what was read of Server Authentication Challenge Message is what was written, byte for byte */
 static void equal_server_authentication_challenge_message(const ServerAuthenticationChallengeMessage *read, const ServerAuthenticationChallengeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -464,6 +520,7 @@ static void check_server_authentication_challenge_message(void) {
 
   any_server_authentication_challenge_message(&sent);
   assert(encode_server_authentication_challenge_message(&sent, wire, 0) == 8);
+  lies_server_authentication_challenge_message(&sent, wire, 0);
   assert(decode_server_authentication_challenge_message(&got, wire, 0) == 8);
   equal_server_authentication_challenge_message(&got, &sent);
 
@@ -507,6 +564,13 @@ static size_t decode_server_general_error_message(ServerGeneralErrorMessage *rec
   return at;
 }
 
+/* every field of Server General Error Message lies on the wire at its own offset */
+static void lies_server_general_error_message(const ServerGeneralErrorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->errortype);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->errorid[i]); }
+}
+
 /* what was read of Server General Error Message is what was written, byte for byte */
 static void equal_server_general_error_message(const ServerGeneralErrorMessage *read, const ServerGeneralErrorMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -523,6 +587,7 @@ static void check_server_general_error_message(void) {
 
   any_server_general_error_message(&sent);
   assert(encode_server_general_error_message(&sent, wire, 0) == 7);
+  lies_server_general_error_message(&sent, wire, 0);
   assert(decode_server_general_error_message(&got, wire, 0) == 7);
   equal_server_general_error_message(&got, &sent);
 
@@ -570,6 +635,14 @@ static size_t decode_server_general_notification_message(ServerGeneralNotificati
   return at;
 }
 
+/* every field of Server General Notification Message lies on the wire at its own offset */
+static void lies_server_general_notification_message(const ServerGeneralNotificationMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->snum[i]); }
+  assert(wire[at + 4] == record->notiftype);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->notifid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 7 + i] == record->retrid[i]); }
+}
+
 /* what was read of Server General Notification Message is what was written, byte for byte */
 static void equal_server_general_notification_message(const ServerGeneralNotificationMessage *read, const ServerGeneralNotificationMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->snum[i] == written->snum[i]); }
@@ -587,6 +660,7 @@ static void check_server_general_notification_message(void) {
 
   any_server_general_notification_message(&sent);
   assert(encode_server_general_notification_message(&sent, wire, 0) == 11);
+  lies_server_general_notification_message(&sent, wire, 0);
   assert(decode_server_general_notification_message(&got, wire, 0) == 11);
   equal_server_general_notification_message(&got, &sent);
 

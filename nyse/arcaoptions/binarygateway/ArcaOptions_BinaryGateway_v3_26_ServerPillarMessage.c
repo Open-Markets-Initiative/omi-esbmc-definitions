@@ -2,11 +2,12 @@
 /*
  * New York Stock Exchange Binary Gateway
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -22,7 +23,6 @@
  *   - a Reassemble rule
  *   - a length prefix framing what follows
  *   - a run filling what frames it
- *   - a field read in bits
  *   - a field present only on a condition
  *   - a run counted by a field
  *
@@ -95,6 +95,12 @@ static size_t decode_msg_header(MsgHeader *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Msg Header lies on the wire at its own offset */
+static void lies_msg_header(const MsgHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->msg_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->msg_length[i]); }
+}
+
 /* what was read of Msg Header is what was written, byte for byte */
 static void equal_msg_header(const MsgHeader *read, const MsgHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->msg_type[i] == written->msg_type[i]); }
@@ -110,6 +116,7 @@ static void check_msg_header(void) {
 
   any_msg_header(&sent);
   assert(encode_msg_header(&sent, wire, 0) == 4);
+  lies_msg_header(&sent, wire, 0);
   assert(decode_msg_header(&got, wire, 0) == 4);
   equal_msg_header(&got, &sent);
 
@@ -149,6 +156,12 @@ static size_t decode_stream_id(StreamId *record, const uint8_t *wire, size_t at)
   return at;
 }
 
+/* every field of Stream Id lies on the wire at its own offset */
+static void lies_stream_id(const StreamId *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->sess[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->value[i]); }
+}
+
 /* what was read of Stream Id is what was written, byte for byte */
 static void equal_stream_id(const StreamId *read, const StreamId *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->sess[i] == written->sess[i]); }
@@ -164,6 +177,7 @@ static void check_stream_id(void) {
 
   any_stream_id(&sent);
   assert(encode_stream_id(&sent, wire, 0) == 8);
+  lies_stream_id(&sent, wire, 0);
   assert(decode_stream_id(&got, wire, 0) == 8);
   equal_stream_id(&got, &sent);
 
@@ -203,6 +217,12 @@ static size_t decode_seq_msg_id(SeqMsgId *record, const uint8_t *wire, size_t at
   return at;
 }
 
+/* every field of Seq Msg Id lies on the wire at its own offset */
+static void lies_seq_msg_id(const SeqMsgId *record, const uint8_t *wire, size_t at) {
+  lies_stream_id(&record->stream_id, wire, at + 0);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->seq[i]); }
+}
+
 /* what was read of Seq Msg Id is what was written, byte for byte */
 static void equal_seq_msg_id(const SeqMsgId *read, const SeqMsgId *written) {
   equal_stream_id(&read->stream_id, &written->stream_id);
@@ -218,6 +238,7 @@ static void check_seq_msg_id(void) {
 
   any_seq_msg_id(&sent);
   assert(encode_seq_msg_id(&sent, wire, 0) == 16);
+  lies_seq_msg_id(&sent, wire, 0);
   assert(decode_seq_msg_id(&got, wire, 0) == 16);
   equal_seq_msg_id(&got, &sent);
 
@@ -257,6 +278,12 @@ static size_t decode_seq_msg_header(SeqMsgHeader *record, const uint8_t *wire, s
   return at;
 }
 
+/* every field of Seq Msg Header lies on the wire at its own offset */
+static void lies_seq_msg_header(const SeqMsgHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->seq_msg_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->seq_msg_length[i]); }
+}
+
 /* what was read of Seq Msg Header is what was written, byte for byte */
 static void equal_seq_msg_header(const SeqMsgHeader *read, const SeqMsgHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->seq_msg_type[i] == written->seq_msg_type[i]); }
@@ -272,6 +299,7 @@ static void check_seq_msg_header(void) {
 
   any_seq_msg_header(&sent);
   assert(encode_seq_msg_header(&sent, wire, 0) == 4);
+  lies_seq_msg_header(&sent, wire, 0);
   assert(decode_seq_msg_header(&got, wire, 0) == 4);
   equal_seq_msg_header(&got, &sent);
 
@@ -311,6 +339,12 @@ static size_t decode_sub_msg_header(SubMsgHeader *record, const uint8_t *wire, s
   return at;
 }
 
+/* every field of Sub Msg Header lies on the wire at its own offset */
+static void lies_sub_msg_header(const SubMsgHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->sub_msg_type[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->sub_msg_length[i]); }
+}
+
 /* what was read of Sub Msg Header is what was written, byte for byte */
 static void equal_sub_msg_header(const SubMsgHeader *read, const SubMsgHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->sub_msg_type[i] == written->sub_msg_type[i]); }
@@ -326,6 +360,7 @@ static void check_sub_msg_header(void) {
 
   any_sub_msg_header(&sent);
   assert(encode_sub_msg_header(&sent, wire, 0) == 4);
+  lies_sub_msg_header(&sent, wire, 0);
   assert(decode_sub_msg_header(&got, wire, 0) == 4);
   equal_sub_msg_header(&got, &sent);
 
@@ -365,6 +400,12 @@ static size_t decode_ref_seq_msg_id(RefSeqMsgId *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Ref Seq Msg Id lies on the wire at its own offset */
+static void lies_ref_seq_msg_id(const RefSeqMsgId *record, const uint8_t *wire, size_t at) {
+  lies_stream_id(&record->stream_id, wire, at + 0);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->seq[i]); }
+}
+
 /* what was read of Ref Seq Msg Id is what was written, byte for byte */
 static void equal_ref_seq_msg_id(const RefSeqMsgId *read, const RefSeqMsgId *written) {
   equal_stream_id(&read->stream_id, &written->stream_id);
@@ -380,6 +421,7 @@ static void check_ref_seq_msg_id(void) {
 
   any_ref_seq_msg_id(&sent);
   assert(encode_ref_seq_msg_id(&sent, wire, 0) == 16);
+  lies_ref_seq_msg_id(&sent, wire, 0);
   assert(decode_ref_seq_msg_id(&got, wire, 0) == 16);
   equal_ref_seq_msg_id(&got, &sent);
 

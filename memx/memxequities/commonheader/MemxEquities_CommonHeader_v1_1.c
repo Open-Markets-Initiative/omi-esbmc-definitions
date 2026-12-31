@@ -2,11 +2,12 @@
 /*
  * The Members Exchange Common Header
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -99,6 +100,14 @@ static size_t decode_common_header(CommonHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Common Header lies on the wire at its own offset */
+static void lies_common_header(const CommonHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_type);
+  assert(wire[at + 1] == record->header_length);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Common Header is what was written, byte for byte */
 static void equal_common_header(const CommonHeader *read, const CommonHeader *written) {
   assert(read->message_type == written->message_type);
@@ -116,6 +125,7 @@ static void check_common_header(void) {
 
   any_common_header(&sent);
   assert(encode_common_header(&sent, wire, 0) == 18);
+  lies_common_header(&sent, wire, 0);
   assert(decode_common_header(&got, wire, 0) == 18);
   equal_common_header(&got, &sent);
 

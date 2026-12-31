@@ -2,11 +2,12 @@
 /*
  * Eurex Exchange Extended Derivatives Clearing Interface
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->body_len[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->template_id[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->body_len[i] == written->body_len[i]); }
@@ -106,6 +113,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 6);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 6);
   equal_message_header(&got, &sent);
 
@@ -144,6 +152,12 @@ static size_t decode_request_header_comp(RequestHeaderComp *record, const uint8_
   return at;
 }
 
+/* every field of Request Header Comp lies on the wire at its own offset */
+static void lies_request_header_comp(const RequestHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->msg_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sender_sub_id[i]); }
+}
+
 /* what was read of Request Header Comp is what was written, byte for byte */
 static void equal_request_header_comp(const RequestHeaderComp *read, const RequestHeaderComp *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->msg_seq_num[i] == written->msg_seq_num[i]); }
@@ -159,6 +173,7 @@ static void check_request_header_comp(void) {
 
   any_request_header_comp(&sent);
   assert(encode_request_header_comp(&sent, wire, 0) == 8);
+  lies_request_header_comp(&sent, wire, 0);
   assert(decode_request_header_comp(&got, wire, 0) == 8);
   equal_request_header_comp(&got, &sent);
 

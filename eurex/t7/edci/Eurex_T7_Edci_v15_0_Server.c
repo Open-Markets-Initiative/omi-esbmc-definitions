@@ -2,11 +2,12 @@
 /*
  * Eurex Exchange Extended Derivatives Clearing Interface
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->body_len[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->template_id[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->body_len[i] == written->body_len[i]); }
@@ -107,6 +114,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 6);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 6);
   equal_message_header(&got, &sent);
 
@@ -173,6 +181,19 @@ static size_t decode_rbc_header_comp(RbcHeaderComp *record, const uint8_t *wire,
   return at;
 }
 
+/* every field of Rbc Header Comp lies on the wire at its own offset */
+static void lies_rbc_header_comp(const RbcHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->appl_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->party_id_executing_unit[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->party_id_group[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 24 + i] == record->partition_id[i]); }
+  assert(wire[at + 26] == record->appl_resend_flag);
+  assert(wire[at + 27] == record->appl_id);
+  assert(wire[at + 28] == record->last_fragment);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 29 + i] == record->pad3[i]); }
+}
+
 /* what was read of Rbc Header Comp is what was written, byte for byte */
 static void equal_rbc_header_comp(const RbcHeaderComp *read, const RbcHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -195,6 +216,7 @@ static void check_rbc_header_comp(void) {
 
   any_rbc_header_comp(&sent);
   assert(encode_rbc_header_comp(&sent, wire, 0) == 32);
+  lies_rbc_header_comp(&sent, wire, 0);
   assert(decode_rbc_header_comp(&got, wire, 0) == 32);
   equal_rbc_header_comp(&got, &sent);
 
@@ -229,6 +251,11 @@ static size_t decode_notif_header_comp(NotifHeaderComp *record, const uint8_t *w
   return at;
 }
 
+/* every field of Notif Header Comp lies on the wire at its own offset */
+static void lies_notif_header_comp(const NotifHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Notif Header Comp is what was written, byte for byte */
 static void equal_notif_header_comp(const NotifHeaderComp *read, const NotifHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sending_time[i] == written->sending_time[i]); }
@@ -243,6 +270,7 @@ static void check_notif_header_comp(void) {
 
   any_notif_header_comp(&sent);
   assert(encode_notif_header_comp(&sent, wire, 0) == 8);
+  lies_notif_header_comp(&sent, wire, 0);
   assert(decode_notif_header_comp(&got, wire, 0) == 8);
   equal_notif_header_comp(&got, &sent);
 
@@ -293,6 +321,15 @@ static size_t decode_response_header_comp(ResponseHeaderComp *record, const uint
   return at;
 }
 
+/* every field of Response Header Comp lies on the wire at its own offset */
+static void lies_response_header_comp(const ResponseHeaderComp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->request_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->sending_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->msg_seq_num[i]); }
+  assert(wire[at + 20] == record->last_fragment);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 21 + i] == record->pad3[i]); }
+}
+
 /* what was read of Response Header Comp is what was written, byte for byte */
 static void equal_response_header_comp(const ResponseHeaderComp *read, const ResponseHeaderComp *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->request_time[i] == written->request_time[i]); }
@@ -311,6 +348,7 @@ static void check_response_header_comp(void) {
 
   any_response_header_comp(&sent);
   assert(encode_response_header_comp(&sent, wire, 0) == 24);
+  lies_response_header_comp(&sent, wire, 0);
   assert(decode_response_header_comp(&got, wire, 0) == 24);
   equal_response_header_comp(&got, &sent);
 

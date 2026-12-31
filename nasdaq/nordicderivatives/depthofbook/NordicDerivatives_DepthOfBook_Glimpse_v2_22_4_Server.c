@@ -2,11 +2,12 @@
 /*
  * National Association of Securities Dealers Automated Quotations (Nasdaq) Genium INET Depth Of Book
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,7 @@
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
  *   - a length prefix framing what follows
- *   - a field read in bits
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -92,6 +93,12 @@ static size_t decode_server_packet_header(ServerPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Server Packet Header lies on the wire at its own offset */
+static void lies_server_packet_header(const ServerPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  assert(wire[at + 2] == record->server_packet_type);
+}
+
 /* what was read of Server Packet Header is what was written, byte for byte */
 static void equal_server_packet_header(const ServerPacketHeader *read, const ServerPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -107,6 +114,7 @@ static void check_server_packet_header(void) {
 
   any_server_packet_header(&sent);
   assert(encode_server_packet_header(&sent, wire, 0) == 3);
+  lies_server_packet_header(&sent, wire, 0);
   assert(decode_server_packet_header(&got, wire, 0) == 3);
   equal_server_packet_header(&got, &sent);
 
@@ -146,6 +154,12 @@ static size_t decode_login_accepted_packet(LoginAcceptedPacket *record, const ui
   return at;
 }
 
+/* every field of Login Accepted Packet lies on the wire at its own offset */
+static void lies_login_accepted_packet(const LoginAcceptedPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->accepted_session[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 10 + i] == record->accepted_sequence_number[i]); }
+}
+
 /* what was read of Login Accepted Packet is what was written, byte for byte */
 static void equal_login_accepted_packet(const LoginAcceptedPacket *read, const LoginAcceptedPacket *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->accepted_session[i] == written->accepted_session[i]); }
@@ -161,6 +175,7 @@ static void check_login_accepted_packet(void) {
 
   any_login_accepted_packet(&sent);
   assert(encode_login_accepted_packet(&sent, wire, 0) == 30);
+  lies_login_accepted_packet(&sent, wire, 0);
   assert(decode_login_accepted_packet(&got, wire, 0) == 30);
   equal_login_accepted_packet(&got, &sent);
 
@@ -196,6 +211,11 @@ static size_t decode_login_rejected_packet(LoginRejectedPacket *record, const ui
   return at;
 }
 
+/* every field of Login Rejected Packet lies on the wire at its own offset */
+static void lies_login_rejected_packet(const LoginRejectedPacket *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->reject_reason_code);
+}
+
 /* what was read of Login Rejected Packet is what was written, byte for byte */
 static void equal_login_rejected_packet(const LoginRejectedPacket *read, const LoginRejectedPacket *written) {
   assert(read->reject_reason_code == written->reject_reason_code);
@@ -210,6 +230,7 @@ static void check_login_rejected_packet(void) {
 
   any_login_rejected_packet(&sent);
   assert(encode_login_rejected_packet(&sent, wire, 0) == 1);
+  lies_login_rejected_packet(&sent, wire, 0);
   assert(decode_login_rejected_packet(&got, wire, 0) == 1);
   equal_login_rejected_packet(&got, &sent);
 
@@ -245,6 +266,11 @@ static size_t decode_seconds_message(SecondsMessage *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Seconds Message lies on the wire at its own offset */
+static void lies_seconds_message(const SecondsMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->second[i]); }
+}
+
 /* what was read of Seconds Message is what was written, byte for byte */
 static void equal_seconds_message(const SecondsMessage *read, const SecondsMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->second[i] == written->second[i]); }
@@ -259,6 +285,7 @@ static void check_seconds_message(void) {
 
   any_seconds_message(&sent);
   assert(encode_seconds_message(&sent, wire, 0) == 4);
+  lies_seconds_message(&sent, wire, 0);
   assert(decode_seconds_message(&got, wire, 0) == 4);
   equal_seconds_message(&got, &sent);
 
@@ -342,6 +369,23 @@ static size_t decode_order_book_directory(OrderBookDirectory *record, const uint
   return at;
 }
 
+/* every field of Order Book Directory lies on the wire at its own offset */
+static void lies_order_book_directory(const OrderBookDirectory *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->order_book_id[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 8 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 40 + i] == record->long_name[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 72 + i] == record->isin[i]); }
+  assert(wire[at + 84] == record->financial_product);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 85 + i] == record->trading_currency[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 88 + i] == record->number_of_decimals_in_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 90 + i] == record->number_of_decimals_in_nominal_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 92 + i] == record->odd_lot_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 96 + i] == record->round_lot_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 100 + i] == record->block_lot_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 104 + i] == record->nominal_value[i]); }
+}
+
 /* what was read of Order Book Directory is what was written, byte for byte */
 static void equal_order_book_directory(const OrderBookDirectory *read, const OrderBookDirectory *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
@@ -368,6 +412,7 @@ static void check_order_book_directory(void) {
 
   any_order_book_directory(&sent);
   assert(encode_order_book_directory(&sent, wire, 0) == 112);
+  lies_order_book_directory(&sent, wire, 0);
   assert(decode_order_book_directory(&got, wire, 0) == 112);
   equal_order_book_directory(&got, &sent);
 
@@ -499,6 +544,35 @@ static size_t decode_combination_order_book_directory(CombinationOrderBookDirect
   return at;
 }
 
+/* every field of Combination Order Book Directory lies on the wire at its own offset */
+static void lies_combination_order_book_directory(const CombinationOrderBookDirectory *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->order_book_id[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 8 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 40 + i] == record->long_name[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 72 + i] == record->isin[i]); }
+  assert(wire[at + 84] == record->financial_product);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 85 + i] == record->trading_currency[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 88 + i] == record->number_of_decimals_in_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 90 + i] == record->number_of_decimals_in_nominal_value[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 92 + i] == record->odd_lot_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 96 + i] == record->round_lot_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 100 + i] == record->block_lot_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 104 + i] == record->nominal_value[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 112 + i] == record->leg_1_symbol[i]); }
+  assert(wire[at + 144] == record->leg_1_side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 145 + i] == record->leg_1_ratio[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 149 + i] == record->leg_2_symbol[i]); }
+  assert(wire[at + 181] == record->leg_2_side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 182 + i] == record->leg_2_ratio[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 186 + i] == record->leg_3_symbol[i]); }
+  assert(wire[at + 218] == record->leg_3_side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 219 + i] == record->leg_3_ratio[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 223 + i] == record->leg_4_symbol[i]); }
+  assert(wire[at + 255] == record->leg_4_side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 256 + i] == record->leg_4_ratio[i]); }
+}
+
 /* what was read of Combination Order Book Directory is what was written, byte for byte */
 static void equal_combination_order_book_directory(const CombinationOrderBookDirectory *read, const CombinationOrderBookDirectory *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
@@ -537,6 +611,7 @@ static void check_combination_order_book_directory(void) {
 
   any_combination_order_book_directory(&sent);
   assert(encode_combination_order_book_directory(&sent, wire, 0) == 260);
+  lies_combination_order_book_directory(&sent, wire, 0);
   assert(decode_combination_order_book_directory(&got, wire, 0) == 260);
   equal_combination_order_book_directory(&got, &sent);
 
@@ -588,6 +663,15 @@ static size_t decode_tick_size_table_entry(TickSizeTableEntry *record, const uin
   return at;
 }
 
+/* every field of Tick Size Table Entry lies on the wire at its own offset */
+static void lies_tick_size_table_entry(const TickSizeTableEntry *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->order_book_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->tick_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->price_from[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->price_to[i]); }
+}
+
 /* what was read of Tick Size Table Entry is what was written, byte for byte */
 static void equal_tick_size_table_entry(const TickSizeTableEntry *read, const TickSizeTableEntry *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
@@ -606,6 +690,7 @@ static void check_tick_size_table_entry(void) {
 
   any_tick_size_table_entry(&sent);
   assert(encode_tick_size_table_entry(&sent, wire, 0) == 24);
+  lies_tick_size_table_entry(&sent, wire, 0);
   assert(decode_tick_size_table_entry(&got, wire, 0) == 24);
   equal_tick_size_table_entry(&got, &sent);
 
@@ -649,6 +734,13 @@ static size_t decode_order_book_state_message(OrderBookStateMessage *record, con
   return at;
 }
 
+/* every field of Order Book State Message lies on the wire at its own offset */
+static void lies_order_book_state_message(const OrderBookStateMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->order_book_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->state_name[i]); }
+}
+
 /* what was read of Order Book State Message is what was written, byte for byte */
 static void equal_order_book_state_message(const OrderBookStateMessage *read, const OrderBookStateMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
@@ -665,6 +757,7 @@ static void check_order_book_state_message(void) {
 
   any_order_book_state_message(&sent);
   assert(encode_order_book_state_message(&sent, wire, 0) == 28);
+  lies_order_book_state_message(&sent, wire, 0);
   assert(decode_order_book_state_message(&got, wire, 0) == 28);
   equal_order_book_state_message(&got, &sent);
 
@@ -672,6 +765,218 @@ static void check_order_book_state_message(void) {
   assert(decode_order_book_state_message(&got, wire, 0) == 28);
   assert(encode_order_book_state_message(&got, again, 0) == 28);
   for (size_t i = 0; i < 28; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Add Order No Mpid Attribution: 36 bytes --------------------------------- */
+
+/* Add Order Message. Indicates that a new order has been accepted by the Genium INET Trading system and was added to the displayable book. Generated for unattributed orders */
+typedef struct {
+  uint8_t nanoseconds[4];          /* bytes 0 to 3 */
+  uint8_t order_id[8];             /* bytes 4 to 11 */
+  uint8_t order_book_id[4];        /* bytes 12 to 15 */
+  uint8_t side;                    /* byte 16 */
+  uint8_t order_book_position[4];  /* bytes 17 to 20 */
+  uint8_t quantity[8];             /* bytes 21 to 28 */
+  uint8_t price[4];                /* bytes 29 to 32 */
+  uint8_t exchange_order_type[2];  /* bytes 33 to 34 */
+  uint8_t lot_type;                /* byte 35 */
+} AddOrderNoMpidAttribution;
+
+/* any Add Order No Mpid Attribution at all: every byte one the checker chooses */
+static void any_add_order_no_mpid_attribution(AddOrderNoMpidAttribution *record) {
+  for (size_t i = 0; i < 4; i++) { record->nanoseconds[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->order_book_id[i] = arbitrary(); }
+  record->side = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->order_book_position[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->quantity[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->exchange_order_type[i] = arbitrary(); }
+  record->lot_type = arbitrary();
+}
+
+/* Add Order No Mpid Attribution to the wire: 36 bytes from at, returning where the next byte goes */
+static size_t encode_add_order_no_mpid_attribution(const AddOrderNoMpidAttribution *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->nanoseconds[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_book_id[i]; }
+  wire[at++] = record->side;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_book_position[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->quantity[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->exchange_order_type[i]; }
+  wire[at++] = record->lot_type;
+
+  return at;
+}
+
+/* Add Order No Mpid Attribution off the wire: 36 bytes from at, returning where the next byte lies */
+static size_t decode_add_order_no_mpid_attribution(AddOrderNoMpidAttribution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->nanoseconds[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->order_book_id[i] = wire[at++]; }
+  record->side = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->order_book_position[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->quantity[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->exchange_order_type[i] = wire[at++]; }
+  record->lot_type = wire[at++];
+
+  return at;
+}
+
+/* every field of Add Order No Mpid Attribution lies on the wire at its own offset */
+static void lies_add_order_no_mpid_attribution(const AddOrderNoMpidAttribution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->order_book_id[i]); }
+  assert(wire[at + 16] == record->side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 17 + i] == record->order_book_position[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 21 + i] == record->quantity[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 29 + i] == record->price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 33 + i] == record->exchange_order_type[i]); }
+  assert(wire[at + 35] == record->lot_type);
+}
+
+/* what was read of Add Order No Mpid Attribution is what was written, byte for byte */
+static void equal_add_order_no_mpid_attribution(const AddOrderNoMpidAttribution *read, const AddOrderNoMpidAttribution *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->order_book_id[i] == written->order_book_id[i]); }
+  assert(read->side == written->side);
+  for (size_t i = 0; i < 4; i++) { assert(read->order_book_position[i] == written->order_book_position[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->quantity[i] == written->quantity[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->exchange_order_type[i] == written->exchange_order_type[i]); }
+  assert(read->lot_type == written->lot_type);
+}
+
+/* Add Order No Mpid Attribution: written and read back, then read and written back */
+static void check_add_order_no_mpid_attribution(void) {
+  AddOrderNoMpidAttribution sent;
+  AddOrderNoMpidAttribution got;
+  uint8_t wire[36];
+  uint8_t again[36];
+
+  any_add_order_no_mpid_attribution(&sent);
+  assert(encode_add_order_no_mpid_attribution(&sent, wire, 0) == 36);
+  lies_add_order_no_mpid_attribution(&sent, wire, 0);
+  assert(decode_add_order_no_mpid_attribution(&got, wire, 0) == 36);
+  equal_add_order_no_mpid_attribution(&got, &sent);
+
+  for (size_t i = 0; i < 36; i++) { wire[i] = arbitrary(); }
+  assert(decode_add_order_no_mpid_attribution(&got, wire, 0) == 36);
+  assert(encode_add_order_no_mpid_attribution(&got, again, 0) == 36);
+  for (size_t i = 0; i < 36; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Add Order Mpid Attribution: 43 bytes ------------------------------------ */
+
+/* Add Order Message. Indicates that a new order has been accepted by the Genium INET Trading system and was added to the displayable book. Generated for attributed orders and quotations */
+typedef struct {
+  uint8_t nanoseconds[4];          /* bytes 0 to 3 */
+  uint8_t order_id[8];             /* bytes 4 to 11 */
+  uint8_t order_book_id[4];        /* bytes 12 to 15 */
+  uint8_t side;                    /* byte 16 */
+  uint8_t order_book_position[4];  /* bytes 17 to 20 */
+  uint8_t quantity[8];             /* bytes 21 to 28 */
+  uint8_t price[4];                /* bytes 29 to 32 */
+  uint8_t exchange_order_type[2];  /* bytes 33 to 34 */
+  uint8_t lot_type;                /* byte 35 */
+  uint8_t participant_id[7];       /* bytes 36 to 42 */
+} AddOrderMpidAttribution;
+
+/* any Add Order Mpid Attribution at all: every byte one the checker chooses */
+static void any_add_order_mpid_attribution(AddOrderMpidAttribution *record) {
+  for (size_t i = 0; i < 4; i++) { record->nanoseconds[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->order_book_id[i] = arbitrary(); }
+  record->side = arbitrary();
+  for (size_t i = 0; i < 4; i++) { record->order_book_position[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->quantity[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->exchange_order_type[i] = arbitrary(); }
+  record->lot_type = arbitrary();
+  for (size_t i = 0; i < 7; i++) { record->participant_id[i] = arbitrary(); }
+}
+
+/* Add Order Mpid Attribution to the wire: 43 bytes from at, returning where the next byte goes */
+static size_t encode_add_order_mpid_attribution(const AddOrderMpidAttribution *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->nanoseconds[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->order_id[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_book_id[i]; }
+  wire[at++] = record->side;
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->order_book_position[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->quantity[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->price[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->exchange_order_type[i]; }
+  wire[at++] = record->lot_type;
+  for (size_t i = 0; i < 7; i++) { wire[at++] = record->participant_id[i]; }
+
+  return at;
+}
+
+/* Add Order Mpid Attribution off the wire: 43 bytes from at, returning where the next byte lies */
+static size_t decode_add_order_mpid_attribution(AddOrderMpidAttribution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->nanoseconds[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->order_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->order_book_id[i] = wire[at++]; }
+  record->side = wire[at++];
+  for (size_t i = 0; i < 4; i++) { record->order_book_position[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->quantity[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->price[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->exchange_order_type[i] = wire[at++]; }
+  record->lot_type = wire[at++];
+  for (size_t i = 0; i < 7; i++) { record->participant_id[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Add Order Mpid Attribution lies on the wire at its own offset */
+static void lies_add_order_mpid_attribution(const AddOrderMpidAttribution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->nanoseconds[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->order_book_id[i]); }
+  assert(wire[at + 16] == record->side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 17 + i] == record->order_book_position[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 21 + i] == record->quantity[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 29 + i] == record->price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 33 + i] == record->exchange_order_type[i]); }
+  assert(wire[at + 35] == record->lot_type);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 36 + i] == record->participant_id[i]); }
+}
+
+/* what was read of Add Order Mpid Attribution is what was written, byte for byte */
+static void equal_add_order_mpid_attribution(const AddOrderMpidAttribution *read, const AddOrderMpidAttribution *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->nanoseconds[i] == written->nanoseconds[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->order_id[i] == written->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->order_book_id[i] == written->order_book_id[i]); }
+  assert(read->side == written->side);
+  for (size_t i = 0; i < 4; i++) { assert(read->order_book_position[i] == written->order_book_position[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->quantity[i] == written->quantity[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->price[i] == written->price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->exchange_order_type[i] == written->exchange_order_type[i]); }
+  assert(read->lot_type == written->lot_type);
+  for (size_t i = 0; i < 7; i++) { assert(read->participant_id[i] == written->participant_id[i]); }
+}
+
+/* Add Order Mpid Attribution: written and read back, then read and written back */
+static void check_add_order_mpid_attribution(void) {
+  AddOrderMpidAttribution sent;
+  AddOrderMpidAttribution got;
+  uint8_t wire[43];
+  uint8_t again[43];
+
+  any_add_order_mpid_attribution(&sent);
+  assert(encode_add_order_mpid_attribution(&sent, wire, 0) == 43);
+  lies_add_order_mpid_attribution(&sent, wire, 0);
+  assert(decode_add_order_mpid_attribution(&got, wire, 0) == 43);
+  equal_add_order_mpid_attribution(&got, &sent);
+
+  for (size_t i = 0; i < 43; i++) { wire[i] = arbitrary(); }
+  assert(decode_add_order_mpid_attribution(&got, wire, 0) == 43);
+  assert(encode_add_order_mpid_attribution(&got, again, 0) == 43);
+  for (size_t i = 0; i < 43; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- End Of Snapshot Message: 20 bytes --------------------------------------- */
@@ -700,6 +1005,11 @@ static size_t decode_end_of_snapshot_message(EndOfSnapshotMessage *record, const
   return at;
 }
 
+/* every field of End Of Snapshot Message lies on the wire at its own offset */
+static void lies_end_of_snapshot_message(const EndOfSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of End Of Snapshot Message is what was written, byte for byte */
 static void equal_end_of_snapshot_message(const EndOfSnapshotMessage *read, const EndOfSnapshotMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -714,6 +1024,7 @@ static void check_end_of_snapshot_message(void) {
 
   any_end_of_snapshot_message(&sent);
   assert(encode_end_of_snapshot_message(&sent, wire, 0) == 20);
+  lies_end_of_snapshot_message(&sent, wire, 0);
   assert(decode_end_of_snapshot_message(&got, wire, 0) == 20);
   equal_end_of_snapshot_message(&got, &sent);
 
@@ -735,6 +1046,8 @@ static void checks(void) {
   check_combination_order_book_directory();
   check_tick_size_table_entry();
   check_order_book_state_message();
+  check_add_order_no_mpid_attribution();
+  check_add_order_mpid_attribution();
   check_end_of_snapshot_message();
 }
 

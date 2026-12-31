@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Futures Binary Order Entry
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -107,6 +108,16 @@ static size_t decode_exchange_message_header(ExchangeMessageHeader *record, cons
   return at;
 }
 
+/* every field of Exchange Message Header lies on the wire at its own offset */
+static void lies_exchange_message_header(const ExchangeMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->start_of_message[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->exchange_message_type[i]); }
+  assert(wire[at + 6] == record->matching_unit);
+  assert(wire[at + 7] == record->reserved_field);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Exchange Message Header is what was written, byte for byte */
 static void equal_exchange_message_header(const ExchangeMessageHeader *read, const ExchangeMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->start_of_message[i] == written->start_of_message[i]); }
@@ -126,6 +137,7 @@ static void check_exchange_message_header(void) {
 
   any_exchange_message_header(&sent);
   assert(encode_exchange_message_header(&sent, wire, 0) == 12);
+  lies_exchange_message_header(&sent, wire, 0);
   assert(decode_exchange_message_header(&got, wire, 0) == 12);
   equal_exchange_message_header(&got, &sent);
 
@@ -165,6 +177,12 @@ static size_t decode_logout_response_message(LogoutResponseMessage *record, cons
   return at;
 }
 
+/* every field of Logout Response Message lies on the wire at its own offset */
+static void lies_logout_response_message(const LogoutResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->logout_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 1 + i] == record->logout_reason_text[i]); }
+}
+
 /* what was read of Logout Response Message is what was written, byte for byte */
 static void equal_logout_response_message(const LogoutResponseMessage *read, const LogoutResponseMessage *written) {
   assert(read->logout_reason == written->logout_reason);
@@ -180,6 +198,7 @@ static void check_logout_response_message(void) {
 
   any_logout_response_message(&sent);
   assert(encode_logout_response_message(&sent, wire, 0) == 61);
+  lies_logout_response_message(&sent, wire, 0);
   assert(decode_logout_response_message(&got, wire, 0) == 61);
   equal_logout_response_message(&got, &sent);
 
@@ -222,6 +241,13 @@ static size_t decode_prevent_match(PreventMatch *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Prevent Match lies on the wire at its own offset */
+static void lies_prevent_match(const PreventMatch *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->mtp_modifier);
+  assert(wire[at + 1] == record->unique_id_level);
+  assert(wire[at + 2] == record->trading_group_id);
+}
+
 /* what was read of Prevent Match is what was written, byte for byte */
 static void equal_prevent_match(const PreventMatch *read, const PreventMatch *written) {
   assert(read->mtp_modifier == written->mtp_modifier);
@@ -238,6 +264,7 @@ static void check_prevent_match(void) {
 
   any_prevent_match(&sent);
   assert(encode_prevent_match(&sent, wire, 0) == 3);
+  lies_prevent_match(&sent, wire, 0);
   assert(decode_prevent_match(&got, wire, 0) == 3);
   equal_prevent_match(&got, &sent);
 
@@ -389,6 +416,40 @@ static size_t decode_order_acknowledgement(OrderAcknowledgement *record, const u
   return at;
 }
 
+/* every field of Order Acknowledgement lies on the wire at its own offset */
+static void lies_order_acknowledgement(const OrderAcknowledgement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->order_id[i]); }
+  assert(wire[at + 36] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->price[i]); }
+  assert(wire[at + 45] == record->ord_type);
+  assert(wire[at + 46] == record->time_in_force);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 47 + i] == record->min_qty[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 51 + i] == record->symbol[i]); }
+  assert(wire[at + 59] == record->capacity);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 60 + i] == record->account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 76 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 80 + i] == record->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 84 + i] == record->order_qty[i]); }
+  lies_prevent_match(&record->prevent_match, wire, at + 88);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 91 + i] == record->maturity_date[i]); }
+  assert(wire[at + 95] == record->open_close);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 96 + i] == record->leaves_qty[i]); }
+  assert(wire[at + 100] == record->base_liquidity_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 101 + i] == record->expire_time[i]); }
+  assert(wire[at + 109] == record->sub_liquidity_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 110 + i] == record->stop_px[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 118 + i] == record->cmta_number[i]); }
+  assert(wire[at + 122] == record->cti_code);
+  assert(wire[at + 123] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 124 + i] == record->oeo_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 142 + i] == record->cum_qty[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 146 + i] == record->frequent_trader_id[i]); }
+  assert(wire[at + 152] == record->cust_order_handling_inst);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 153 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Order Acknowledgement is what was written, byte for byte */
 static void equal_order_acknowledgement(const OrderAcknowledgement *read, const OrderAcknowledgement *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -432,6 +493,7 @@ static void check_order_acknowledgement(void) {
 
   any_order_acknowledgement(&sent);
   assert(encode_order_acknowledgement(&sent, wire, 0) == 161);
+  lies_order_acknowledgement(&sent, wire, 0);
   assert(decode_order_acknowledgement(&got, wire, 0) == 161);
   equal_order_acknowledgement(&got, &sent);
 
@@ -483,6 +545,15 @@ static size_t decode_order_rejected(OrderRejected *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Order Rejected lies on the wire at its own offset */
+static void lies_order_rejected(const OrderRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 32] == record->order_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 33 + i] == record->text[i]); }
+}
+
 /* what was read of Order Rejected is what was written, byte for byte */
 static void equal_order_rejected(const OrderRejected *read, const OrderRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -501,6 +572,7 @@ static void check_order_rejected(void) {
 
   any_order_rejected(&sent);
   assert(encode_order_rejected(&sent, wire, 0) == 93);
+  lies_order_rejected(&sent, wire, 0);
   assert(decode_order_rejected(&got, wire, 0) == 93);
   equal_order_rejected(&got, &sent);
 
@@ -588,6 +660,24 @@ static size_t decode_order_modified(OrderModified *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Order Modified lies on the wire at its own offset */
+static void lies_order_modified(const OrderModified *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 28 + i] == record->orig_cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 56 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 60 + i] == record->price[i]); }
+  assert(wire[at + 68] == record->ord_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 69 + i] == record->order_qty[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 73 + i] == record->leaves_qty[i]); }
+  assert(wire[at + 77] == record->base_liquidity_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 78 + i] == record->stop_px[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 86 + i] == record->frequent_trader_id[i]); }
+  assert(wire[at + 92] == record->cust_order_handling_inst);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 93 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Order Modified is what was written, byte for byte */
 static void equal_order_modified(const OrderModified *read, const OrderModified *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -615,6 +705,7 @@ static void check_order_modified(void) {
 
   any_order_modified(&sent);
   assert(encode_order_modified(&sent, wire, 0) == 101);
+  lies_order_modified(&sent, wire, 0);
   assert(decode_order_modified(&got, wire, 0) == 101);
   equal_order_modified(&got, &sent);
 
@@ -670,6 +761,16 @@ static size_t decode_modify_rejected(ModifyRejected *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Modify Rejected lies on the wire at its own offset */
+static void lies_modify_rejected(const ModifyRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 28 + i] == record->orig_cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 52] == record->modify_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 53 + i] == record->text[i]); }
+}
+
 /* what was read of Modify Rejected is what was written, byte for byte */
 static void equal_modify_rejected(const ModifyRejected *read, const ModifyRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -689,6 +790,7 @@ static void check_modify_rejected(void) {
 
   any_modify_rejected(&sent);
   assert(encode_modify_rejected(&sent, wire, 0) == 113);
+  lies_modify_rejected(&sent, wire, 0);
   assert(decode_modify_rejected(&got, wire, 0) == 113);
   equal_modify_rejected(&got, &sent);
 
@@ -792,6 +894,28 @@ static size_t decode_order_execution(OrderExecution *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Order Execution lies on the wire at its own offset */
+static void lies_order_execution(const OrderExecution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->exec_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->leaves_qty[i]); }
+  assert(wire[at + 52] == record->base_liquidity_indicator);
+  assert(wire[at + 53] == record->sub_liquidity_indicator);
+  assert(wire[at + 54] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 55 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 63 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 67 + i] == record->maturity_date[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 71 + i] == record->fee_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 73 + i] == record->trade_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 77 + i] == record->clearing_size[i]); }
+  assert(wire[at + 81] == record->pending_status);
+  assert(wire[at + 82] == record->multileg_reporting_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 83 + i] == record->secondary_exec_id[i]); }
+}
+
 /* what was read of Order Execution is what was written, byte for byte */
 static void equal_order_execution(const OrderExecution *read, const OrderExecution *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -823,6 +947,7 @@ static void check_order_execution(void) {
 
   any_order_execution(&sent);
   assert(encode_order_execution(&sent, wire, 0) == 91);
+  lies_order_execution(&sent, wire, 0);
   assert(decode_order_execution(&got, wire, 0) == 91);
   equal_order_execution(&got, &sent);
 
@@ -926,6 +1051,28 @@ static size_t decode_order_execution_option(OrderExecutionOption *record, const 
   return at;
 }
 
+/* every field of Order Execution Option lies on the wire at its own offset */
+static void lies_order_execution_option(const OrderExecutionOption *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->exec_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->leaves_qty[i]); }
+  assert(wire[at + 52] == record->base_liquidity_indicator);
+  assert(wire[at + 53] == record->sub_liquidity_indicator);
+  assert(wire[at + 54] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 55 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 63 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 67 + i] == record->security_desc[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 83 + i] == record->fee_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 85 + i] == record->trade_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 89 + i] == record->clearing_size[i]); }
+  assert(wire[at + 93] == record->pending_status);
+  assert(wire[at + 94] == record->multileg_reporting_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 95 + i] == record->secondary_exec_id[i]); }
+}
+
 /* what was read of Order Execution Option is what was written, byte for byte */
 static void equal_order_execution_option(const OrderExecutionOption *read, const OrderExecutionOption *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -957,6 +1104,7 @@ static void check_order_execution_option(void) {
 
   any_order_execution_option(&sent);
   assert(encode_order_execution_option(&sent, wire, 0) == 103);
+  lies_order_execution_option(&sent, wire, 0);
   assert(decode_order_execution_option(&got, wire, 0) == 103);
   equal_order_execution_option(&got, &sent);
 
@@ -1008,6 +1156,15 @@ static size_t decode_order_cancelled(OrderCancelled *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Order Cancelled lies on the wire at its own offset */
+static void lies_order_cancelled(const OrderCancelled *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 32] == record->cancel_reason);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 33 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Order Cancelled is what was written, byte for byte */
 static void equal_order_cancelled(const OrderCancelled *read, const OrderCancelled *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1026,6 +1183,7 @@ static void check_order_cancelled(void) {
 
   any_order_cancelled(&sent);
   assert(encode_order_cancelled(&sent, wire, 0) == 41);
+  lies_order_cancelled(&sent, wire, 0);
   assert(decode_order_cancelled(&got, wire, 0) == 41);
   equal_order_cancelled(&got, &sent);
 
@@ -1077,6 +1235,15 @@ static size_t decode_cancel_rejected(CancelRejected *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Cancel Rejected lies on the wire at its own offset */
+static void lies_cancel_rejected(const CancelRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 32] == record->cancel_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 33 + i] == record->text[i]); }
+}
+
 /* what was read of Cancel Rejected is what was written, byte for byte */
 static void equal_cancel_rejected(const CancelRejected *read, const CancelRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1095,6 +1262,7 @@ static void check_cancel_rejected(void) {
 
   any_cancel_rejected(&sent);
   assert(encode_cancel_rejected(&sent, wire, 0) == 93);
+  lies_cancel_rejected(&sent, wire, 0);
   assert(decode_cancel_rejected(&got, wire, 0) == 93);
   equal_cancel_rejected(&got, &sent);
 
@@ -1142,6 +1310,14 @@ static size_t decode_mass_cancel_acknowledgement(MassCancelAcknowledgement *reco
   return at;
 }
 
+/* every field of Mass Cancel Acknowledgement lies on the wire at its own offset */
+static void lies_mass_cancel_acknowledgement(const MassCancelAcknowledgement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->mass_cancel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->cancelled_order_count[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Mass Cancel Acknowledgement is what was written, byte for byte */
 static void equal_mass_cancel_acknowledgement(const MassCancelAcknowledgement *read, const MassCancelAcknowledgement *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1159,6 +1335,7 @@ static void check_mass_cancel_acknowledgement(void) {
 
   any_mass_cancel_acknowledgement(&sent);
   assert(encode_mass_cancel_acknowledgement(&sent, wire, 0) == 40);
+  lies_mass_cancel_acknowledgement(&sent, wire, 0);
   assert(decode_mass_cancel_acknowledgement(&got, wire, 0) == 40);
   equal_mass_cancel_acknowledgement(&got, &sent);
 
@@ -1206,6 +1383,14 @@ static size_t decode_mass_cancel_rejected(MassCancelRejected *record, const uint
   return at;
 }
 
+/* every field of Mass Cancel Rejected lies on the wire at its own offset */
+static void lies_mass_cancel_rejected(const MassCancelRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->mass_cancel_id[i]); }
+  assert(wire[at + 28] == record->mass_cancel_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 29 + i] == record->text[i]); }
+}
+
 /* what was read of Mass Cancel Rejected is what was written, byte for byte */
 static void equal_mass_cancel_rejected(const MassCancelRejected *read, const MassCancelRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1223,6 +1408,7 @@ static void check_mass_cancel_rejected(void) {
 
   any_mass_cancel_rejected(&sent);
   assert(encode_mass_cancel_rejected(&sent, wire, 0) == 89);
+  lies_mass_cancel_rejected(&sent, wire, 0);
   assert(decode_mass_cancel_rejected(&got, wire, 0) == 89);
   equal_mass_cancel_rejected(&got, &sent);
 
@@ -1270,6 +1456,14 @@ static size_t decode_purge_acknowledgement(PurgeAcknowledgement *record, const u
   return at;
 }
 
+/* every field of Purge Acknowledgement lies on the wire at its own offset */
+static void lies_purge_acknowledgement(const PurgeAcknowledgement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->mass_cancel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->cancelled_order_count[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Purge Acknowledgement is what was written, byte for byte */
 static void equal_purge_acknowledgement(const PurgeAcknowledgement *read, const PurgeAcknowledgement *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1287,6 +1481,7 @@ static void check_purge_acknowledgement(void) {
 
   any_purge_acknowledgement(&sent);
   assert(encode_purge_acknowledgement(&sent, wire, 0) == 40);
+  lies_purge_acknowledgement(&sent, wire, 0);
   assert(decode_purge_acknowledgement(&got, wire, 0) == 40);
   equal_purge_acknowledgement(&got, &sent);
 
@@ -1334,6 +1529,14 @@ static size_t decode_purge_rejected(PurgeRejected *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Purge Rejected lies on the wire at its own offset */
+static void lies_purge_rejected(const PurgeRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->mass_cancel_id[i]); }
+  assert(wire[at + 28] == record->purge_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 29 + i] == record->text[i]); }
+}
+
 /* what was read of Purge Rejected is what was written, byte for byte */
 static void equal_purge_rejected(const PurgeRejected *read, const PurgeRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1351,6 +1554,7 @@ static void check_purge_rejected(void) {
 
   any_purge_rejected(&sent);
   assert(encode_purge_rejected(&sent, wire, 0) == 89);
+  lies_purge_rejected(&sent, wire, 0);
   assert(decode_purge_rejected(&got, wire, 0) == 89);
   equal_purge_rejected(&got, &sent);
 
@@ -1446,6 +1650,26 @@ static size_t decode_trade_cancel_correct(TradeCancelCorrect *record, const uint
   return at;
 }
 
+/* every field of Trade Cancel Correct lies on the wire at its own offset */
+static void lies_trade_cancel_correct(const TradeCancelCorrect *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->exec_ref_id[i]); }
+  assert(wire[at + 36] == record->side);
+  assert(wire[at + 37] == record->base_liquidity_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 38 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 42 + i] == record->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 46 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 50 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 58 + i] == record->corrected_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 66 + i] == record->orig_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->symbol[i]); }
+  assert(wire[at + 82] == record->capacity);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 83 + i] == record->maturity_date[i]); }
+  assert(wire[at + 87] == record->open_close);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 88 + i] == record->cmta_number[i]); }
+}
+
 /* what was read of Trade Cancel Correct is what was written, byte for byte */
 static void equal_trade_cancel_correct(const TradeCancelCorrect *read, const TradeCancelCorrect *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1475,6 +1699,7 @@ static void check_trade_cancel_correct(void) {
 
   any_trade_cancel_correct(&sent);
   assert(encode_trade_cancel_correct(&sent, wire, 0) == 92);
+  lies_trade_cancel_correct(&sent, wire, 0);
   assert(decode_trade_cancel_correct(&got, wire, 0) == 92);
   equal_trade_cancel_correct(&got, &sent);
 
@@ -1570,6 +1795,26 @@ static size_t decode_trade_cancel_correct_option(TradeCancelCorrectOption *recor
   return at;
 }
 
+/* every field of Trade Cancel Correct Option lies on the wire at its own offset */
+static void lies_trade_cancel_correct_option(const TradeCancelCorrectOption *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->exec_ref_id[i]); }
+  assert(wire[at + 36] == record->side);
+  assert(wire[at + 37] == record->base_liquidity_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 38 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 42 + i] == record->clearing_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 46 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 50 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 58 + i] == record->corrected_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 66 + i] == record->orig_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->symbol[i]); }
+  assert(wire[at + 82] == record->capacity);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 83 + i] == record->security_desc[i]); }
+  assert(wire[at + 99] == record->open_close);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 100 + i] == record->cmta_number[i]); }
+}
+
 /* what was read of Trade Cancel Correct Option is what was written, byte for byte */
 static void equal_trade_cancel_correct_option(const TradeCancelCorrectOption *read, const TradeCancelCorrectOption *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1599,6 +1844,7 @@ static void check_trade_cancel_correct_option(void) {
 
   any_trade_cancel_correct_option(&sent);
   assert(encode_trade_cancel_correct_option(&sent, wire, 0) == 104);
+  lies_trade_cancel_correct_option(&sent, wire, 0);
   assert(decode_trade_cancel_correct_option(&got, wire, 0) == 104);
   equal_trade_cancel_correct_option(&got, &sent);
 
@@ -1694,6 +1940,26 @@ static size_t decode_tas_restatement(TasRestatement *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Tas Restatement lies on the wire at its own offset */
+static void lies_tas_restatement(const TasRestatement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->exec_id[i]); }
+  assert(wire[at + 40] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 41 + i] == record->price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 49 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 57 + i] == record->maturity_date[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 61 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 65 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 73 + i] == record->fee_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 75 + i] == record->trade_date[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 79 + i] == record->clearing_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 87 + i] == record->clearing_symbol[i]); }
+  assert(wire[at + 95] == record->multileg_reporting_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 96 + i] == record->secondary_exec_id[i]); }
+}
+
 /* what was read of Tas Restatement is what was written, byte for byte */
 static void equal_tas_restatement(const TasRestatement *read, const TasRestatement *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1723,6 +1989,7 @@ static void check_tas_restatement(void) {
 
   any_tas_restatement(&sent);
   assert(encode_tas_restatement(&sent, wire, 0) == 104);
+  lies_tas_restatement(&sent, wire, 0);
   assert(decode_tas_restatement(&got, wire, 0) == 104);
   equal_tas_restatement(&got, &sent);
 
@@ -1766,6 +2033,13 @@ static size_t decode_quote_update_rejected(QuoteUpdateRejected *record, const ui
   return at;
 }
 
+/* every field of Quote Update Rejected lies on the wire at its own offset */
+static void lies_quote_update_rejected(const QuoteUpdateRejected *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 8 + i] == record->quote_update_id[i]); }
+  assert(wire[at + 24] == record->quote_reject_reason);
+}
+
 /* what was read of Quote Update Rejected is what was written, byte for byte */
 static void equal_quote_update_rejected(const QuoteUpdateRejected *read, const QuoteUpdateRejected *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1782,6 +2056,7 @@ static void check_quote_update_rejected(void) {
 
   any_quote_update_rejected(&sent);
   assert(encode_quote_update_rejected(&sent, wire, 0) == 25);
+  lies_quote_update_rejected(&sent, wire, 0);
   assert(decode_quote_update_rejected(&got, wire, 0) == 25);
   equal_quote_update_rejected(&got, &sent);
 
@@ -1845,6 +2120,18 @@ static size_t decode_quote_restated(QuoteRestated *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Quote Restated lies on the wire at its own offset */
+static void lies_quote_restated(const QuoteRestated *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 8 + i] == record->quote_update_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->leaves_qty[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 36 + i] == record->working_price[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 44 + i] == record->quote_symbol[i]); }
+  assert(wire[at + 50] == record->side);
+  assert(wire[at + 51] == record->restatement_reason);
+}
+
 /* what was read of Quote Restated is what was written, byte for byte */
 static void equal_quote_restated(const QuoteRestated *read, const QuoteRestated *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1866,6 +2153,7 @@ static void check_quote_restated(void) {
 
   any_quote_restated(&sent);
   assert(encode_quote_restated(&sent, wire, 0) == 52);
+  lies_quote_restated(&sent, wire, 0);
   assert(decode_quote_restated(&got, wire, 0) == 52);
   equal_quote_restated(&got, &sent);
 
@@ -1949,6 +2237,23 @@ static size_t decode_quote_execution(QuoteExecution *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Quote Execution lies on the wire at its own offset */
+static void lies_quote_execution(const QuoteExecution *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 8 + i] == record->quote_update_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->exec_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 40 + i] == record->quote_symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 46 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 50 + i] == record->last_shares[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 54 + i] == record->last_px[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 62 + i] == record->leaves_qty[i]); }
+  assert(wire[at + 66] == record->side);
+  assert(wire[at + 67] == record->base_liquidity_indicator);
+  assert(wire[at + 68] == record->sub_liquidity_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 69 + i] == record->fee_code[i]); }
+}
+
 /* what was read of Quote Execution is what was written, byte for byte */
 static void equal_quote_execution(const QuoteExecution *read, const QuoteExecution *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -1975,6 +2280,7 @@ static void check_quote_execution(void) {
 
   any_quote_execution(&sent);
   assert(encode_quote_execution(&sent, wire, 0) == 71);
+  lies_quote_execution(&sent, wire, 0);
   assert(decode_quote_execution(&got, wire, 0) == 71);
   equal_quote_execution(&got, &sent);
 
@@ -2030,6 +2336,16 @@ static size_t decode_quote_cancelled(QuoteCancelled *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Quote Cancelled lies on the wire at its own offset */
+static void lies_quote_cancelled(const QuoteCancelled *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 8 + i] == record->quote_update_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->quote_symbol[i]); }
+  assert(wire[at + 38] == record->side);
+  assert(wire[at + 39] == record->cancel_reason);
+}
+
 /* what was read of Quote Cancelled is what was written, byte for byte */
 static void equal_quote_cancelled(const QuoteCancelled *read, const QuoteCancelled *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -2049,6 +2365,7 @@ static void check_quote_cancelled(void) {
 
   any_quote_cancelled(&sent);
   assert(encode_quote_cancelled(&sent, wire, 0) == 40);
+  lies_quote_cancelled(&sent, wire, 0);
   assert(decode_quote_cancelled(&got, wire, 0) == 40);
   equal_quote_cancelled(&got, &sent);
 
@@ -2104,6 +2421,16 @@ static size_t decode_tas_quote_restatement(TasQuoteRestatement *record, const ui
   return at;
 }
 
+/* every field of Tas Quote Restatement lies on the wire at its own offset */
+static void lies_tas_quote_restatement(const TasQuoteRestatement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 8 + i] == record->quote_update_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->exec_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->quote_symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 38 + i] == record->clearing_symbol[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 46 + i] == record->clearing_price[i]); }
+}
+
 /* what was read of Tas Quote Restatement is what was written, byte for byte */
 static void equal_tas_quote_restatement(const TasQuoteRestatement *read, const TasQuoteRestatement *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -2123,6 +2450,7 @@ static void check_tas_quote_restatement(void) {
 
   any_tas_quote_restatement(&sent);
   assert(encode_tas_quote_restatement(&sent, wire, 0) == 54);
+  lies_tas_quote_restatement(&sent, wire, 0);
   assert(decode_tas_quote_restatement(&got, wire, 0) == 54);
   equal_tas_quote_restatement(&got, &sent);
 
@@ -2166,6 +2494,13 @@ static size_t decode_reset_risk_acknowledgement(ResetRiskAcknowledgement *record
   return at;
 }
 
+/* every field of Reset Risk Acknowledgement lies on the wire at its own offset */
+static void lies_reset_risk_acknowledgement(const ResetRiskAcknowledgement *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->risk_status_id[i]); }
+  assert(wire[at + 16] == record->risk_reset_result);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 17 + i] == record->request_received_time[i]); }
+}
+
 /* what was read of Reset Risk Acknowledgement is what was written, byte for byte */
 static void equal_reset_risk_acknowledgement(const ResetRiskAcknowledgement *read, const ResetRiskAcknowledgement *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->risk_status_id[i] == written->risk_status_id[i]); }
@@ -2182,6 +2517,7 @@ static void check_reset_risk_acknowledgement(void) {
 
   any_reset_risk_acknowledgement(&sent);
   assert(encode_reset_risk_acknowledgement(&sent, wire, 0) == 25);
+  lies_reset_risk_acknowledgement(&sent, wire, 0);
   assert(decode_reset_risk_acknowledgement(&got, wire, 0) == 25);
   equal_reset_risk_acknowledgement(&got, &sent);
 
@@ -2233,6 +2569,15 @@ static size_t decode_new_complex_instrument_rejected_option(NewComplexInstrument
   return at;
 }
 
+/* every field of New Complex Instrument Rejected Option lies on the wire at its own offset */
+static void lies_new_complex_instrument_rejected_option(const NewComplexInstrumentRejectedOption *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transaction_time[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 32] == record->complex_instrument_reject_reason);
+  for (size_t i = 0; i < 60; i++) { assert(wire[at + 33 + i] == record->text[i]); }
+}
+
 /* what was read of New Complex Instrument Rejected Option is what was written, byte for byte */
 static void equal_new_complex_instrument_rejected_option(const NewComplexInstrumentRejectedOption *read, const NewComplexInstrumentRejectedOption *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transaction_time[i] == written->transaction_time[i]); }
@@ -2251,6 +2596,7 @@ static void check_new_complex_instrument_rejected_option(void) {
 
   any_new_complex_instrument_rejected_option(&sent);
   assert(encode_new_complex_instrument_rejected_option(&sent, wire, 0) == 93);
+  lies_new_complex_instrument_rejected_option(&sent, wire, 0);
   assert(decode_new_complex_instrument_rejected_option(&got, wire, 0) == 93);
   equal_new_complex_instrument_rejected_option(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * TMX Group Sola Tcp Retransmission
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -90,6 +91,12 @@ static size_t decode_client_message_header(ClientMessageHeader *record, const ui
   return at;
 }
 
+/* every field of Client Message Header lies on the wire at its own offset */
+static void lies_client_message_header(const ClientMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 9 + i] == record->client_message_type[i]); }
+}
+
 /* what was read of Client Message Header is what was written, byte for byte */
 static void equal_client_message_header(const ClientMessageHeader *read, const ClientMessageHeader *written) {
   for (size_t i = 0; i < 9; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -105,6 +112,7 @@ static void check_client_message_header(void) {
 
   any_client_message_header(&sent);
   assert(encode_client_message_header(&sent, wire, 0) == 11);
+  lies_client_message_header(&sent, wire, 0);
   assert(decode_client_message_header(&got, wire, 0) == 11);
   equal_client_message_header(&got, &sent);
 
@@ -152,6 +160,14 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->user[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 16 + i] == record->pwd[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->login_timestamp[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 38 + i] == record->protocol[i]); }
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->user[i] == written->user[i]); }
@@ -169,6 +185,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 40);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 40);
   equal_login_message(&got, &sent);
 
@@ -212,6 +229,13 @@ static size_t decode_retransmission_request_message(RetransmissionRequestMessage
   return at;
 }
 
+/* every field of Retransmission Request Message lies on the wire at its own offset */
+static void lies_retransmission_request_message(const RetransmissionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->line[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 2 + i] == record->start[i]); }
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 11 + i] == record->end[i]); }
+}
+
 /* what was read of Retransmission Request Message is what was written, byte for byte */
 static void equal_retransmission_request_message(const RetransmissionRequestMessage *read, const RetransmissionRequestMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->line[i] == written->line[i]); }
@@ -228,6 +252,7 @@ static void check_retransmission_request_message(void) {
 
   any_retransmission_request_message(&sent);
   assert(encode_retransmission_request_message(&sent, wire, 0) == 20);
+  lies_retransmission_request_message(&sent, wire, 0);
   assert(decode_retransmission_request_message(&got, wire, 0) == 20);
   equal_retransmission_request_message(&got, &sent);
 

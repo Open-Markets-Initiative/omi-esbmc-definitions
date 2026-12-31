@@ -41,13 +41,14 @@ Each record declares:
 | `any_<record>` | gives every one of its bytes a value the checker chooses |
 | `encode_<record>` | writes it to the wire from a position, and returns where the next byte goes |
 | `decode_<record>` | reads it back from a position, and returns where the next byte lies |
+| `lies_<record>` | asserts every field lies on the wire at the offset the model gives it |
 | `equal_<record>` | asserts what was read is what was written, byte for byte |
 | `check_<record>` | **checked**: written and read back, then read and written back |
 
 
-Two claims are checked of every record, for every value its bytes can take rather than for chosen ones. That any record written to the wire and read back is that record, taking exactly the record's width each way. And that any bytes read off the wire and written back are those bytes, which is what says every byte on the wire is a byte of the record. The buffers are exactly the record's width, so a field written or read past the end of its record fails as a bound.
+Three claims are checked of every record, for every value its bytes can take rather than for chosen ones. That any record written to the wire and read back is that record, taking exactly the record's width each way. That every field written lies on the wire at the offset the model gives it, which an encoder and a decoder agreeing with each other does not say. And that any bytes read off the wire and written back are those bytes, which is what says every byte on the wire is a byte of the record. The buffers are exactly the record's width, so a field written or read past the end of its record fails as a bound.
 
-A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a byte order. Text and reserved runs are kept byte for byte, padding included, so what is decoded encodes back unchanged.
+A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a byte order. Text and reserved runs are kept byte for byte, padding included, so what is decoded encodes back unchanged. A bit set is kept as the whole bytes its flags share.
 
 A packet frames its messages and dispatches between them. Neither shape is stated here yet, so a definition states the records it covers and says in its own header what it leaves to the model.
 
@@ -58,7 +59,7 @@ Updates are greatly appreciated; however, this entire repository is source gener
 
 | Protocol Count | Generated Lines |
 | --- | --- |
-| 2,294 | 3,470,045 |
+| 2,336 | 4,416,129 |
 
 ## Testing
 
@@ -123,7 +124,7 @@ Enjoy.
 [Omi.Glossary.Testing.Beta]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol has not been tested and structure is speculative"
 [Omi.Glossary.Testing.Untested]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol has not been tested on live data"
 [Omi.Glossary.Testing.Unavailable]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Glossary/Testing.md "Testing Status: Protocol does not state a testing status"
-[Omi.Encoding.Definitions]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Protocols/ReadMe.md "Encoding Directory"
+[Omi.Encoding.Definitions]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Protocols/README.md "Encoding Directory"
 
 [Omi.Encoding.Sbe]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Sbe.md "Sbe Encoding"
 [Omi.Encoding.Amd]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Amd.md "Amd Encoding"
@@ -145,8 +146,8 @@ Enjoy.
 [Omi.Encoding.Fbe]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Fbe.md "Fbe Encoding"
 [Omi.Encoding.AsciiPitch]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/AsciiPitch.md "AsciiPitch Encoding"
 [Omi.Encoding.Boe]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Boe.md "Boe Encoding"
-[Omi.Encoding.Pitch]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Pitch.md "Pitch Encoding"
 [Omi.Encoding.Boe3]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Boe3.md "Boe3 Encoding"
+[Omi.Encoding.Pitch]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Pitch.md "Pitch Encoding"
 [Omi.Encoding.Spin]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Spin.md "Spin Encoding"
 [Omi.Encoding.Csdp]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Csdp.md "Csdp Encoding"
 [Omi.Encoding.Csm]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Csm.md "Csm Encoding"
@@ -161,6 +162,7 @@ Enjoy.
 [Omi.Encoding.Dfi]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Dfi.md "Dfi Encoding"
 [Omi.Encoding.Xdp]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Xdp.md "Xdp Encoding"
 [Omi.Encoding.Wats]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Wats.md "Wats Encoding"
+[Omi.Encoding.CccgBinary]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/CccgBinary.md "CccgBinary Encoding"
 [Omi.Encoding.Omd]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/Omd.md "Omd Encoding"
 [Omi.Encoding.iMpact]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/iMpact.md "iMpact Encoding"
 [Omi.Encoding.IexTp]: https://github.com/Open-Markets-Initiative/Directory/blob/main/Protocols/IexTp.md "IexTp Encoding"
@@ -261,8 +263,11 @@ Enjoy.
 [Bjse.BjseSecurities.TcpMarketData]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Bjse/Protocols/BjseSecurities/TcpMarketData.md "Bjse Tcp Market Data"
 [BlueOceanAts.BlueEquities.Memo]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/Memo.md "Members Orders"
 [BlueOceanAts.BlueEquities.MemoirDepthFeed]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirDepthFeed.md "Member Order Information Record Depth Feed"
+[BlueOceanAts.BlueEquities.MemoirDepthSequenced]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirDepthSequenced.md "MemoirDepthSequenced"
 [BlueOceanAts.BlueEquities.MemoirLastSale]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirLastSale.md "Member Order Information Record Last Sale"
+[BlueOceanAts.BlueEquities.MemoirLastSaleSequenced]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirLastSaleSequenced.md "MemoirLastSaleSequenced"
 [BlueOceanAts.BlueEquities.MemoirTopOfBook]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirTopOfBook.md "Member Order Information Record Top Of Book"
+[BlueOceanAts.BlueEquities.MemoirTopSequenced]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/BlueEquities/MemoirTopSequenced.md "MemoirTopSequenced"
 [BlueOceanAts.CommonHeader]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/BlueOceanAts/Protocols/CommonHeader.md "Common Header"
 [Bme.BmeEquities.FullDepth]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Bme/Protocols/BmeEquities/FullDepth.md "BME Equities Full Depth"
 [Bme.BmeEquities.MarketAndOrder]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Bme/Protocols/BmeEquities/MarketAndOrder.md "BME Equities Market And Order"
@@ -406,6 +411,7 @@ Enjoy.
 [Cboe.CxeEquities.TcpDepthOfBook]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/CxeEquities/TcpDepthOfBook.md "Tcp Depth Of Book"
 [Cboe.CxjEquities.BinaryOrderEntry]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/CxjEquities/BinaryOrderEntry.md "Binary Order Entry"
 [Cboe.CxjEquities.MulticastDepthOfBook]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/CxjEquities/MulticastDepthOfBook.md "Multicast Depth Of Book"
+[Cboe.DxeEquities.BinaryOrderEntry]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/DxeEquities/BinaryOrderEntry.md ""
 [Cboe.DxeEquities.MulticastDepthOfBook]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/DxeEquities/MulticastDepthOfBook.md "Multicast Depth Of Book"
 [Cboe.EdgaEquities.BinaryOrderEntry]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/EdgaEquities/BinaryOrderEntry.md "Binary Order Entry"
 [Cboe.EdgaEquities.LastSale]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Cboe/Protocols/EdgaEquities/LastSale.md "Last Sale"
@@ -504,6 +510,8 @@ Enjoy.
 [Gpw.Wse.SnapshotFullDepth]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Gpw/Protocols/Wse/SnapshotFullDepth.md "Warsaw Stock Exchange Full Depth Snapshot"
 [Gpw.Wse.StreamBbo]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Gpw/Protocols/Wse/StreamBbo.md "Warsaw Stock Exchange BBO Stream"
 [Gpw.Wse.StreamFullDepth]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Gpw/Protocols/Wse/StreamFullDepth.md "Warsaw Stock Exchange Full Depth Stream"
+[Hkex.ChinaConnect.DropCopy]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Hkex/Protocols/ChinaConnect/DropCopy.md "Drop Copy"
+[Hkex.ChinaConnect.OrderEntry]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Hkex/Protocols/ChinaConnect/OrderEntry.md "Order Entry"
 [Hkex.HkexDerivatives.Combined]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Hkex/Protocols/HkexDerivatives/Combined.md "Orion Market Data Derivatives Combined"
 [Hkex.HkexDerivatives.CombinedRefresh]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Hkex/Protocols/HkexDerivatives/CombinedRefresh.md "Orion Market Data Derivatives Combined Refresh"
 [Hkex.HkexDerivatives.CombinedRetrans]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Hkex/Protocols/HkexDerivatives/CombinedRetrans.md "Orion Market Data Derivatives Combined Retransmission"

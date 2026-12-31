@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Order Entry
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,6 @@
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
  *   - the dispatch that chooses a message by its type
- *   - a field read in bits
  *   - a Composite rule
  *
  * License: MIT No Attribution
@@ -93,6 +93,12 @@ static size_t decode_sec_info(SecInfo *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Sec Info lies on the wire at its own offset */
+static void lies_sec_info(const SecInfo *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->series[i]); }
+}
+
 /* what was read of Sec Info is what was written, byte for byte */
 static void equal_sec_info(const SecInfo *read, const SecInfo *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->symbol[i] == written->symbol[i]); }
@@ -108,6 +114,7 @@ static void check_sec_info(void) {
 
   any_sec_info(&sent);
   assert(encode_sec_info(&sent, wire, 0) == 12);
+  lies_sec_info(&sent, wire, 0);
   assert(decode_sec_info(&got, wire, 0) == 12);
   equal_sec_info(&got, &sent);
 
@@ -159,6 +166,15 @@ static size_t decode_quick_acknowledgement_message(QuickAcknowledgementMessage *
   return at;
 }
 
+/* every field of Quick Acknowledgement Message lies on the wire at its own offset */
+static void lies_quick_acknowledgement_message(const QuickAcknowledgementMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->trader_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->reference[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->error_code[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->message_length[i]); }
+}
+
 /* what was read of Quick Acknowledgement Message is what was written, byte for byte */
 static void equal_quick_acknowledgement_message(const QuickAcknowledgementMessage *read, const QuickAcknowledgementMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->trader_id[i] == written->trader_id[i]); }
@@ -177,6 +193,7 @@ static void check_quick_acknowledgement_message(void) {
 
   any_quick_acknowledgement_message(&sent);
   assert(encode_quick_acknowledgement_message(&sent, wire, 0) == 20);
+  lies_quick_acknowledgement_message(&sent, wire, 0);
   assert(decode_quick_acknowledgement_message(&got, wire, 0) == 20);
   equal_quick_acknowledgement_message(&got, &sent);
 

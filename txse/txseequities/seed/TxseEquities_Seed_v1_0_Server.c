@@ -2,11 +2,12 @@
 /*
  * Texas Stock Exchange Session Enabled Entry Daemon
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,7 +22,6 @@
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
  *   - a length prefix framing what follows
- *   - a field read in bits
  *   - a field present only on a condition
  *
  * License: MIT No Attribution
@@ -93,6 +93,12 @@ static size_t decode_rake_message_header(RakeMessageHeader *record, const uint8_
   return at;
 }
 
+/* every field of Rake Message Header lies on the wire at its own offset */
+static void lies_rake_message_header(const RakeMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->packet_type);
+}
+
 /* what was read of Rake Message Header is what was written, byte for byte */
 static void equal_rake_message_header(const RakeMessageHeader *read, const RakeMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -108,6 +114,7 @@ static void check_rake_message_header(void) {
 
   any_rake_message_header(&sent);
   assert(encode_rake_message_header(&sent, wire, 0) == 3);
+  lies_rake_message_header(&sent, wire, 0);
   assert(decode_rake_message_header(&got, wire, 0) == 3);
   equal_rake_message_header(&got, &sent);
 
@@ -163,6 +170,16 @@ static size_t decode_logon_response_message(LogonResponseMessage *record, const 
   return at;
 }
 
+/* every field of Logon Response Message lies on the wire at its own offset */
+static void lies_logon_response_message(const LogonResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->highest_known_sequence_number[i]); }
+  assert(wire[at + 24] == record->logon_response_code);
+  assert(wire[at + 25] == record->number_stream_ids);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->instance[i]); }
+}
+
 /* what was read of Logon Response Message is what was written, byte for byte */
 static void equal_logon_response_message(const LogonResponseMessage *read, const LogonResponseMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session[i] == written->session[i]); }
@@ -182,6 +199,7 @@ static void check_logon_response_message(void) {
 
   any_logon_response_message(&sent);
   assert(encode_logon_response_message(&sent, wire, 0) == 30);
+  lies_logon_response_message(&sent, wire, 0);
   assert(decode_logon_response_message(&got, wire, 0) == 30);
   equal_logon_response_message(&got, &sent);
 
@@ -229,6 +247,14 @@ static size_t decode_order_canceled_message(OrderCanceledMessage *record, const 
   return at;
 }
 
+/* every field of Order Canceled Message lies on the wire at its own offset */
+static void lies_order_canceled_message(const OrderCanceledMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transact_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->order_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->orig_cl_ord_id[i]); }
+  assert(wire[at + 24] == record->cancel_reason);
+}
+
 /* what was read of Order Canceled Message is what was written, byte for byte */
 static void equal_order_canceled_message(const OrderCanceledMessage *read, const OrderCanceledMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transact_time[i] == written->transact_time[i]); }
@@ -246,6 +272,7 @@ static void check_order_canceled_message(void) {
 
   any_order_canceled_message(&sent);
   assert(encode_order_canceled_message(&sent, wire, 0) == 25);
+  lies_order_canceled_message(&sent, wire, 0);
   assert(decode_order_canceled_message(&got, wire, 0) == 25);
   equal_order_canceled_message(&got, &sent);
 
@@ -289,6 +316,13 @@ static size_t decode_cancel_rejected_message(CancelRejectedMessage *record, cons
   return at;
 }
 
+/* every field of Cancel Rejected Message lies on the wire at its own offset */
+static void lies_cancel_rejected_message(const CancelRejectedMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transact_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->orig_cl_ord_id[i]); }
+  assert(wire[at + 16] == record->cancel_rejected_reason);
+}
+
 /* what was read of Cancel Rejected Message is what was written, byte for byte */
 static void equal_cancel_rejected_message(const CancelRejectedMessage *read, const CancelRejectedMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transact_time[i] == written->transact_time[i]); }
@@ -305,6 +339,7 @@ static void check_cancel_rejected_message(void) {
 
   any_cancel_rejected_message(&sent);
   assert(encode_cancel_rejected_message(&sent, wire, 0) == 17);
+  lies_cancel_rejected_message(&sent, wire, 0);
   assert(decode_cancel_rejected_message(&got, wire, 0) == 17);
   equal_cancel_rejected_message(&got, &sent);
 
@@ -352,6 +387,14 @@ static size_t decode_mass_cancel_result_message(MassCancelResultMessage *record,
   return at;
 }
 
+/* every field of Mass Cancel Result Message lies on the wire at its own offset */
+static void lies_mass_cancel_result_message(const MassCancelResultMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transact_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->mass_cancel_request_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->mass_cancel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->canceled_count[i]); }
+}
+
 /* what was read of Mass Cancel Result Message is what was written, byte for byte */
 static void equal_mass_cancel_result_message(const MassCancelResultMessage *read, const MassCancelResultMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->transact_time[i] == written->transact_time[i]); }
@@ -369,6 +412,7 @@ static void check_mass_cancel_result_message(void) {
 
   any_mass_cancel_result_message(&sent);
   assert(encode_mass_cancel_result_message(&sent, wire, 0) == 28);
+  lies_mass_cancel_result_message(&sent, wire, 0);
   assert(decode_mass_cancel_result_message(&got, wire, 0) == 28);
   equal_mass_cancel_result_message(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * London Stock Exchange Market Data
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -104,6 +105,15 @@ static size_t decode_binary_packet_header(BinaryPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Binary Packet Header lies on the wire at its own offset */
+static void lies_binary_packet_header(const BinaryPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->msg_seq_num[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->sending_time[i]); }
+  assert(wire[at + 16] == record->hdr_len);
+  assert(wire[at + 17] == record->hdr_ver);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->packet_len[i]); }
+}
+
 /* what was read of Binary Packet Header is what was written, byte for byte */
 static void equal_binary_packet_header(const BinaryPacketHeader *read, const BinaryPacketHeader *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->msg_seq_num[i] == written->msg_seq_num[i]); }
@@ -122,6 +132,7 @@ static void check_binary_packet_header(void) {
 
   any_binary_packet_header(&sent);
   assert(encode_binary_packet_header(&sent, wire, 0) == 20);
+  lies_binary_packet_header(&sent, wire, 0);
   assert(decode_binary_packet_header(&got, wire, 0) == 20);
   equal_binary_packet_header(&got, &sent);
 
@@ -169,6 +180,14 @@ static size_t decode_sbe_header(SbeHeader *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Sbe Header lies on the wire at its own offset */
+static void lies_sbe_header(const SbeHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+}
+
 /* what was read of Sbe Header is what was written, byte for byte */
 static void equal_sbe_header(const SbeHeader *read, const SbeHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -186,6 +205,7 @@ static void check_sbe_header(void) {
 
   any_sbe_header(&sent);
   assert(encode_sbe_header(&sent, wire, 0) == 8);
+  lies_sbe_header(&sent, wire, 0);
   assert(decode_sbe_header(&got, wire, 0) == 8);
   equal_sbe_header(&got, &sent);
 
@@ -225,6 +245,12 @@ static size_t decode_group_size(GroupSize *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Group Size lies on the wire at its own offset */
+static void lies_group_size(const GroupSize *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->num_in_group[i]); }
+}
+
 /* what was read of Group Size is what was written, byte for byte */
 static void equal_group_size(const GroupSize *read, const GroupSize *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -240,6 +266,7 @@ static void check_group_size(void) {
 
   any_group_size(&sent);
   assert(encode_group_size(&sent, wire, 0) == 4);
+  lies_group_size(&sent, wire, 0);
   assert(decode_group_size(&got, wire, 0) == 4);
   equal_group_size(&got, &sent);
 
@@ -283,6 +310,13 @@ static size_t decode_trade_date(TradeDate *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Trade Date lies on the wire at its own offset */
+static void lies_trade_date(const TradeDate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->year[i]); }
+  assert(wire[at + 2] == record->month);
+  assert(wire[at + 3] == record->day);
+}
+
 /* what was read of Trade Date is what was written, byte for byte */
 static void equal_trade_date(const TradeDate *read, const TradeDate *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->year[i] == written->year[i]); }
@@ -299,6 +333,7 @@ static void check_trade_date(void) {
 
   any_trade_date(&sent);
   assert(encode_trade_date(&sent, wire, 0) == 4);
+  lies_trade_date(&sent, wire, 0);
   assert(decode_trade_date(&got, wire, 0) == 4);
   equal_trade_date(&got, &sent);
 
@@ -342,6 +377,13 @@ static size_t decode_settl_date(SettlDate *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Settl Date lies on the wire at its own offset */
+static void lies_settl_date(const SettlDate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->year[i]); }
+  assert(wire[at + 2] == record->month);
+  assert(wire[at + 3] == record->day);
+}
+
 /* what was read of Settl Date is what was written, byte for byte */
 static void equal_settl_date(const SettlDate *read, const SettlDate *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->year[i] == written->year[i]); }
@@ -358,6 +400,7 @@ static void check_settl_date(void) {
 
   any_settl_date(&sent);
   assert(encode_settl_date(&sent, wire, 0) == 4);
+  lies_settl_date(&sent, wire, 0);
   assert(decode_settl_date(&got, wire, 0) == 4);
   equal_settl_date(&got, &sent);
 
@@ -405,6 +448,14 @@ static size_t decode_snapshot_conflation_interval(SnapshotConflationInterval *re
   return at;
 }
 
+/* every field of Snapshot Conflation Interval lies on the wire at its own offset */
+static void lies_snapshot_conflation_interval(const SnapshotConflationInterval *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->hour);
+  assert(wire[at + 1] == record->minute);
+  assert(wire[at + 2] == record->second);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->millisecond[i]); }
+}
+
 /* what was read of Snapshot Conflation Interval is what was written, byte for byte */
 static void equal_snapshot_conflation_interval(const SnapshotConflationInterval *read, const SnapshotConflationInterval *written) {
   assert(read->hour == written->hour);
@@ -422,6 +473,7 @@ static void check_snapshot_conflation_interval(void) {
 
   any_snapshot_conflation_interval(&sent);
   assert(encode_snapshot_conflation_interval(&sent, wire, 0) == 5);
+  lies_snapshot_conflation_interval(&sent, wire, 0);
   assert(decode_snapshot_conflation_interval(&got, wire, 0) == 5);
   equal_snapshot_conflation_interval(&got, &sent);
 
@@ -469,6 +521,14 @@ static size_t decode_inc_refresh_conflation_interval(IncRefreshConflationInterva
   return at;
 }
 
+/* every field of Inc Refresh Conflation Interval lies on the wire at its own offset */
+static void lies_inc_refresh_conflation_interval(const IncRefreshConflationInterval *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->hour);
+  assert(wire[at + 1] == record->minute);
+  assert(wire[at + 2] == record->second);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->millisecond[i]); }
+}
+
 /* what was read of Inc Refresh Conflation Interval is what was written, byte for byte */
 static void equal_inc_refresh_conflation_interval(const IncRefreshConflationInterval *read, const IncRefreshConflationInterval *written) {
   assert(read->hour == written->hour);
@@ -486,6 +546,7 @@ static void check_inc_refresh_conflation_interval(void) {
 
   any_inc_refresh_conflation_interval(&sent);
   assert(encode_inc_refresh_conflation_interval(&sent, wire, 0) == 5);
+  lies_inc_refresh_conflation_interval(&sent, wire, 0);
   assert(decode_inc_refresh_conflation_interval(&got, wire, 0) == 5);
   equal_inc_refresh_conflation_interval(&got, &sent);
 
@@ -533,6 +594,14 @@ static size_t decode_trades_feed_conflation_interval(TradesFeedConflationInterva
   return at;
 }
 
+/* every field of Trades Feed Conflation Interval lies on the wire at its own offset */
+static void lies_trades_feed_conflation_interval(const TradesFeedConflationInterval *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->hour);
+  assert(wire[at + 1] == record->minute);
+  assert(wire[at + 2] == record->second);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->millisecond[i]); }
+}
+
 /* what was read of Trades Feed Conflation Interval is what was written, byte for byte */
 static void equal_trades_feed_conflation_interval(const TradesFeedConflationInterval *read, const TradesFeedConflationInterval *written) {
   assert(read->hour == written->hour);
@@ -550,6 +619,7 @@ static void check_trades_feed_conflation_interval(void) {
 
   any_trades_feed_conflation_interval(&sent);
   assert(encode_trades_feed_conflation_interval(&sent, wire, 0) == 5);
+  lies_trades_feed_conflation_interval(&sent, wire, 0);
   assert(decode_trades_feed_conflation_interval(&got, wire, 0) == 5);
   equal_trades_feed_conflation_interval(&got, &sent);
 
@@ -597,6 +667,14 @@ static size_t decode_security_definition_conflation_interval(SecurityDefinitionC
   return at;
 }
 
+/* every field of Security Definition Conflation Interval lies on the wire at its own offset */
+static void lies_security_definition_conflation_interval(const SecurityDefinitionConflationInterval *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->hour);
+  assert(wire[at + 1] == record->minute);
+  assert(wire[at + 2] == record->second);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->millisecond[i]); }
+}
+
 /* what was read of Security Definition Conflation Interval is what was written, byte for byte */
 static void equal_security_definition_conflation_interval(const SecurityDefinitionConflationInterval *read, const SecurityDefinitionConflationInterval *written) {
   assert(read->hour == written->hour);
@@ -614,6 +692,7 @@ static void check_security_definition_conflation_interval(void) {
 
   any_security_definition_conflation_interval(&sent);
   assert(encode_security_definition_conflation_interval(&sent, wire, 0) == 5);
+  lies_security_definition_conflation_interval(&sent, wire, 0);
   assert(decode_security_definition_conflation_interval(&got, wire, 0) == 5);
   equal_security_definition_conflation_interval(&got, &sent);
 
@@ -721,6 +800,29 @@ static size_t decode_security_definition(SecurityDefinition *record, const uint8
   return at;
 }
 
+/* every field of Security Definition lies on the wire at its own offset */
+static void lies_security_definition(const SecurityDefinition *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->security_update_action);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->last_update_time[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 9 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->security_id[i]); }
+  assert(wire[at + 29] == record->security_id_source);
+  assert(wire[at + 30] == record->security_type);
+  lies_settl_date(&record->settl_date, wire, at + 31);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 35 + i] == record->currency_1[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 38 + i] == record->currency_2[i]); }
+  assert(wire[at + 41] == record->rate_precision);
+  assert(wire[at + 42] == record->left_dps);
+  assert(wire[at + 43] == record->right_dps);
+  assert(wire[at + 44] == record->cls);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->book_depth_price_threshold[i]); }
+  lies_snapshot_conflation_interval(&record->snapshot_conflation_interval, wire, at + 53);
+  lies_inc_refresh_conflation_interval(&record->inc_refresh_conflation_interval, wire, at + 58);
+  lies_trades_feed_conflation_interval(&record->trades_feed_conflation_interval, wire, at + 63);
+  lies_security_definition_conflation_interval(&record->security_definition_conflation_interval, wire, at + 68);
+  assert(wire[at + 73] == record->depth_of_book);
+}
+
 /* what was read of Security Definition is what was written, byte for byte */
 static void equal_security_definition(const SecurityDefinition *read, const SecurityDefinition *written) {
   assert(read->security_update_action == written->security_update_action);
@@ -753,6 +855,7 @@ static void check_security_definition(void) {
 
   any_security_definition(&sent);
   assert(encode_security_definition(&sent, wire, 0) == 74);
+  lies_security_definition(&sent, wire, 0);
   assert(decode_security_definition(&got, wire, 0) == 74);
   equal_security_definition(&got, &sent);
 

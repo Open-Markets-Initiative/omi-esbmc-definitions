@@ -2,11 +2,12 @@
 /*
  * Investors Exchange IexTp Gap Fill
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -106,6 +107,16 @@ static size_t decode_gap_fill_request_message(GapFillRequestMessage *record, con
   return at;
 }
 
+/* every field of Gap Fill Request Message lies on the wire at its own offset */
+static void lies_gap_fill_request_message(const GapFillRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->version);
+  assert(wire[at + 1] == record->request_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_protocol_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->channel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->request_range_count[i]); }
+}
+
 /* what was read of Gap Fill Request Message is what was written, byte for byte */
 static void equal_gap_fill_request_message(const GapFillRequestMessage *read, const GapFillRequestMessage *written) {
   assert(read->version == written->version);
@@ -125,6 +136,7 @@ static void check_gap_fill_request_message(void) {
 
   any_gap_fill_request_message(&sent);
   assert(encode_gap_fill_request_message(&sent, wire, 0) == 16);
+  lies_gap_fill_request_message(&sent, wire, 0);
   assert(decode_gap_fill_request_message(&got, wire, 0) == 16);
   equal_gap_fill_request_message(&got, &sent);
 
@@ -164,6 +176,12 @@ static size_t decode_request_range_block(RequestRangeBlock *record, const uint8_
   return at;
 }
 
+/* every field of Request Range Block lies on the wire at its own offset */
+static void lies_request_range_block(const RequestRangeBlock *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->first_message_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->last_message_sequence_number[i]); }
+}
+
 /* what was read of Request Range Block is what was written, byte for byte */
 static void equal_request_range_block(const RequestRangeBlock *read, const RequestRangeBlock *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->first_message_sequence_number[i] == written->first_message_sequence_number[i]); }
@@ -179,6 +197,7 @@ static void check_request_range_block(void) {
 
   any_request_range_block(&sent);
   assert(encode_request_range_block(&sent, wire, 0) == 16);
+  lies_request_range_block(&sent, wire, 0);
   assert(decode_request_range_block(&got, wire, 0) == 16);
   equal_request_range_block(&got, &sent);
 

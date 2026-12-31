@@ -2,11 +2,12 @@
 /*
  * Box Options Market Sola Trade Reporting
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -110,6 +111,17 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->source[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->destination[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->message_type[i]); }
+  assert(wire[at + 10] == record->message_flag);
+  assert(wire[at + 11] == record->control_byte);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->acknowledgement_sequence_number[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->source[i] == written->source[i]); }
@@ -130,6 +142,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 28);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 28);
   equal_message_header(&got, &sent);
 
@@ -164,6 +177,11 @@ static size_t decode_restart_request(RestartRequest *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Restart Request lies on the wire at its own offset */
+static void lies_restart_request(const RestartRequest *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Restart Request is what was written, byte for byte */
 static void equal_restart_request(const RestartRequest *read, const RestartRequest *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -178,6 +196,7 @@ static void check_restart_request(void) {
 
   any_restart_request(&sent);
   assert(encode_restart_request(&sent, wire, 0) == 8);
+  lies_restart_request(&sent, wire, 0);
   assert(decode_restart_request(&got, wire, 0) == 8);
   equal_restart_request(&got, &sent);
 
@@ -232,6 +251,16 @@ static size_t decode_client_signon(ClientSignon *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Client Signon lies on the wire at its own offset */
+static void lies_client_signon(const ClientSignon *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->member_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->initial_sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->protocol_version[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 14 + i] == record->time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->username[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->password_md_5_encryption[i]); }
+}
+
 /* what was read of Client Signon is what was written, byte for byte */
 static void equal_client_signon(const ClientSignon *read, const ClientSignon *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->member_number[i] == written->member_number[i]); }
@@ -251,6 +280,7 @@ static void check_client_signon(void) {
 
   any_client_signon(&sent);
   assert(encode_client_signon(&sent, wire, 0) == 36);
+  lies_client_signon(&sent, wire, 0);
   assert(decode_client_signon(&got, wire, 0) == 36);
   equal_client_signon(&got, &sent);
 
@@ -330,6 +360,22 @@ static size_t decode_new_allocation(NewAllocation *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of New Allocation lies on the wire at its own offset */
+static void lies_new_allocation(const NewAllocation *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->give_up_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->volume[i]); }
+  assert(wire[at + 37] == record->account_type);
+  assert(wire[at + 38] == record->open_close);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 39 + i] == record->client_account_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 51 + i] == record->sub_trader_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 54 + i] == record->cmta_broker[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 58 + i] == record->client_memo[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 74 + i] == record->additional_firm[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 78 + i] == record->additional_client_memo[i]); }
+}
+
 /* what was read of New Allocation is what was written, byte for byte */
 static void equal_new_allocation(const NewAllocation *read, const NewAllocation *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -355,6 +401,7 @@ static void check_new_allocation(void) {
 
   any_new_allocation(&sent);
   assert(encode_new_allocation(&sent, wire, 0) == 94);
+  lies_new_allocation(&sent, wire, 0);
   assert(decode_new_allocation(&got, wire, 0) == 94);
   equal_new_allocation(&got, &sent);
 
@@ -434,6 +481,22 @@ static size_t decode_modify_allocation(ModifyAllocation *record, const uint8_t *
   return at;
 }
 
+/* every field of Modify Allocation lies on the wire at its own offset */
+static void lies_modify_allocation(const ModifyAllocation *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->give_up_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->volume[i]); }
+  assert(wire[at + 37] == record->account_type);
+  assert(wire[at + 38] == record->open_close);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 39 + i] == record->client_account_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 51 + i] == record->sub_trader_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 54 + i] == record->cmta_broker[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 58 + i] == record->client_memo[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 74 + i] == record->additional_firm[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 78 + i] == record->additional_client_memo[i]); }
+}
+
 /* what was read of Modify Allocation is what was written, byte for byte */
 static void equal_modify_allocation(const ModifyAllocation *read, const ModifyAllocation *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -459,6 +522,7 @@ static void check_modify_allocation(void) {
 
   any_modify_allocation(&sent);
   assert(encode_modify_allocation(&sent, wire, 0) == 94);
+  lies_modify_allocation(&sent, wire, 0);
   assert(decode_modify_allocation(&got, wire, 0) == 94);
   equal_modify_allocation(&got, &sent);
 
@@ -497,6 +561,12 @@ static size_t decode_delete_allocation(DeleteAllocation *record, const uint8_t *
   return at;
 }
 
+/* every field of Delete Allocation lies on the wire at its own offset */
+static void lies_delete_allocation(const DeleteAllocation *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+}
+
 /* what was read of Delete Allocation is what was written, byte for byte */
 static void equal_delete_allocation(const DeleteAllocation *read, const DeleteAllocation *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -512,6 +582,7 @@ static void check_delete_allocation(void) {
 
   any_delete_allocation(&sent);
   assert(encode_delete_allocation(&sent, wire, 0) == 25);
+  lies_delete_allocation(&sent, wire, 0);
   assert(decode_delete_allocation(&got, wire, 0) == 25);
   equal_delete_allocation(&got, &sent);
 
@@ -591,6 +662,22 @@ static size_t decode_new_give_up(NewGiveUp *record, const uint8_t *wire, size_t 
   return at;
 }
 
+/* every field of New Give Up lies on the wire at its own offset */
+static void lies_new_give_up(const NewGiveUp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->give_up_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->volume[i]); }
+  assert(wire[at + 37] == record->account_type);
+  assert(wire[at + 38] == record->open_close);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 39 + i] == record->client_account_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 51 + i] == record->sub_trader_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 54 + i] == record->cmta_broker[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 58 + i] == record->client_memo[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 74 + i] == record->additional_firm[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 78 + i] == record->additional_client_memo[i]); }
+}
+
 /* what was read of New Give Up is what was written, byte for byte */
 static void equal_new_give_up(const NewGiveUp *read, const NewGiveUp *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -616,6 +703,7 @@ static void check_new_give_up(void) {
 
   any_new_give_up(&sent);
   assert(encode_new_give_up(&sent, wire, 0) == 94);
+  lies_new_give_up(&sent, wire, 0);
   assert(decode_new_give_up(&got, wire, 0) == 94);
   equal_new_give_up(&got, &sent);
 
@@ -695,6 +783,22 @@ static size_t decode_modify_give_up(ModifyGiveUp *record, const uint8_t *wire, s
   return at;
 }
 
+/* every field of Modify Give Up lies on the wire at its own offset */
+static void lies_modify_give_up(const ModifyGiveUp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->give_up_firm[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->volume[i]); }
+  assert(wire[at + 37] == record->account_type);
+  assert(wire[at + 38] == record->open_close);
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 39 + i] == record->client_account_number[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 51 + i] == record->sub_trader_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 54 + i] == record->cmta_broker[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 58 + i] == record->client_memo[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 74 + i] == record->additional_firm[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 78 + i] == record->additional_client_memo[i]); }
+}
+
 /* what was read of Modify Give Up is what was written, byte for byte */
 static void equal_modify_give_up(const ModifyGiveUp *read, const ModifyGiveUp *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -720,6 +824,7 @@ static void check_modify_give_up(void) {
 
   any_modify_give_up(&sent);
   assert(encode_modify_give_up(&sent, wire, 0) == 94);
+  lies_modify_give_up(&sent, wire, 0);
   assert(decode_modify_give_up(&got, wire, 0) == 94);
   equal_modify_give_up(&got, &sent);
 
@@ -759,6 +864,12 @@ static size_t decode_delete_give_up(DeleteGiveUp *record, const uint8_t *wire, s
   return at;
 }
 
+/* every field of Delete Give Up lies on the wire at its own offset */
+static void lies_delete_give_up(const DeleteGiveUp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->reference_transaction_id[i]); }
+  for (size_t i = 0; i < 15; i++) { assert(wire[at + 10 + i] == record->reference_trade_number[i]); }
+}
+
 /* what was read of Delete Give Up is what was written, byte for byte */
 static void equal_delete_give_up(const DeleteGiveUp *read, const DeleteGiveUp *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->reference_transaction_id[i] == written->reference_transaction_id[i]); }
@@ -774,6 +885,7 @@ static void check_delete_give_up(void) {
 
   any_delete_give_up(&sent);
   assert(encode_delete_give_up(&sent, wire, 0) == 25);
+  lies_delete_give_up(&sent, wire, 0);
   assert(decode_delete_give_up(&got, wire, 0) == 25);
   equal_delete_give_up(&got, &sent);
 

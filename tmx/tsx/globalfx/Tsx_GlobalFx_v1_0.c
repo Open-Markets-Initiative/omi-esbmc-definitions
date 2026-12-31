@@ -2,11 +2,12 @@
 /*
  * TMX Group Global Fx Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_bid_price(BidPrice *record, const uint8_t *wire, size_t at)
   return at;
 }
 
+/* every field of Bid Price lies on the wire at its own offset */
+static void lies_bid_price(const BidPrice *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->bid_price_mantissa[i]); }
+  assert(wire[at + 4] == record->bid_price_exponent);
+}
+
 /* what was read of Bid Price is what was written, byte for byte */
 static void equal_bid_price(const BidPrice *read, const BidPrice *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->bid_price_mantissa[i] == written->bid_price_mantissa[i]); }
@@ -106,6 +113,7 @@ static void check_bid_price(void) {
 
   any_bid_price(&sent);
   assert(encode_bid_price(&sent, wire, 0) == 5);
+  lies_bid_price(&sent, wire, 0);
   assert(decode_bid_price(&got, wire, 0) == 5);
   equal_bid_price(&got, &sent);
 
@@ -145,6 +153,12 @@ static size_t decode_offer_price(OfferPrice *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Offer Price lies on the wire at its own offset */
+static void lies_offer_price(const OfferPrice *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->offer_price_mantissa[i]); }
+  assert(wire[at + 4] == record->offer_price_exponent);
+}
+
 /* what was read of Offer Price is what was written, byte for byte */
 static void equal_offer_price(const OfferPrice *read, const OfferPrice *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->offer_price_mantissa[i] == written->offer_price_mantissa[i]); }
@@ -160,6 +174,7 @@ static void check_offer_price(void) {
 
   any_offer_price(&sent);
   assert(encode_offer_price(&sent, wire, 0) == 5);
+  lies_offer_price(&sent, wire, 0);
   assert(decode_offer_price(&got, wire, 0) == 5);
   equal_offer_price(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * Coinbase
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -20,8 +21,8 @@
  *
  * What this definition does not state, and the model does:
  *   - a run filling what frames it
- *   - a field read in bits
  *   - a block whose stated length holds more than its fields
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -62,6 +63,121 @@ static uint8_t arbitrary(void) {
 
 #endif
 
+/* ---- Message Header: 32 bytes ------------------------------------------------ */
+
+/* Coinbase Orders Api Sbe message header — FIX session fields plus standard SBE header */
+typedef struct {
+  uint8_t protocol_id;               /* byte 0 */
+  uint8_t session_flags;             /* byte 1 */
+  uint8_t message_length[2];         /* bytes 2 to 3 */
+  uint8_t sequence_number[4];        /* bytes 4 to 7 */
+  uint8_t last_processed_seq_no[4];  /* bytes 8 to 11 */
+  uint8_t reserved[4];               /* bytes 12 to 15 */
+  uint8_t send_time_epoch_nanos[8];  /* bytes 16 to 23 */
+  uint8_t block_length[2];           /* bytes 24 to 25 */
+  uint8_t template_id[2];            /* bytes 26 to 27 */
+  uint8_t schema_id[2];              /* bytes 28 to 29 */
+  uint8_t version[2];                /* bytes 30 to 31 */
+} MessageHeader;
+
+/* any Message Header at all: every byte one the checker chooses */
+static void any_message_header(MessageHeader *record) {
+  record->protocol_id = arbitrary();
+  record->session_flags = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->message_length[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->sequence_number[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->last_processed_seq_no[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->reserved[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->send_time_epoch_nanos[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->block_length[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->template_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->schema_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->version[i] = arbitrary(); }
+}
+
+/* Message Header to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_message_header(const MessageHeader *record, uint8_t *wire, size_t at) {
+  wire[at++] = record->protocol_id;
+  wire[at++] = record->session_flags;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->message_length[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->sequence_number[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->last_processed_seq_no[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->reserved[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->send_time_epoch_nanos[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->block_length[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->template_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->schema_id[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->version[i]; }
+
+  return at;
+}
+
+/* Message Header off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, size_t at) {
+  record->protocol_id = wire[at++];
+  record->session_flags = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->message_length[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->sequence_number[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->last_processed_seq_no[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->reserved[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->send_time_epoch_nanos[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->block_length[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->template_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->schema_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->version[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->protocol_id);
+  assert(wire[at + 1] == record->session_flags);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->last_processed_seq_no[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->reserved[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->send_time_epoch_nanos[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 24 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 26 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 28 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->version[i]); }
+}
+
+/* what was read of Message Header is what was written, byte for byte */
+static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
+  assert(read->protocol_id == written->protocol_id);
+  assert(read->session_flags == written->session_flags);
+  for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->last_processed_seq_no[i] == written->last_processed_seq_no[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->reserved[i] == written->reserved[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->send_time_epoch_nanos[i] == written->send_time_epoch_nanos[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->template_id[i] == written->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->schema_id[i] == written->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->version[i] == written->version[i]); }
+}
+
+/* Message Header: written and read back, then read and written back */
+static void check_message_header(void) {
+  MessageHeader sent;
+  MessageHeader got;
+  uint8_t wire[32];
+  uint8_t again[32];
+
+  any_message_header(&sent);
+  assert(encode_message_header(&sent, wire, 0) == 32);
+  lies_message_header(&sent, wire, 0);
+  assert(decode_message_header(&got, wire, 0) == 32);
+  equal_message_header(&got, &sent);
+
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_message_header(&got, wire, 0) == 32);
+  assert(encode_message_header(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Logon Message: 49 bytes ------------------------------------------------- */
 
 /* LogonMessage */
@@ -96,6 +212,13 @@ static size_t decode_logon_message(LogonMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Logon Message lies on the wire at its own offset */
+static void lies_logon_message(const LogonMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->username[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 16 + i] == record->password[i]); }
+  assert(wire[at + 48] == record->reset_seq_num);
+}
+
 /* what was read of Logon Message is what was written, byte for byte */
 static void equal_logon_message(const LogonMessage *read, const LogonMessage *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->username[i] == written->username[i]); }
@@ -112,6 +235,7 @@ static void check_logon_message(void) {
 
   any_logon_message(&sent);
   assert(encode_logon_message(&sent, wire, 0) == 49);
+  lies_logon_message(&sent, wire, 0);
   assert(decode_logon_message(&got, wire, 0) == 49);
   equal_logon_message(&got, &sent);
 
@@ -147,6 +271,11 @@ static size_t decode_logon_conf_message(LogonConfMessage *record, const uint8_t 
   return at;
 }
 
+/* every field of Logon Conf Message lies on the wire at its own offset */
+static void lies_logon_conf_message(const LogonConfMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->heartbeat_interval_seconds[i]); }
+}
+
 /* what was read of Logon Conf Message is what was written, byte for byte */
 static void equal_logon_conf_message(const LogonConfMessage *read, const LogonConfMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->heartbeat_interval_seconds[i] == written->heartbeat_interval_seconds[i]); }
@@ -161,6 +290,7 @@ static void check_logon_conf_message(void) {
 
   any_logon_conf_message(&sent);
   assert(encode_logon_conf_message(&sent, wire, 0) == 4);
+  lies_logon_conf_message(&sent, wire, 0);
   assert(decode_logon_conf_message(&got, wire, 0) == 4);
   equal_logon_conf_message(&got, &sent);
 
@@ -196,6 +326,11 @@ static size_t decode_logout_message(LogoutMessage *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Logout Message lies on the wire at its own offset */
+static void lies_logout_message(const LogoutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 64; i++) { assert(wire[at + 0 + i] == record->logout_reason[i]); }
+}
+
 /* what was read of Logout Message is what was written, byte for byte */
 static void equal_logout_message(const LogoutMessage *read, const LogoutMessage *written) {
   for (size_t i = 0; i < 64; i++) { assert(read->logout_reason[i] == written->logout_reason[i]); }
@@ -210,6 +345,7 @@ static void check_logout_message(void) {
 
   any_logout_message(&sent);
   assert(encode_logout_message(&sent, wire, 0) == 64);
+  lies_logout_message(&sent, wire, 0);
   assert(decode_logout_message(&got, wire, 0) == 64);
   equal_logout_message(&got, &sent);
 
@@ -245,6 +381,11 @@ static size_t decode_logged_out_message(LoggedOutMessage *record, const uint8_t 
   return at;
 }
 
+/* every field of Logged Out Message lies on the wire at its own offset */
+static void lies_logged_out_message(const LoggedOutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 64; i++) { assert(wire[at + 0 + i] == record->logout_reason[i]); }
+}
+
 /* what was read of Logged Out Message is what was written, byte for byte */
 static void equal_logged_out_message(const LoggedOutMessage *read, const LoggedOutMessage *written) {
   for (size_t i = 0; i < 64; i++) { assert(read->logout_reason[i] == written->logout_reason[i]); }
@@ -259,6 +400,7 @@ static void check_logged_out_message(void) {
 
   any_logged_out_message(&sent);
   assert(encode_logged_out_message(&sent, wire, 0) == 64);
+  lies_logged_out_message(&sent, wire, 0);
   assert(decode_logged_out_message(&got, wire, 0) == 64);
   equal_logged_out_message(&got, &sent);
 
@@ -294,6 +436,11 @@ static size_t decode_heartbeat_message(HeartbeatMessage *record, const uint8_t *
   return at;
 }
 
+/* every field of Heartbeat Message lies on the wire at its own offset */
+static void lies_heartbeat_message(const HeartbeatMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->correlation_id[i]); }
+}
+
 /* what was read of Heartbeat Message is what was written, byte for byte */
 static void equal_heartbeat_message(const HeartbeatMessage *read, const HeartbeatMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->correlation_id[i] == written->correlation_id[i]); }
@@ -308,6 +455,7 @@ static void check_heartbeat_message(void) {
 
   any_heartbeat_message(&sent);
   assert(encode_heartbeat_message(&sent, wire, 0) == 8);
+  lies_heartbeat_message(&sent, wire, 0);
   assert(decode_heartbeat_message(&got, wire, 0) == 8);
   equal_heartbeat_message(&got, &sent);
 
@@ -343,6 +491,11 @@ static size_t decode_test_request_message(TestRequestMessage *record, const uint
   return at;
 }
 
+/* every field of Test Request Message lies on the wire at its own offset */
+static void lies_test_request_message(const TestRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->correlation_id[i]); }
+}
+
 /* what was read of Test Request Message is what was written, byte for byte */
 static void equal_test_request_message(const TestRequestMessage *read, const TestRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->correlation_id[i] == written->correlation_id[i]); }
@@ -357,6 +510,7 @@ static void check_test_request_message(void) {
 
   any_test_request_message(&sent);
   assert(encode_test_request_message(&sent, wire, 0) == 8);
+  lies_test_request_message(&sent, wire, 0);
   assert(decode_test_request_message(&got, wire, 0) == 8);
   equal_test_request_message(&got, &sent);
 
@@ -396,6 +550,12 @@ static size_t decode_resend_request_message(ResendRequestMessage *record, const 
   return at;
 }
 
+/* every field of Resend Request Message lies on the wire at its own offset */
+static void lies_resend_request_message(const ResendRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->from_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->to_sequence_number[i]); }
+}
+
 /* what was read of Resend Request Message is what was written, byte for byte */
 static void equal_resend_request_message(const ResendRequestMessage *read, const ResendRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->from_sequence_number[i] == written->from_sequence_number[i]); }
@@ -411,6 +571,7 @@ static void check_resend_request_message(void) {
 
   any_resend_request_message(&sent);
   assert(encode_resend_request_message(&sent, wire, 0) == 8);
+  lies_resend_request_message(&sent, wire, 0);
   assert(decode_resend_request_message(&got, wire, 0) == 8);
   equal_resend_request_message(&got, &sent);
 
@@ -450,6 +611,12 @@ static size_t decode_gap_fill_message(GapFillMessage *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Gap Fill Message lies on the wire at its own offset */
+static void lies_gap_fill_message(const GapFillMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->new_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->gap_fill_padding[i]); }
+}
+
 /* what was read of Gap Fill Message is what was written, byte for byte */
 static void equal_gap_fill_message(const GapFillMessage *read, const GapFillMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->new_sequence_number[i] == written->new_sequence_number[i]); }
@@ -465,6 +632,7 @@ static void check_gap_fill_message(void) {
 
   any_gap_fill_message(&sent);
   assert(encode_gap_fill_message(&sent, wire, 0) == 8);
+  lies_gap_fill_message(&sent, wire, 0);
   assert(decode_gap_fill_message(&got, wire, 0) == 8);
   equal_gap_fill_message(&got, &sent);
 
@@ -508,6 +676,13 @@ static size_t decode_reject_message(RejectMessage *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Reject Message lies on the wire at its own offset */
+static void lies_reject_message(const RejectMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->ref_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->reject_reason[i]); }
+  for (size_t i = 0; i < 64; i++) { assert(wire[at + 8 + i] == record->details[i]); }
+}
+
 /* what was read of Reject Message is what was written, byte for byte */
 static void equal_reject_message(const RejectMessage *read, const RejectMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->ref_sequence_number[i] == written->ref_sequence_number[i]); }
@@ -524,6 +699,7 @@ static void check_reject_message(void) {
 
   any_reject_message(&sent);
   assert(encode_reject_message(&sent, wire, 0) == 72);
+  lies_reject_message(&sent, wire, 0);
   assert(decode_reject_message(&got, wire, 0) == 72);
   equal_reject_message(&got, &sent);
 
@@ -537,6 +713,7 @@ static void check_reject_message(void) {
 
 /* every record of the protocol, each on its own buffers */
 static void checks(void) {
+  check_message_header();
   check_logon_message();
   check_logon_conf_message();
   check_logout_message();

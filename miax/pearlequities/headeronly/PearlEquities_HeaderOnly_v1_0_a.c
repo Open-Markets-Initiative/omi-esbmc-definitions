@@ -2,11 +2,12 @@
 /*
  * Miami International Holdings Headers Only
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_esesm_packet_header(EsesmPacketHeader *record, const uint8_
   return at;
 }
 
+/* every field of Esesm Packet Header lies on the wire at its own offset */
+static void lies_esesm_packet_header(const EsesmPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->esesm_packet_length[i]); }
+  assert(wire[at + 2] == record->esesm_packet_type);
+}
+
 /* what was read of Esesm Packet Header is what was written, byte for byte */
 static void equal_esesm_packet_header(const EsesmPacketHeader *read, const EsesmPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->esesm_packet_length[i] == written->esesm_packet_length[i]); }
@@ -107,6 +114,7 @@ static void check_esesm_packet_header(void) {
 
   any_esesm_packet_header(&sent);
   assert(encode_esesm_packet_header(&sent, wire, 0) == 3);
+  lies_esesm_packet_header(&sent, wire, 0);
   assert(decode_esesm_packet_header(&got, wire, 0) == 3);
   equal_esesm_packet_header(&got, &sent);
 
@@ -142,6 +150,11 @@ static size_t decode_synchronization_complete(SynchronizationComplete *record, c
   return at;
 }
 
+/* every field of Synchronization Complete lies on the wire at its own offset */
+static void lies_synchronization_complete(const SynchronizationComplete *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->matching_engine_id);
+}
+
 /* what was read of Synchronization Complete is what was written, byte for byte */
 static void equal_synchronization_complete(const SynchronizationComplete *read, const SynchronizationComplete *written) {
   assert(read->matching_engine_id == written->matching_engine_id);
@@ -156,6 +169,7 @@ static void check_synchronization_complete(void) {
 
   any_synchronization_complete(&sent);
   assert(encode_synchronization_complete(&sent, wire, 0) == 1);
+  lies_synchronization_complete(&sent, wire, 0);
   assert(decode_synchronization_complete(&got, wire, 0) == 1);
   equal_synchronization_complete(&got, &sent);
 
@@ -195,6 +209,12 @@ static size_t decode_retransmission_request(RetransmissionRequest *record, const
   return at;
 }
 
+/* every field of Retransmission Request lies on the wire at its own offset */
+static void lies_retransmission_request(const RetransmissionRequest *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->start_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->end_sequence_number[i]); }
+}
+
 /* what was read of Retransmission Request is what was written, byte for byte */
 static void equal_retransmission_request(const RetransmissionRequest *read, const RetransmissionRequest *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->start_sequence_number[i] == written->start_sequence_number[i]); }
@@ -210,6 +230,7 @@ static void check_retransmission_request(void) {
 
   any_retransmission_request(&sent);
   assert(encode_retransmission_request(&sent, wire, 0) == 16);
+  lies_retransmission_request(&sent, wire, 0);
   assert(decode_retransmission_request(&got, wire, 0) == 16);
   equal_retransmission_request(&got, &sent);
 
@@ -249,6 +270,12 @@ static size_t decode_trading_session_update(TradingSessionUpdate *record, const 
   return at;
 }
 
+/* every field of Trading Session Update lies on the wire at its own offset */
+static void lies_trading_session_update(const TradingSessionUpdate *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->matching_engine_id);
+  assert(wire[at + 1] == record->trading_session_id);
+}
+
 /* what was read of Trading Session Update is what was written, byte for byte */
 static void equal_trading_session_update(const TradingSessionUpdate *read, const TradingSessionUpdate *written) {
   assert(read->matching_engine_id == written->matching_engine_id);
@@ -264,6 +291,7 @@ static void check_trading_session_update(void) {
 
   any_trading_session_update(&sent);
   assert(encode_trading_session_update(&sent, wire, 0) == 2);
+  lies_trading_session_update(&sent, wire, 0);
   assert(decode_trading_session_update(&got, wire, 0) == 2);
   equal_trading_session_update(&got, &sent);
 

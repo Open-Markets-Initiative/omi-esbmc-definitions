@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Mtbt Order Book Snapshot Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -104,6 +105,15 @@ static size_t decode_snapshot_header(SnapshotHeader *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Snapshot Header lies on the wire at its own offset */
+static void lies_snapshot_header(const SnapshotHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->trans_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->number_of_records[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 10 + i] == record->last_sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->stream_id[i]); }
+}
+
 /* what was read of Snapshot Header is what was written, byte for byte */
 static void equal_snapshot_header(const SnapshotHeader *read, const SnapshotHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->trans_code[i] == written->trans_code[i]); }
@@ -122,6 +132,7 @@ static void check_snapshot_header(void) {
 
   any_snapshot_header(&sent);
   assert(encode_snapshot_header(&sent, wire, 0) == 16);
+  lies_snapshot_header(&sent, wire, 0);
   assert(decode_snapshot_header(&got, wire, 0) == 16);
   equal_snapshot_header(&got, &sent);
 

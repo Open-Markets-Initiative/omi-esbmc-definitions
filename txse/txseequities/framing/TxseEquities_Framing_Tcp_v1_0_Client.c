@@ -2,11 +2,12 @@
 /*
  * Texas Stock Exchange
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_rake_message_header(RakeMessageHeader *record, const uint8_
   return at;
 }
 
+/* every field of Rake Message Header lies on the wire at its own offset */
+static void lies_rake_message_header(const RakeMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->packet_type);
+}
+
 /* what was read of Rake Message Header is what was written, byte for byte */
 static void equal_rake_message_header(const RakeMessageHeader *read, const RakeMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -106,6 +113,7 @@ static void check_rake_message_header(void) {
 
   any_rake_message_header(&sent);
   assert(encode_rake_message_header(&sent, wire, 0) == 3);
+  lies_rake_message_header(&sent, wire, 0);
   assert(decode_rake_message_header(&got, wire, 0) == 3);
   equal_rake_message_header(&got, &sent);
 
@@ -153,6 +161,14 @@ static size_t decode_logon_request_packet(LogonRequestPacket *record, const uint
   return at;
 }
 
+/* every field of Logon Request Packet lies on the wire at its own offset */
+static void lies_logon_request_packet(const LogonRequestPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->sender_comp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->token[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of Logon Request Packet is what was written, byte for byte */
 static void equal_logon_request_packet(const LogonRequestPacket *read, const LogonRequestPacket *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session[i] == written->session[i]); }
@@ -170,6 +186,7 @@ static void check_logon_request_packet(void) {
 
   any_logon_request_packet(&sent);
   assert(encode_logon_request_packet(&sent, wire, 0) == 32);
+  lies_logon_request_packet(&sent, wire, 0);
   assert(decode_logon_request_packet(&got, wire, 0) == 32);
   equal_logon_request_packet(&got, &sent);
 

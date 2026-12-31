@@ -2,11 +2,12 @@
 /*
  * CME Group Market Data Platform 3
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,9 +22,9 @@
  * What this definition does not state, and the model does:
  *   - a length prefix framing what follows
  *   - the dispatch that chooses a message by its type
- *   - a field read in bits
  *   - a block whose stated length holds more than its fields
  *   - a run counted by a field
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -94,6 +95,12 @@ static size_t decode_binary_packet_header(BinaryPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Binary Packet Header lies on the wire at its own offset */
+static void lies_binary_packet_header(const BinaryPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->packet_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Binary Packet Header is what was written, byte for byte */
 static void equal_binary_packet_header(const BinaryPacketHeader *read, const BinaryPacketHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->packet_sequence_number[i] == written->packet_sequence_number[i]); }
@@ -109,6 +116,7 @@ static void check_binary_packet_header(void) {
 
   any_binary_packet_header(&sent);
   assert(encode_binary_packet_header(&sent, wire, 0) == 12);
+  lies_binary_packet_header(&sent, wire, 0);
   assert(decode_binary_packet_header(&got, wire, 0) == 12);
   equal_binary_packet_header(&got, &sent);
 
@@ -156,6 +164,14 @@ static size_t decode_simple_binary_header(SimpleBinaryHeader *record, const uint
   return at;
 }
 
+/* every field of Simple Binary Header lies on the wire at its own offset */
+static void lies_simple_binary_header(const SimpleBinaryHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+}
+
 /* what was read of Simple Binary Header is what was written, byte for byte */
 static void equal_simple_binary_header(const SimpleBinaryHeader *read, const SimpleBinaryHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -173,6 +189,7 @@ static void check_simple_binary_header(void) {
 
   any_simple_binary_header(&sent);
   assert(encode_simple_binary_header(&sent, wire, 0) == 8);
+  lies_simple_binary_header(&sent, wire, 0);
   assert(decode_simple_binary_header(&got, wire, 0) == 8);
   equal_simple_binary_header(&got, &sent);
 
@@ -212,6 +229,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_size[i]); }
+  lies_simple_binary_header(&record->simple_binary_header, wire, at + 2);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_size[i] == written->message_size[i]); }
@@ -227,6 +250,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 10);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 10);
   equal_message_header(&got, &sent);
 
@@ -266,6 +290,12 @@ static size_t decode_group_size(GroupSize *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Group Size lies on the wire at its own offset */
+static void lies_group_size(const GroupSize *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  assert(wire[at + 2] == record->num_in_group);
+}
+
 /* what was read of Group Size is what was written, byte for byte */
 static void equal_group_size(const GroupSize *read, const GroupSize *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -281,6 +311,7 @@ static void check_group_size(void) {
 
   any_group_size(&sent);
   assert(encode_group_size(&sent, wire, 0) == 3);
+  lies_group_size(&sent, wire, 0);
   assert(decode_group_size(&got, wire, 0) == 3);
   equal_group_size(&got, &sent);
 
@@ -316,6 +347,11 @@ static size_t decode_admin_login(AdminLogin *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Admin Login lies on the wire at its own offset */
+static void lies_admin_login(const AdminLogin *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->heart_bt_int);
+}
+
 /* what was read of Admin Login is what was written, byte for byte */
 static void equal_admin_login(const AdminLogin *read, const AdminLogin *written) {
   assert(read->heart_bt_int == written->heart_bt_int);
@@ -330,6 +366,7 @@ static void check_admin_login(void) {
 
   any_admin_login(&sent);
   assert(encode_admin_login(&sent, wire, 0) == 1);
+  lies_admin_login(&sent, wire, 0);
   assert(decode_admin_login(&got, wire, 0) == 1);
   equal_admin_login(&got, &sent);
 
@@ -365,6 +402,11 @@ static size_t decode_admin_logout(AdminLogout *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Admin Logout lies on the wire at its own offset */
+static void lies_admin_logout(const AdminLogout *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 180; i++) { assert(wire[at + 0 + i] == record->text[i]); }
+}
+
 /* what was read of Admin Logout is what was written, byte for byte */
 static void equal_admin_logout(const AdminLogout *read, const AdminLogout *written) {
   for (size_t i = 0; i < 180; i++) { assert(read->text[i] == written->text[i]); }
@@ -379,6 +421,7 @@ static void check_admin_logout(void) {
 
   any_admin_logout(&sent);
   assert(encode_admin_logout(&sent, wire, 0) == 180);
+  lies_admin_logout(&sent, wire, 0);
   assert(decode_admin_logout(&got, wire, 0) == 180);
   equal_admin_logout(&got, &sent);
 
@@ -426,6 +469,14 @@ static size_t decode_maturity_month_year(MaturityMonthYear *record, const uint8_
   return at;
 }
 
+/* every field of Maturity Month Year lies on the wire at its own offset */
+static void lies_maturity_month_year(const MaturityMonthYear *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->year[i]); }
+  assert(wire[at + 2] == record->month);
+  assert(wire[at + 3] == record->day);
+  assert(wire[at + 4] == record->week);
+}
+
 /* what was read of Maturity Month Year is what was written, byte for byte */
 static void equal_maturity_month_year(const MaturityMonthYear *read, const MaturityMonthYear *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->year[i] == written->year[i]); }
@@ -443,6 +494,7 @@ static void check_maturity_month_year(void) {
 
   any_maturity_month_year(&sent);
   assert(encode_maturity_month_year(&sent, wire, 0) == 5);
+  lies_maturity_month_year(&sent, wire, 0);
   assert(decode_maturity_month_year(&got, wire, 0) == 5);
   equal_maturity_month_year(&got, &sent);
 
@@ -450,6 +502,109 @@ static void check_maturity_month_year(void) {
   assert(decode_maturity_month_year(&got, wire, 0) == 5);
   assert(encode_maturity_month_year(&got, again, 0) == 5);
   for (size_t i = 0; i < 5; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Security Status: 30 bytes ----------------------------------------------- */
+
+/* SecurityStatus */
+typedef struct {
+  uint8_t transact_time[8];         /* bytes 0 to 7 */
+  uint8_t security_group[6];        /* bytes 8 to 13 */
+  uint8_t asset[6];                 /* bytes 14 to 19 */
+  uint8_t security_id_optional[4];  /* bytes 20 to 23 */
+  uint8_t trade_date[2];            /* bytes 24 to 25 */
+  uint8_t match_event_indicator;    /* byte 26 */
+  uint8_t security_trading_status;  /* byte 27 */
+  uint8_t halt_reason;              /* byte 28 */
+  uint8_t security_trading_event;   /* byte 29 */
+} SecurityStatus;
+
+/* any Security Status at all: every byte one the checker chooses */
+static void any_security_status(SecurityStatus *record) {
+  for (size_t i = 0; i < 8; i++) { record->transact_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 6; i++) { record->security_group[i] = arbitrary(); }
+  for (size_t i = 0; i < 6; i++) { record->asset[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->security_id_optional[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->trade_date[i] = arbitrary(); }
+  record->match_event_indicator = arbitrary();
+  record->security_trading_status = arbitrary();
+  record->halt_reason = arbitrary();
+  record->security_trading_event = arbitrary();
+}
+
+/* Security Status to the wire: 30 bytes from at, returning where the next byte goes */
+static size_t encode_security_status(const SecurityStatus *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->transact_time[i]; }
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->security_group[i]; }
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->asset[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->security_id_optional[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->trade_date[i]; }
+  wire[at++] = record->match_event_indicator;
+  wire[at++] = record->security_trading_status;
+  wire[at++] = record->halt_reason;
+  wire[at++] = record->security_trading_event;
+
+  return at;
+}
+
+/* Security Status off the wire: 30 bytes from at, returning where the next byte lies */
+static size_t decode_security_status(SecurityStatus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { record->transact_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 6; i++) { record->security_group[i] = wire[at++]; }
+  for (size_t i = 0; i < 6; i++) { record->asset[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->security_id_optional[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->trade_date[i] = wire[at++]; }
+  record->match_event_indicator = wire[at++];
+  record->security_trading_status = wire[at++];
+  record->halt_reason = wire[at++];
+  record->security_trading_event = wire[at++];
+
+  return at;
+}
+
+/* every field of Security Status lies on the wire at its own offset */
+static void lies_security_status(const SecurityStatus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->transact_time[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 8 + i] == record->security_group[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 14 + i] == record->asset[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->security_id_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 24 + i] == record->trade_date[i]); }
+  assert(wire[at + 26] == record->match_event_indicator);
+  assert(wire[at + 27] == record->security_trading_status);
+  assert(wire[at + 28] == record->halt_reason);
+  assert(wire[at + 29] == record->security_trading_event);
+}
+
+/* what was read of Security Status is what was written, byte for byte */
+static void equal_security_status(const SecurityStatus *read, const SecurityStatus *written) {
+  for (size_t i = 0; i < 8; i++) { assert(read->transact_time[i] == written->transact_time[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(read->security_group[i] == written->security_group[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(read->asset[i] == written->asset[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->security_id_optional[i] == written->security_id_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->trade_date[i] == written->trade_date[i]); }
+  assert(read->match_event_indicator == written->match_event_indicator);
+  assert(read->security_trading_status == written->security_trading_status);
+  assert(read->halt_reason == written->halt_reason);
+  assert(read->security_trading_event == written->security_trading_event);
+}
+
+/* Security Status: written and read back, then read and written back */
+static void check_security_status(void) {
+  SecurityStatus sent;
+  SecurityStatus got;
+  uint8_t wire[30];
+  uint8_t again[30];
+
+  any_security_status(&sent);
+  assert(encode_security_status(&sent, wire, 0) == 30);
+  lies_security_status(&sent, wire, 0);
+  assert(decode_security_status(&got, wire, 0) == 30);
+  equal_security_status(&got, &sent);
+
+  for (size_t i = 0; i < 30; i++) { wire[i] = arbitrary(); }
+  assert(decode_security_status(&got, wire, 0) == 30);
+  assert(encode_security_status(&got, again, 0) == 30);
+  for (size_t i = 0; i < 30; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Group Size 8 Byte: 8 bytes ---------------------------------------------- */
@@ -486,6 +641,13 @@ static size_t decode_group_size8_byte(GroupSize8Byte *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Group Size 8 Byte lies on the wire at its own offset */
+static void lies_group_size8_byte(const GroupSize8Byte *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 2 + i] == record->padding_5[i]); }
+  assert(wire[at + 7] == record->num_in_group);
+}
+
 /* what was read of Group Size 8 Byte is what was written, byte for byte */
 static void equal_group_size8_byte(const GroupSize8Byte *read, const GroupSize8Byte *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -502,6 +664,7 @@ static void check_group_size8_byte(void) {
 
   any_group_size8_byte(&sent);
   assert(encode_group_size8_byte(&sent, wire, 0) == 8);
+  lies_group_size8_byte(&sent, wire, 0);
   assert(decode_group_size8_byte(&got, wire, 0) == 8);
   equal_group_size8_byte(&got, &sent);
 
@@ -557,6 +720,16 @@ static size_t decode_negotiate(Negotiate *record, const uint8_t *wire, size_t at
   return at;
 }
 
+/* every field of Negotiate lies on the wire at its own offset */
+static void lies_negotiate(const Negotiate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 0 + i] == record->hmac_signature[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 32 + i] == record->access_key_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 52 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 60 + i] == record->request_timestamp[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 68 + i] == record->session[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 73 + i] == record->firm[i]); }
+}
+
 /* what was read of Negotiate is what was written, byte for byte */
 static void equal_negotiate(const Negotiate *read, const Negotiate *written) {
   for (size_t i = 0; i < 32; i++) { assert(read->hmac_signature[i] == written->hmac_signature[i]); }
@@ -576,6 +749,7 @@ static void check_negotiate(void) {
 
   any_negotiate(&sent);
   assert(encode_negotiate(&sent, wire, 0) == 78);
+  lies_negotiate(&sent, wire, 0);
   assert(decode_negotiate(&got, wire, 0) == 78);
   equal_negotiate(&got, &sent);
 
@@ -627,6 +801,15 @@ static size_t decode_negotiation_reject(NegotiationReject *record, const uint8_t
   return at;
 }
 
+/* every field of Negotiation Reject lies on the wire at its own offset */
+static void lies_negotiation_reject(const NegotiationReject *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 48; i++) { assert(wire[at + 0 + i] == record->reason[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->request_timestamp[i]); }
+  assert(wire[at + 64] == record->error_codes);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 65 + i] == record->padding_5[i]); }
+}
+
 /* what was read of Negotiation Reject is what was written, byte for byte */
 static void equal_negotiation_reject(const NegotiationReject *read, const NegotiationReject *written) {
   for (size_t i = 0; i < 48; i++) { assert(read->reason[i] == written->reason[i]); }
@@ -645,6 +828,7 @@ static void check_negotiation_reject(void) {
 
   any_negotiation_reject(&sent);
   assert(encode_negotiation_reject(&sent, wire, 0) == 70);
+  lies_negotiation_reject(&sent, wire, 0);
   assert(decode_negotiation_reject(&got, wire, 0) == 70);
   equal_negotiation_reject(&got, &sent);
 
@@ -692,6 +876,14 @@ static size_t decode_negotiation_response(NegotiationResponse *record, const uin
   return at;
 }
 
+/* every field of Negotiation Response lies on the wire at its own offset */
+static void lies_negotiation_response(const NegotiationResponse *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->request_timestamp[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->secret_key_secure_id_expiration[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 18 + i] == record->padding_4[i]); }
+}
+
 /* what was read of Negotiation Response is what was written, byte for byte */
 static void equal_negotiation_response(const NegotiationResponse *read, const NegotiationResponse *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->uuid[i] == written->uuid[i]); }
@@ -709,6 +901,7 @@ static void check_negotiation_response(void) {
 
   any_negotiation_response(&sent);
   assert(encode_negotiation_response(&sent, wire, 0) == 22);
+  lies_negotiation_response(&sent, wire, 0);
   assert(decode_negotiation_response(&got, wire, 0) == 22);
   equal_negotiation_response(&got, &sent);
 
@@ -760,6 +953,15 @@ static size_t decode_terminate(Terminate *record, const uint8_t *wire, size_t at
   return at;
 }
 
+/* every field of Terminate lies on the wire at its own offset */
+static void lies_terminate(const Terminate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 48; i++) { assert(wire[at + 0 + i] == record->reason[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->request_timestamp[i]); }
+  assert(wire[at + 64] == record->error_codes);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 65 + i] == record->padding_5[i]); }
+}
+
 /* what was read of Terminate is what was written, byte for byte */
 static void equal_terminate(const Terminate *read, const Terminate *written) {
   for (size_t i = 0; i < 48; i++) { assert(read->reason[i] == written->reason[i]); }
@@ -778,6 +980,7 @@ static void check_terminate(void) {
 
   any_terminate(&sent);
   assert(encode_terminate(&sent, wire, 0) == 70);
+  lies_terminate(&sent, wire, 0);
   assert(decode_terminate(&got, wire, 0) == 70);
   equal_terminate(&got, &sent);
 
@@ -821,6 +1024,13 @@ static size_t decode_request_reject(RequestReject *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Request Reject lies on the wire at its own offset */
+static void lies_request_reject(const RequestReject *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->md_req_id_optional[i]); }
+  assert(wire[at + 4] == record->md_req_rej_reason);
+  for (size_t i = 0; i < 100; i++) { assert(wire[at + 5 + i] == record->session_text[i]); }
+}
+
 /* what was read of Request Reject is what was written, byte for byte */
 static void equal_request_reject(const RequestReject *read, const RequestReject *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->md_req_id_optional[i] == written->md_req_id_optional[i]); }
@@ -837,6 +1047,7 @@ static void check_request_reject(void) {
 
   any_request_reject(&sent);
   assert(encode_request_reject(&sent, wire, 0) == 105);
+  lies_request_reject(&sent, wire, 0);
   assert(decode_request_reject(&got, wire, 0) == 105);
   equal_request_reject(&got, &sent);
 
@@ -857,6 +1068,7 @@ static void checks(void) {
   check_admin_login();
   check_admin_logout();
   check_maturity_month_year();
+  check_security_status();
   check_group_size8_byte();
   check_negotiate();
   check_negotiation_reject();

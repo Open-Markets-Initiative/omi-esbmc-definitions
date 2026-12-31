@@ -8,8 +8,9 @@
 #   ./check.sh --concrete [target]    run them with a C compiler instead
 #
 # Given to esbmc, a definition is checked for every value its records can hold: any record
-# written and read back is that record, any bytes read and written back are those bytes, and
-# nothing is written or read outside its buffer.
+# written and read back is that record, every field lies where the model says it does, any
+# bytes read and written back are those bytes, and nothing is written or read outside its
+# buffer.
 #
 # Run concretely, the same file is compiled with CONCRETE defined and executed: the bytes are
 # drawn from four patterns rather than chosen by the checker. That needs only a C compiler

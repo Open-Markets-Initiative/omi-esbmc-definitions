@@ -2,11 +2,12 @@
 /*
  * Binance Fix Api
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -93,6 +94,12 @@ static size_t decode_simple_open_framing_header(SimpleOpenFramingHeader *record,
   return at;
 }
 
+/* every field of Simple Open Framing Header lies on the wire at its own offset */
+static void lies_simple_open_framing_header(const SimpleOpenFramingHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->encoding_type[i]); }
+}
+
 /* what was read of Simple Open Framing Header is what was written, byte for byte */
 static void equal_simple_open_framing_header(const SimpleOpenFramingHeader *read, const SimpleOpenFramingHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -108,6 +115,7 @@ static void check_simple_open_framing_header(void) {
 
   any_simple_open_framing_header(&sent);
   assert(encode_simple_open_framing_header(&sent, wire, 0) == 6);
+  lies_simple_open_framing_header(&sent, wire, 0);
   assert(decode_simple_open_framing_header(&got, wire, 0) == 6);
   equal_simple_open_framing_header(&got, &sent);
 
@@ -163,6 +171,16 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->seq_num[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -182,6 +200,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 20);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 20);
   equal_message_header(&got, &sent);
 
@@ -221,6 +240,12 @@ static size_t decode_small_group_size16_encoding(SmallGroupSize16Encoding *recor
   return at;
 }
 
+/* every field of Small Group Size 16 Encoding lies on the wire at its own offset */
+static void lies_small_group_size16_encoding(const SmallGroupSize16Encoding *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->block_length_uint_8);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->num_in_group_uint_16[i]); }
+}
+
 /* what was read of Small Group Size 16 Encoding is what was written, byte for byte */
 static void equal_small_group_size16_encoding(const SmallGroupSize16Encoding *read, const SmallGroupSize16Encoding *written) {
   assert(read->block_length_uint_8 == written->block_length_uint_8);
@@ -236,6 +261,7 @@ static void check_small_group_size16_encoding(void) {
 
   any_small_group_size16_encoding(&sent);
   assert(encode_small_group_size16_encoding(&sent, wire, 0) == 3);
+  lies_small_group_size16_encoding(&sent, wire, 0);
   assert(decode_small_group_size16_encoding(&got, wire, 0) == 3);
   equal_small_group_size16_encoding(&got, &sent);
 
@@ -275,6 +301,12 @@ static size_t decode_group_size8_encoding(GroupSize8Encoding *record, const uint
   return at;
 }
 
+/* every field of Group Size 8 Encoding lies on the wire at its own offset */
+static void lies_group_size8_encoding(const GroupSize8Encoding *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length_uint_16[i]); }
+  assert(wire[at + 2] == record->num_in_group_uint_8);
+}
+
 /* what was read of Group Size 8 Encoding is what was written, byte for byte */
 static void equal_group_size8_encoding(const GroupSize8Encoding *read, const GroupSize8Encoding *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length_uint_16[i] == written->block_length_uint_16[i]); }
@@ -290,6 +322,7 @@ static void check_group_size8_encoding(void) {
 
   any_group_size8_encoding(&sent);
   assert(encode_group_size8_encoding(&sent, wire, 0) == 3);
+  lies_group_size8_encoding(&sent, wire, 0);
   assert(decode_group_size8_encoding(&got, wire, 0) == 3);
   equal_group_size8_encoding(&got, &sent);
 
@@ -329,6 +362,12 @@ static size_t decode_small_group_size8_encoding(SmallGroupSize8Encoding *record,
   return at;
 }
 
+/* every field of Small Group Size 8 Encoding lies on the wire at its own offset */
+static void lies_small_group_size8_encoding(const SmallGroupSize8Encoding *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->block_length_uint_8);
+  assert(wire[at + 1] == record->num_in_group_uint_8);
+}
+
 /* what was read of Small Group Size 8 Encoding is what was written, byte for byte */
 static void equal_small_group_size8_encoding(const SmallGroupSize8Encoding *read, const SmallGroupSize8Encoding *written) {
   assert(read->block_length_uint_8 == written->block_length_uint_8);
@@ -344,6 +383,7 @@ static void check_small_group_size8_encoding(void) {
 
   any_small_group_size8_encoding(&sent);
   assert(encode_small_group_size8_encoding(&sent, wire, 0) == 2);
+  lies_small_group_size8_encoding(&sent, wire, 0);
   assert(decode_small_group_size8_encoding(&got, wire, 0) == 2);
   equal_small_group_size8_encoding(&got, &sent);
 
@@ -383,6 +423,12 @@ static size_t decode_group_size16_encoding(GroupSize16Encoding *record, const ui
   return at;
 }
 
+/* every field of Group Size 16 Encoding lies on the wire at its own offset */
+static void lies_group_size16_encoding(const GroupSize16Encoding *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length_uint_16[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->num_in_group_uint_16[i]); }
+}
+
 /* what was read of Group Size 16 Encoding is what was written, byte for byte */
 static void equal_group_size16_encoding(const GroupSize16Encoding *read, const GroupSize16Encoding *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length_uint_16[i] == written->block_length_uint_16[i]); }
@@ -398,6 +444,7 @@ static void check_group_size16_encoding(void) {
 
   any_group_size16_encoding(&sent);
   assert(encode_group_size16_encoding(&sent, wire, 0) == 4);
+  lies_group_size16_encoding(&sent, wire, 0);
   assert(decode_group_size16_encoding(&got, wire, 0) == 4);
   equal_group_size16_encoding(&got, &sent);
 
@@ -437,6 +484,12 @@ static size_t decode_group_size32_encoding(GroupSize32Encoding *record, const ui
   return at;
 }
 
+/* every field of Group Size 32 Encoding lies on the wire at its own offset */
+static void lies_group_size32_encoding(const GroupSize32Encoding *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length_uint_16[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->num_in_group_uint_32[i]); }
+}
+
 /* what was read of Group Size 32 Encoding is what was written, byte for byte */
 static void equal_group_size32_encoding(const GroupSize32Encoding *read, const GroupSize32Encoding *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length_uint_16[i] == written->block_length_uint_16[i]); }
@@ -452,6 +505,7 @@ static void check_group_size32_encoding(void) {
 
   any_group_size32_encoding(&sent);
   assert(encode_group_size32_encoding(&sent, wire, 0) == 6);
+  lies_group_size32_encoding(&sent, wire, 0);
   assert(decode_group_size32_encoding(&got, wire, 0) == 6);
   equal_group_size32_encoding(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Mtbt Order Book Snapshot Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -94,6 +95,13 @@ static size_t decode_order_book_snapshot_recovery_request_message(OrderBookSnaps
   return at;
 }
 
+/* every field of Order Book Snapshot Recovery Request Message lies on the wire at its own offset */
+static void lies_order_book_snapshot_recovery_request_message(const OrderBookSnapshotRecoveryRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->stream_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->start_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->end_sequence_number[i]); }
+}
+
 /* what was read of Order Book Snapshot Recovery Request Message is what was written, byte for byte */
 static void equal_order_book_snapshot_recovery_request_message(const OrderBookSnapshotRecoveryRequestMessage *read, const OrderBookSnapshotRecoveryRequestMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->stream_id[i] == written->stream_id[i]); }
@@ -110,6 +118,7 @@ static void check_order_book_snapshot_recovery_request_message(void) {
 
   any_order_book_snapshot_recovery_request_message(&sent);
   assert(encode_order_book_snapshot_recovery_request_message(&sent, wire, 0) == 10);
+  lies_order_book_snapshot_recovery_request_message(&sent, wire, 0);
   assert(decode_order_book_snapshot_recovery_request_message(&got, wire, 0) == 10);
   equal_order_book_snapshot_recovery_request_message(&got, &sent);
 

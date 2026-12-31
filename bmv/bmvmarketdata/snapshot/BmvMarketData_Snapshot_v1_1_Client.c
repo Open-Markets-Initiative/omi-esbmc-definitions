@@ -2,11 +2,12 @@
 /*
  * Bolsa Mexicana de Valores Bmv Market Data Snapshot
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -90,6 +91,12 @@ static size_t decode_client_message_header(ClientMessageHeader *record, const ui
   return at;
 }
 
+/* every field of Client Message Header lies on the wire at its own offset */
+static void lies_client_message_header(const ClientMessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->client_length);
+  assert(wire[at + 1] == record->client_message_type);
+}
+
 /* what was read of Client Message Header is what was written, byte for byte */
 static void equal_client_message_header(const ClientMessageHeader *read, const ClientMessageHeader *written) {
   assert(read->client_length == written->client_length);
@@ -105,6 +112,7 @@ static void check_client_message_header(void) {
 
   any_client_message_header(&sent);
   assert(encode_client_message_header(&sent, wire, 0) == 2);
+  lies_client_message_header(&sent, wire, 0);
   assert(decode_client_message_header(&got, wire, 0) == 2);
   equal_client_message_header(&got, &sent);
 
@@ -148,6 +156,13 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_data_group);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->user[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 7 + i] == record->password[i]); }
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   assert(read->market_data_group == written->market_data_group);
@@ -164,6 +179,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 17);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 17);
   equal_login_message(&got, &sent);
 
@@ -207,6 +223,13 @@ static size_t decode_replay_request_message(ReplayRequestMessage *record, const 
   return at;
 }
 
+/* every field of Replay Request Message lies on the wire at its own offset */
+static void lies_replay_request_message(const ReplayRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_data_group);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->first_message[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->quantity[i]); }
+}
+
 /* what was read of Replay Request Message is what was written, byte for byte */
 static void equal_replay_request_message(const ReplayRequestMessage *read, const ReplayRequestMessage *written) {
   assert(read->market_data_group == written->market_data_group);
@@ -223,6 +246,7 @@ static void check_replay_request_message(void) {
 
   any_replay_request_message(&sent);
   assert(encode_replay_request_message(&sent, wire, 0) == 7);
+  lies_replay_request_message(&sent, wire, 0);
   assert(decode_replay_request_message(&got, wire, 0) == 7);
   equal_replay_request_message(&got, &sent);
 
@@ -266,6 +290,13 @@ static size_t decode_snapshot_request_message(SnapshotRequestMessage *record, co
   return at;
 }
 
+/* every field of Snapshot Request Message lies on the wire at its own offset */
+static void lies_snapshot_request_message(const SnapshotRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_data_group);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->instrument_id[i]); }
+  assert(wire[at + 5] == record->snapshot_type);
+}
+
 /* what was read of Snapshot Request Message is what was written, byte for byte */
 static void equal_snapshot_request_message(const SnapshotRequestMessage *read, const SnapshotRequestMessage *written) {
   assert(read->market_data_group == written->market_data_group);
@@ -282,6 +313,7 @@ static void check_snapshot_request_message(void) {
 
   any_snapshot_request_message(&sent);
   assert(encode_snapshot_request_message(&sent, wire, 0) == 6);
+  lies_snapshot_request_message(&sent, wire, 0);
   assert(decode_snapshot_request_message(&got, wire, 0) == 6);
   equal_snapshot_request_message(&got, &sent);
 
@@ -325,6 +357,13 @@ static size_t decode_snapshot_indices_request_message(SnapshotIndicesRequestMess
   return at;
 }
 
+/* every field of Snapshot Indices Request Message lies on the wire at its own offset */
+static void lies_snapshot_indices_request_message(const SnapshotIndicesRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_data_group);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->component[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 3 + i] == record->recovery_hour[i]); }
+}
+
 /* what was read of Snapshot Indices Request Message is what was written, byte for byte */
 static void equal_snapshot_indices_request_message(const SnapshotIndicesRequestMessage *read, const SnapshotIndicesRequestMessage *written) {
   assert(read->market_data_group == written->market_data_group);
@@ -341,6 +380,7 @@ static void check_snapshot_indices_request_message(void) {
 
   any_snapshot_indices_request_message(&sent);
   assert(encode_snapshot_indices_request_message(&sent, wire, 0) == 11);
+  lies_snapshot_indices_request_message(&sent, wire, 0);
   assert(decode_snapshot_indices_request_message(&got, wire, 0) == 11);
   equal_snapshot_indices_request_message(&got, &sent);
 
@@ -388,6 +428,14 @@ static size_t decode_snapshot_consolidated_feed_request_message(SnapshotConsolid
   return at;
 }
 
+/* every field of Snapshot Consolidated Feed Request Message lies on the wire at its own offset */
+static void lies_snapshot_consolidated_feed_request_message(const SnapshotConsolidatedFeedRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_data_group);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->instrument_id[i]); }
+  assert(wire[at + 5] == record->snapshot_type);
+  assert(wire[at + 6] == record->origin);
+}
+
 /* what was read of Snapshot Consolidated Feed Request Message is what was written, byte for byte */
 static void equal_snapshot_consolidated_feed_request_message(const SnapshotConsolidatedFeedRequestMessage *read, const SnapshotConsolidatedFeedRequestMessage *written) {
   assert(read->market_data_group == written->market_data_group);
@@ -405,6 +453,7 @@ static void check_snapshot_consolidated_feed_request_message(void) {
 
   any_snapshot_consolidated_feed_request_message(&sent);
   assert(encode_snapshot_consolidated_feed_request_message(&sent, wire, 0) == 7);
+  lies_snapshot_consolidated_feed_request_message(&sent, wire, 0);
   assert(decode_snapshot_consolidated_feed_request_message(&got, wire, 0) == 7);
   equal_snapshot_consolidated_feed_request_message(&got, &sent);
 

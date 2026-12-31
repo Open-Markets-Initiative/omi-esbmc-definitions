@@ -2,11 +2,12 @@
 /*
  * Investors Exchange IexTp Gap Fill
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -123,6 +124,20 @@ static size_t decode_iextp_header(IextpHeader *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Iextp Header lies on the wire at its own offset */
+static void lies_iextp_header(const IextpHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->version);
+  assert(wire[at + 1] == record->reserved);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_protocol_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->channel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->payload_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->message_count[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->stream_offset[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->first_message_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->send_time[i]); }
+}
+
 /* what was read of Iextp Header is what was written, byte for byte */
 static void equal_iextp_header(const IextpHeader *read, const IextpHeader *written) {
   assert(read->version == written->version);
@@ -146,6 +161,7 @@ static void check_iextp_header(void) {
 
   any_iextp_header(&sent);
   assert(encode_iextp_header(&sent, wire, 0) == 40);
+  lies_iextp_header(&sent, wire, 0);
   assert(decode_iextp_header(&got, wire, 0) == 40);
   equal_iextp_header(&got, &sent);
 
@@ -185,6 +201,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -200,6 +222,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 3);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 3);
   equal_message_header(&got, &sent);
 

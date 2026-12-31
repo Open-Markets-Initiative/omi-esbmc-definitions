@@ -2,11 +2,12 @@
 /*
  * The Members Exchange Common Header
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_common_header(CommonHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Common Header lies on the wire at its own offset */
+static void lies_common_header(const CommonHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->message_length[i]); }
+}
+
 /* what was read of Common Header is what was written, byte for byte */
 static void equal_common_header(const CommonHeader *read, const CommonHeader *written) {
   assert(read->message_type == written->message_type);
@@ -106,6 +113,7 @@ static void check_common_header(void) {
 
   any_common_header(&sent);
   assert(encode_common_header(&sent, wire, 0) == 3);
+  lies_common_header(&sent, wire, 0);
   assert(decode_common_header(&got, wire, 0) == 3);
   equal_common_header(&got, &sent);
 
@@ -149,6 +157,13 @@ static size_t decode_replay_request_message(ReplayRequestMessage *record, const 
   return at;
 }
 
+/* every field of Replay Request Message lies on the wire at its own offset */
+static void lies_replay_request_message(const ReplayRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->count[i]); }
+}
+
 /* what was read of Replay Request Message is what was written, byte for byte */
 static void equal_replay_request_message(const ReplayRequestMessage *read, const ReplayRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -165,6 +180,7 @@ static void check_replay_request_message(void) {
 
   any_replay_request_message(&sent);
   assert(encode_replay_request_message(&sent, wire, 0) == 20);
+  lies_replay_request_message(&sent, wire, 0);
   assert(decode_replay_request_message(&got, wire, 0) == 20);
   equal_replay_request_message(&got, &sent);
 
@@ -200,6 +216,11 @@ static size_t decode_replay_all_request_message(ReplayAllRequestMessage *record,
   return at;
 }
 
+/* every field of Replay All Request Message lies on the wire at its own offset */
+static void lies_replay_all_request_message(const ReplayAllRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+}
+
 /* what was read of Replay All Request Message is what was written, byte for byte */
 static void equal_replay_all_request_message(const ReplayAllRequestMessage *read, const ReplayAllRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -214,6 +235,7 @@ static void check_replay_all_request_message(void) {
 
   any_replay_all_request_message(&sent);
   assert(encode_replay_all_request_message(&sent, wire, 0) == 8);
+  lies_replay_all_request_message(&sent, wire, 0);
   assert(decode_replay_all_request_message(&got, wire, 0) == 8);
   equal_replay_all_request_message(&got, &sent);
 
@@ -253,6 +275,12 @@ static size_t decode_stream_request_message(StreamRequestMessage *record, const 
   return at;
 }
 
+/* every field of Stream Request Message lies on the wire at its own offset */
+static void lies_stream_request_message(const StreamRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of Stream Request Message is what was written, byte for byte */
 static void equal_stream_request_message(const StreamRequestMessage *read, const StreamRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -268,6 +296,7 @@ static void check_stream_request_message(void) {
 
   any_stream_request_message(&sent);
   assert(encode_stream_request_message(&sent, wire, 0) == 16);
+  lies_stream_request_message(&sent, wire, 0);
   assert(decode_stream_request_message(&got, wire, 0) == 16);
   equal_stream_request_message(&got, &sent);
 

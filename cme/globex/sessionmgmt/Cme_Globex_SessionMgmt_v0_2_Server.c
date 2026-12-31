@@ -2,11 +2,12 @@
 /*
  * CME Group Session Management
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -97,6 +98,13 @@ static size_t decode_server_technical_header(ServerTechnicalHeader *record, cons
   return at;
 }
 
+/* every field of Server Technical Header lies on the wire at its own offset */
+static void lies_server_technical_header(const ServerTechnicalHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->encoding_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->message_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 6 + i] == record->sending_time[i]); }
+}
+
 /* what was read of Server Technical Header is what was written, byte for byte */
 static void equal_server_technical_header(const ServerTechnicalHeader *read, const ServerTechnicalHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->encoding_type[i] == written->encoding_type[i]); }
@@ -113,6 +121,7 @@ static void check_server_technical_header(void) {
 
   any_server_technical_header(&sent);
   assert(encode_server_technical_header(&sent, wire, 0) == 14);
+  lies_server_technical_header(&sent, wire, 0);
   assert(decode_server_technical_header(&got, wire, 0) == 14);
   equal_server_technical_header(&got, &sent);
 
@@ -160,6 +169,14 @@ static size_t decode_simple_binary_header(SimpleBinaryHeader *record, const uint
   return at;
 }
 
+/* every field of Simple Binary Header lies on the wire at its own offset */
+static void lies_simple_binary_header(const SimpleBinaryHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->template_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->schema_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->version[i]); }
+}
+
 /* what was read of Simple Binary Header is what was written, byte for byte */
 static void equal_simple_binary_header(const SimpleBinaryHeader *read, const SimpleBinaryHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -177,6 +194,7 @@ static void check_simple_binary_header(void) {
 
   any_simple_binary_header(&sent);
   assert(encode_simple_binary_header(&sent, wire, 0) == 8);
+  lies_simple_binary_header(&sent, wire, 0);
   assert(decode_simple_binary_header(&got, wire, 0) == 8);
   equal_simple_binary_header(&got, &sent);
 
@@ -216,6 +234,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_size[i]); }
+  lies_simple_binary_header(&record->simple_binary_header, wire, at + 2);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_size[i] == written->message_size[i]); }
@@ -231,6 +255,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 10);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 10);
   equal_message_header(&got, &sent);
 
@@ -282,6 +307,15 @@ static size_t decode_negotiation_reject(NegotiationReject *record, const uint8_t
   return at;
 }
 
+/* every field of Negotiation Reject lies on the wire at its own offset */
+static void lies_negotiation_reject(const NegotiationReject *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 48; i++) { assert(wire[at + 0 + i] == record->reason[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->request_timestamp[i]); }
+  assert(wire[at + 64] == record->error_codes);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 65 + i] == record->padding_5[i]); }
+}
+
 /* what was read of Negotiation Reject is what was written, byte for byte */
 static void equal_negotiation_reject(const NegotiationReject *read, const NegotiationReject *written) {
   for (size_t i = 0; i < 48; i++) { assert(read->reason[i] == written->reason[i]); }
@@ -300,6 +334,7 @@ static void check_negotiation_reject(void) {
 
   any_negotiation_reject(&sent);
   assert(encode_negotiation_reject(&sent, wire, 0) == 70);
+  lies_negotiation_reject(&sent, wire, 0);
   assert(decode_negotiation_reject(&got, wire, 0) == 70);
   equal_negotiation_reject(&got, &sent);
 
@@ -347,6 +382,14 @@ static size_t decode_negotiation_response(NegotiationResponse *record, const uin
   return at;
 }
 
+/* every field of Negotiation Response lies on the wire at its own offset */
+static void lies_negotiation_response(const NegotiationResponse *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->request_timestamp[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->secret_key_secure_id_expiration[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 18 + i] == record->padding_4[i]); }
+}
+
 /* what was read of Negotiation Response is what was written, byte for byte */
 static void equal_negotiation_response(const NegotiationResponse *read, const NegotiationResponse *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->uuid[i] == written->uuid[i]); }
@@ -364,6 +407,7 @@ static void check_negotiation_response(void) {
 
   any_negotiation_response(&sent);
   assert(encode_negotiation_response(&sent, wire, 0) == 22);
+  lies_negotiation_response(&sent, wire, 0);
   assert(decode_negotiation_response(&got, wire, 0) == 22);
   equal_negotiation_response(&got, &sent);
 
@@ -415,6 +459,15 @@ static size_t decode_terminate(Terminate *record, const uint8_t *wire, size_t at
   return at;
 }
 
+/* every field of Terminate lies on the wire at its own offset */
+static void lies_terminate(const Terminate *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 48; i++) { assert(wire[at + 0 + i] == record->reason[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->uuid[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->request_timestamp[i]); }
+  assert(wire[at + 64] == record->error_codes);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 65 + i] == record->padding_5[i]); }
+}
+
 /* what was read of Terminate is what was written, byte for byte */
 static void equal_terminate(const Terminate *read, const Terminate *written) {
   for (size_t i = 0; i < 48; i++) { assert(read->reason[i] == written->reason[i]); }
@@ -433,6 +486,7 @@ static void check_terminate(void) {
 
   any_terminate(&sent);
   assert(encode_terminate(&sent, wire, 0) == 70);
+  lies_terminate(&sent, wire, 0);
   assert(decode_terminate(&got, wire, 0) == 70);
   equal_terminate(&got, &sent);
 
@@ -472,6 +526,12 @@ static size_t decode_group_size(GroupSize *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Group Size lies on the wire at its own offset */
+static void lies_group_size(const GroupSize *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  assert(wire[at + 2] == record->num_in_group);
+}
+
 /* what was read of Group Size is what was written, byte for byte */
 static void equal_group_size(const GroupSize *read, const GroupSize *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -487,6 +547,7 @@ static void check_group_size(void) {
 
   any_group_size(&sent);
   assert(encode_group_size(&sent, wire, 0) == 3);
+  lies_group_size(&sent, wire, 0);
   assert(decode_group_size(&got, wire, 0) == 3);
   equal_group_size(&got, &sent);
 
@@ -530,6 +591,13 @@ static size_t decode_request_reject(RequestReject *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Request Reject lies on the wire at its own offset */
+static void lies_request_reject(const RequestReject *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->md_req_id_optional[i]); }
+  assert(wire[at + 4] == record->md_req_rej_reason);
+  for (size_t i = 0; i < 100; i++) { assert(wire[at + 5 + i] == record->session_text[i]); }
+}
+
 /* what was read of Request Reject is what was written, byte for byte */
 static void equal_request_reject(const RequestReject *read, const RequestReject *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->md_req_id_optional[i] == written->md_req_id_optional[i]); }
@@ -546,6 +614,7 @@ static void check_request_reject(void) {
 
   any_request_reject(&sent);
   assert(encode_request_reject(&sent, wire, 0) == 105);
+  lies_request_reject(&sent, wire, 0);
   assert(decode_request_reject(&got, wire, 0) == 105);
   equal_request_reject(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Mtbt Tick Data Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -96,6 +97,13 @@ static size_t decode_stream_header(StreamHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Stream Header lies on the wire at its own offset */
+static void lies_stream_header(const StreamHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->stream_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Stream Header is what was written, byte for byte */
 static void equal_stream_header(const StreamHeader *read, const StreamHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -112,6 +120,7 @@ static void check_stream_header(void) {
 
   any_stream_header(&sent);
   assert(encode_stream_header(&sent, wire, 0) == 8);
+  lies_stream_header(&sent, wire, 0);
   assert(decode_stream_header(&got, wire, 0) == 8);
   equal_stream_header(&got, &sent);
 
@@ -159,6 +168,14 @@ static size_t decode_market_status_message(MarketStatusMessage *record, const ui
   return at;
 }
 
+/* every field of Market Status Message lies on the wire at its own offset */
+static void lies_market_status_message(const MarketStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 8 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->status[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->session_indc[i]); }
+}
+
 /* what was read of Market Status Message is what was written, byte for byte */
 static void equal_market_status_message(const MarketStatusMessage *read, const MarketStatusMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -176,6 +193,7 @@ static void check_market_status_message(void) {
 
   any_market_status_message(&sent);
   assert(encode_market_status_message(&sent, wire, 0) == 18);
+  lies_market_status_message(&sent, wire, 0);
   assert(decode_market_status_message(&got, wire, 0) == 18);
   equal_market_status_message(&got, &sent);
 
@@ -227,6 +245,15 @@ static size_t decode_indicative_price_and_quantity_message(IndicativePriceAndQua
   return at;
 }
 
+/* every field of Indicative Price And Quantity Message lies on the wire at its own offset */
+static void lies_indicative_price_and_quantity_message(const IndicativePriceAndQuantityMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->timestamp[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->token[i]); }
+  assert(wire[at + 12] == record->identifier);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->indicative_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 17 + i] == record->indicative_quantity[i]); }
+}
+
 /* what was read of Indicative Price And Quantity Message is what was written, byte for byte */
 static void equal_indicative_price_and_quantity_message(const IndicativePriceAndQuantityMessage *read, const IndicativePriceAndQuantityMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->timestamp[i] == written->timestamp[i]); }
@@ -245,6 +272,7 @@ static void check_indicative_price_and_quantity_message(void) {
 
   any_indicative_price_and_quantity_message(&sent);
   assert(encode_indicative_price_and_quantity_message(&sent, wire, 0) == 21);
+  lies_indicative_price_and_quantity_message(&sent, wire, 0);
   assert(decode_indicative_price_and_quantity_message(&got, wire, 0) == 21);
   equal_indicative_price_and_quantity_message(&got, &sent);
 
@@ -280,6 +308,11 @@ static size_t decode_heartbeat_message(HeartbeatMessage *record, const uint8_t *
   return at;
 }
 
+/* every field of Heartbeat Message lies on the wire at its own offset */
+static void lies_heartbeat_message(const HeartbeatMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->last_sequence_no[i]); }
+}
+
 /* what was read of Heartbeat Message is what was written, byte for byte */
 static void equal_heartbeat_message(const HeartbeatMessage *read, const HeartbeatMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->last_sequence_no[i] == written->last_sequence_no[i]); }
@@ -294,6 +327,7 @@ static void check_heartbeat_message(void) {
 
   any_heartbeat_message(&sent);
   assert(encode_heartbeat_message(&sent, wire, 0) == 4);
+  lies_heartbeat_message(&sent, wire, 0);
   assert(decode_heartbeat_message(&got, wire, 0) == 4);
   equal_heartbeat_message(&got, &sent);
 
@@ -329,6 +363,11 @@ static size_t decode_tick_data_recovery_response_message(TickDataRecoveryRespons
   return at;
 }
 
+/* every field of Tick Data Recovery Response Message lies on the wire at its own offset */
+static void lies_tick_data_recovery_response_message(const TickDataRecoveryResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->request_status);
+}
+
 /* what was read of Tick Data Recovery Response Message is what was written, byte for byte */
 static void equal_tick_data_recovery_response_message(const TickDataRecoveryResponseMessage *read, const TickDataRecoveryResponseMessage *written) {
   assert(read->request_status == written->request_status);
@@ -343,6 +382,7 @@ static void check_tick_data_recovery_response_message(void) {
 
   any_tick_data_recovery_response_message(&sent);
   assert(encode_tick_data_recovery_response_message(&sent, wire, 0) == 1);
+  lies_tick_data_recovery_response_message(&sent, wire, 0);
   assert(decode_tick_data_recovery_response_message(&got, wire, 0) == 1);
   equal_tick_data_recovery_response_message(&got, &sent);
 

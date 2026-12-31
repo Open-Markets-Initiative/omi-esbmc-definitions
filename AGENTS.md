@@ -4,7 +4,7 @@
 
 Source generated C definitions of common binary exchange protocols for the esbmc model checker, held as `<organization>/<division>/<protocol>/<Name>.c`: one per protocol framing, a struct per record, an encoder, a decoder, and a check that the two agree. Each definition is self contained, so esbmc reads one without reading any other. `check.sh` and `Makefile` are what a check runs.
 
-For every organization and protocol published here: [ReadMe](ReadMe.md "Omi Esbmc Definitions ReadMe")
+For every organization and protocol published here: [ReadMe](README.md "Omi Esbmc Definitions ReadMe")
 
 ## Helping Users
 
@@ -26,6 +26,7 @@ Each definition is tried in a directory of its own and several are tried at once
 For each record, and for every value its bytes can take, a check claims:
 
 - any record written to the wire and read back is that record, byte for byte, taking exactly the record's width each way;
+- every field written lies on the wire at the offset the model gives it;
 - any bytes read off the wire and written back are those bytes;
 - no write or read leaves the buffer it is made on, which is exactly the record's width.
 

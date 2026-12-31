@@ -2,11 +2,12 @@
 /*
  * Japan Exchange Group Rewind
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,13 @@ static size_t decode_rewind_request_packet(RewindRequestPacket *record, const ui
   return at;
 }
 
+/* every field of Rewind Request Packet lies on the wire at its own offset */
+static void lies_rewind_request_packet(const RewindRequestPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->session[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->requested_message_count[i]); }
+}
+
 /* what was read of Rewind Request Packet is what was written, byte for byte */
 static void equal_rewind_request_packet(const RewindRequestPacket *read, const RewindRequestPacket *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->session[i] == written->session[i]); }
@@ -107,6 +115,7 @@ static void check_rewind_request_packet(void) {
 
   any_rewind_request_packet(&sent);
   assert(encode_rewind_request_packet(&sent, wire, 0) == 20);
+  lies_rewind_request_packet(&sent, wire, 0);
   assert(decode_rewind_request_packet(&got, wire, 0) == 20);
   equal_rewind_request_packet(&got, &sent);
 

@@ -2,11 +2,12 @@
 /*
  * National Association of Securities Dealers Automated Quotations (Nasdaq) Output
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -97,6 +98,13 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->session[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->message_count[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->session[i] == written->session[i]); }
@@ -113,6 +121,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 20);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 20);
   equal_packet_header(&got, &sent);
 
@@ -156,6 +165,13 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->version);
+  assert(wire[at + 3] == record->message_category);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -172,6 +188,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 4);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 4);
   equal_message_header(&got, &sent);
 
@@ -255,6 +272,23 @@ static size_t decode_finra_adf_market_participant_quotation_message(FinraAdfMark
   return at;
 }
 
+/* every field of Finra Adf Market Participant Quotation Message lies on the wire at its own offset */
+static void lies_finra_adf_market_participant_quotation_message(const FinraAdfMarketParticipantQuotationMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 26 + i] == record->timestamp_2[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 34 + i] == record->symbol_long[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 53 + i] == record->bid_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 57 + i] == record->ask_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 65 + i] == record->ask_size[i]); }
+  assert(wire[at + 69] == record->quote_condition);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 70 + i] == record->finra_market_participant[i]); }
+}
+
 /* what was read of Finra Adf Market Participant Quotation Message is what was written, byte for byte */
 static void equal_finra_adf_market_participant_quotation_message(const FinraAdfMarketParticipantQuotationMessage *read, const FinraAdfMarketParticipantQuotationMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -281,6 +315,7 @@ static void check_finra_adf_market_participant_quotation_message(void) {
 
   any_finra_adf_market_participant_quotation_message(&sent);
   assert(encode_finra_adf_market_participant_quotation_message(&sent, wire, 0) == 74);
+  lies_finra_adf_market_participant_quotation_message(&sent, wire, 0);
   assert(decode_finra_adf_market_participant_quotation_message(&got, wire, 0) == 74);
   equal_finra_adf_market_participant_quotation_message(&got, &sent);
 
@@ -352,6 +387,20 @@ static size_t decode_cross_sro_trading_action_message(CrossSroTradingActionMessa
   return at;
 }
 
+/* every field of Cross Sro Trading Action Message lies on the wire at its own offset */
+static void lies_cross_sro_trading_action_message(const CrossSroTradingActionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  assert(wire[at + 37] == record->trading_action_state_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 38 + i] == record->trading_action_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 42 + i] == record->action_time[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 50 + i] == record->reason_for_the_trading_action[i]); }
+}
+
 /* what was read of Cross Sro Trading Action Message is what was written, byte for byte */
 static void equal_cross_sro_trading_action_message(const CrossSroTradingActionMessage *read, const CrossSroTradingActionMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -375,6 +424,7 @@ static void check_cross_sro_trading_action_message(void) {
 
   any_cross_sro_trading_action_message(&sent);
   assert(encode_cross_sro_trading_action_message(&sent, wire, 0) == 56);
+  lies_cross_sro_trading_action_message(&sent, wire, 0);
   assert(decode_cross_sro_trading_action_message(&got, wire, 0) == 56);
   equal_cross_sro_trading_action_message(&got, &sent);
 
@@ -442,6 +492,19 @@ static size_t decode_market_center_trading_action_message(MarketCenterTradingAct
   return at;
 }
 
+/* every field of Market Center Trading Action Message lies on the wire at its own offset */
+static void lies_market_center_trading_action_message(const MarketCenterTradingActionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  assert(wire[at + 37] == record->trading_action_state_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 38 + i] == record->action_time[i]); }
+  assert(wire[at + 46] == record->market_center_identifier);
+}
+
 /* what was read of Market Center Trading Action Message is what was written, byte for byte */
 static void equal_market_center_trading_action_message(const MarketCenterTradingActionMessage *read, const MarketCenterTradingActionMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -464,6 +527,7 @@ static void check_market_center_trading_action_message(void) {
 
   any_market_center_trading_action_message(&sent);
   assert(encode_market_center_trading_action_message(&sent, wire, 0) == 47);
+  lies_market_center_trading_action_message(&sent, wire, 0);
   assert(decode_market_center_trading_action_message(&got, wire, 0) == 47);
   equal_market_center_trading_action_message(&got, &sent);
 
@@ -555,6 +619,25 @@ static size_t decode_current_symbol_directory_message(CurrentSymbolDirectoryMess
   return at;
 }
 
+/* every field of Current Symbol Directory Message lies on the wire at its own offset */
+static void lies_current_symbol_directory_message(const CurrentSymbolDirectoryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 37 + i] == record->old_symbol[i]); }
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 48 + i] == record->issue_name[i]); }
+  assert(wire[at + 78] == record->issue_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 79 + i] == record->issue_subtype[i]); }
+  assert(wire[at + 81] == record->market_tier);
+  assert(wire[at + 82] == record->authenticity);
+  assert(wire[at + 83] == record->short_sale_threshold_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 84 + i] == record->round_lot_size[i]); }
+  assert(wire[at + 86] == record->financial_status_indicator);
+}
+
 /* what was read of Current Symbol Directory Message is what was written, byte for byte */
 static void equal_current_symbol_directory_message(const CurrentSymbolDirectoryMessage *read, const CurrentSymbolDirectoryMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -583,6 +666,7 @@ static void check_current_symbol_directory_message(void) {
 
   any_current_symbol_directory_message(&sent);
   assert(encode_current_symbol_directory_message(&sent, wire, 0) == 87);
+  lies_current_symbol_directory_message(&sent, wire, 0);
   assert(decode_current_symbol_directory_message(&got, wire, 0) == 87);
   equal_current_symbol_directory_message(&got, &sent);
 
@@ -706,6 +790,33 @@ static size_t decode_enhanced_symbol_directory_message(EnhancedSymbolDirectoryMe
   return at;
 }
 
+/* every field of Enhanced Symbol Directory Message lies on the wire at its own offset */
+static void lies_enhanced_symbol_directory_message(const EnhancedSymbolDirectoryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 37 + i] == record->old_symbol[i]); }
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 48 + i] == record->issue_name[i]); }
+  assert(wire[at + 78] == record->issue_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 79 + i] == record->issue_subtype[i]); }
+  assert(wire[at + 81] == record->market_tier);
+  assert(wire[at + 82] == record->authenticity);
+  assert(wire[at + 83] == record->short_sale_threshold_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 84 + i] == record->round_lot_size[i]); }
+  assert(wire[at + 86] == record->financial_status_indicator);
+  assert(wire[at + 87] == record->exchange_traded_product_flag);
+  assert(wire[at + 88] == record->new_issue_indicator);
+  assert(wire[at + 89] == record->minimum_price_increment);
+  assert(wire[at + 90] == record->trading_action_state_indicator);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 91 + i] == record->reason_for_halt[i]); }
+  assert(wire[at + 97] == record->reg_sho_action);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 98 + i] == record->consolidated_prior_day_close_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 106 + i] == record->listing_market_official_prior_day_close_price[i]); }
+}
+
 /* what was read of Enhanced Symbol Directory Message is what was written, byte for byte */
 static void equal_enhanced_symbol_directory_message(const EnhancedSymbolDirectoryMessage *read, const EnhancedSymbolDirectoryMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -742,6 +853,7 @@ static void check_enhanced_symbol_directory_message(void) {
 
   any_enhanced_symbol_directory_message(&sent);
   assert(encode_enhanced_symbol_directory_message(&sent, wire, 0) == 114);
+  lies_enhanced_symbol_directory_message(&sent, wire, 0);
   assert(decode_enhanced_symbol_directory_message(&got, wire, 0) == 114);
   equal_enhanced_symbol_directory_message(&got, &sent);
 
@@ -801,6 +913,17 @@ static size_t decode_reg_sho_short_sale_price_test_restricted_indicator_message(
   return at;
 }
 
+/* every field of Reg Sho Short Sale Price Test Restricted Indicator Message lies on the wire at its own offset */
+static void lies_reg_sho_short_sale_price_test_restricted_indicator_message(const RegShoShortSalePriceTestRestrictedIndicatorMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  assert(wire[at + 37] == record->reg_sho_action);
+}
+
 /* what was read of Reg Sho Short Sale Price Test Restricted Indicator Message is what was written, byte for byte */
 static void equal_reg_sho_short_sale_price_test_restricted_indicator_message(const RegShoShortSalePriceTestRestrictedIndicatorMessage *read, const RegShoShortSalePriceTestRestrictedIndicatorMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -821,6 +944,7 @@ static void check_reg_sho_short_sale_price_test_restricted_indicator_message(voi
 
   any_reg_sho_short_sale_price_test_restricted_indicator_message(&sent);
   assert(encode_reg_sho_short_sale_price_test_restricted_indicator_message(&sent, wire, 0) == 38);
+  lies_reg_sho_short_sale_price_test_restricted_indicator_message(&sent, wire, 0);
   assert(decode_reg_sho_short_sale_price_test_restricted_indicator_message(&got, wire, 0) == 38);
   equal_reg_sho_short_sale_price_test_restricted_indicator_message(&got, &sent);
 
@@ -892,6 +1016,20 @@ static size_t decode_limit_up_limit_down_price_band_message(LimitUpLimitDownPric
   return at;
 }
 
+/* every field of Limit Up Limit Down Price Band Message lies on the wire at its own offset */
+static void lies_limit_up_limit_down_price_band_message(const LimitUpLimitDownPriceBandMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  assert(wire[at + 37] == record->luld_price_band_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 38 + i] == record->luld_price_band_effective_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 46 + i] == record->limit_down_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 54 + i] == record->limit_up_price[i]); }
+}
+
 /* what was read of Limit Up Limit Down Price Band Message is what was written, byte for byte */
 static void equal_limit_up_limit_down_price_band_message(const LimitUpLimitDownPriceBandMessage *read, const LimitUpLimitDownPriceBandMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -915,6 +1053,7 @@ static void check_limit_up_limit_down_price_band_message(void) {
 
   any_limit_up_limit_down_price_band_message(&sent);
   assert(encode_limit_up_limit_down_price_band_message(&sent, wire, 0) == 62);
+  lies_limit_up_limit_down_price_band_message(&sent, wire, 0);
   assert(decode_limit_up_limit_down_price_band_message(&got, wire, 0) == 62);
   equal_limit_up_limit_down_price_band_message(&got, &sent);
 
@@ -978,6 +1117,18 @@ static size_t decode_market_wide_circuit_breaker_decline_level_message(MarketWid
   return at;
 }
 
+/* every field of Market Wide Circuit Breaker Decline Level Message lies on the wire at its own offset */
+static void lies_market_wide_circuit_breaker_decline_level_message(const MarketWideCircuitBreakerDeclineLevelMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 26 + i] == record->mwcb_level_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 34 + i] == record->mwcb_level_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 42 + i] == record->mwcb_level_3[i]); }
+}
+
 /* what was read of Market Wide Circuit Breaker Decline Level Message is what was written, byte for byte */
 static void equal_market_wide_circuit_breaker_decline_level_message(const MarketWideCircuitBreakerDeclineLevelMessage *read, const MarketWideCircuitBreakerDeclineLevelMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -999,6 +1150,7 @@ static void check_market_wide_circuit_breaker_decline_level_message(void) {
 
   any_market_wide_circuit_breaker_decline_level_message(&sent);
   assert(encode_market_wide_circuit_breaker_decline_level_message(&sent, wire, 0) == 50);
+  lies_market_wide_circuit_breaker_decline_level_message(&sent, wire, 0);
   assert(decode_market_wide_circuit_breaker_decline_level_message(&got, wire, 0) == 50);
   equal_market_wide_circuit_breaker_decline_level_message(&got, &sent);
 
@@ -1054,6 +1206,16 @@ static size_t decode_market_wide_circuit_breaker_status_message(MarketWideCircui
   return at;
 }
 
+/* every field of Market Wide Circuit Breaker Status Message lies on the wire at its own offset */
+static void lies_market_wide_circuit_breaker_status_message(const MarketWideCircuitBreakerStatusMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  assert(wire[at + 26] == record->mwcb_status_level_indicator);
+}
+
 /* what was read of Market Wide Circuit Breaker Status Message is what was written, byte for byte */
 static void equal_market_wide_circuit_breaker_status_message(const MarketWideCircuitBreakerStatusMessage *read, const MarketWideCircuitBreakerStatusMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1073,6 +1235,7 @@ static void check_market_wide_circuit_breaker_status_message(void) {
 
   any_market_wide_circuit_breaker_status_message(&sent);
   assert(encode_market_wide_circuit_breaker_status_message(&sent, wire, 0) == 27);
+  lies_market_wide_circuit_breaker_status_message(&sent, wire, 0);
   assert(decode_market_wide_circuit_breaker_status_message(&got, wire, 0) == 27);
   equal_market_wide_circuit_breaker_status_message(&got, &sent);
 
@@ -1148,6 +1311,21 @@ static size_t decode_auction_collar_message(AuctionCollarMessage *record, const 
   return at;
 }
 
+/* every field of Auction Collar Message lies on the wire at its own offset */
+static void lies_auction_collar_message(const AuctionCollarMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 26 + i] == record->symbol_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 37 + i] == record->trading_action_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 41 + i] == record->collar_reference_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 49 + i] == record->collar_up_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 57 + i] == record->collar_down_price[i]); }
+  assert(wire[at + 65] == record->collar_extension_indicator);
+}
+
 /* what was read of Auction Collar Message is what was written, byte for byte */
 static void equal_auction_collar_message(const AuctionCollarMessage *read, const AuctionCollarMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1172,6 +1350,7 @@ static void check_auction_collar_message(void) {
 
   any_auction_collar_message(&sent);
   assert(encode_auction_collar_message(&sent, wire, 0) == 66);
+  lies_auction_collar_message(&sent, wire, 0);
   assert(decode_auction_collar_message(&got, wire, 0) == 66);
   equal_auction_collar_message(&got, &sent);
 
@@ -1223,6 +1402,15 @@ static size_t decode_start_of_day_message(StartOfDayMessage *record, const uint8
   return at;
 }
 
+/* every field of Start Of Day Message lies on the wire at its own offset */
+static void lies_start_of_day_message(const StartOfDayMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of Start Of Day Message is what was written, byte for byte */
 static void equal_start_of_day_message(const StartOfDayMessage *read, const StartOfDayMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1241,6 +1429,7 @@ static void check_start_of_day_message(void) {
 
   any_start_of_day_message(&sent);
   assert(encode_start_of_day_message(&sent, wire, 0) == 26);
+  lies_start_of_day_message(&sent, wire, 0);
   assert(decode_start_of_day_message(&got, wire, 0) == 26);
   equal_start_of_day_message(&got, &sent);
 
@@ -1292,6 +1481,15 @@ static size_t decode_end_of_day_message(EndOfDayMessage *record, const uint8_t *
   return at;
 }
 
+/* every field of End Of Day Message lies on the wire at its own offset */
+static void lies_end_of_day_message(const EndOfDayMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of End Of Day Message is what was written, byte for byte */
 static void equal_end_of_day_message(const EndOfDayMessage *read, const EndOfDayMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1310,6 +1508,7 @@ static void check_end_of_day_message(void) {
 
   any_end_of_day_message(&sent);
   assert(encode_end_of_day_message(&sent, wire, 0) == 26);
+  lies_end_of_day_message(&sent, wire, 0);
   assert(decode_end_of_day_message(&got, wire, 0) == 26);
   equal_end_of_day_message(&got, &sent);
 
@@ -1361,6 +1560,15 @@ static size_t decode_market_session_open_message(MarketSessionOpenMessage *recor
   return at;
 }
 
+/* every field of Market Session Open Message lies on the wire at its own offset */
+static void lies_market_session_open_message(const MarketSessionOpenMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of Market Session Open Message is what was written, byte for byte */
 static void equal_market_session_open_message(const MarketSessionOpenMessage *read, const MarketSessionOpenMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1379,6 +1587,7 @@ static void check_market_session_open_message(void) {
 
   any_market_session_open_message(&sent);
   assert(encode_market_session_open_message(&sent, wire, 0) == 26);
+  lies_market_session_open_message(&sent, wire, 0);
   assert(decode_market_session_open_message(&got, wire, 0) == 26);
   equal_market_session_open_message(&got, &sent);
 
@@ -1430,6 +1639,15 @@ static size_t decode_market_session_close_message(MarketSessionCloseMessage *rec
   return at;
 }
 
+/* every field of Market Session Close Message lies on the wire at its own offset */
+static void lies_market_session_close_message(const MarketSessionCloseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of Market Session Close Message is what was written, byte for byte */
 static void equal_market_session_close_message(const MarketSessionCloseMessage *read, const MarketSessionCloseMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1448,6 +1666,7 @@ static void check_market_session_close_message(void) {
 
   any_market_session_close_message(&sent);
   assert(encode_market_session_close_message(&sent, wire, 0) == 26);
+  lies_market_session_close_message(&sent, wire, 0);
   assert(decode_market_session_close_message(&got, wire, 0) == 26);
   equal_market_session_close_message(&got, &sent);
 
@@ -1499,6 +1718,15 @@ static size_t decode_end_of_transmissions_message(EndOfTransmissionsMessage *rec
   return at;
 }
 
+/* every field of End Of Transmissions Message lies on the wire at its own offset */
+static void lies_end_of_transmissions_message(const EndOfTransmissionsMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of End Of Transmissions Message is what was written, byte for byte */
 static void equal_end_of_transmissions_message(const EndOfTransmissionsMessage *read, const EndOfTransmissionsMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1517,6 +1745,7 @@ static void check_end_of_transmissions_message(void) {
 
   any_end_of_transmissions_message(&sent);
   assert(encode_end_of_transmissions_message(&sent, wire, 0) == 26);
+  lies_end_of_transmissions_message(&sent, wire, 0);
   assert(decode_end_of_transmissions_message(&got, wire, 0) == 26);
   equal_end_of_transmissions_message(&got, &sent);
 
@@ -1568,6 +1797,15 @@ static size_t decode_quote_wipe_out_message(QuoteWipeOutMessage *record, const u
   return at;
 }
 
+/* every field of Quote Wipe Out Message lies on the wire at its own offset */
+static void lies_quote_wipe_out_message(const QuoteWipeOutMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->market_center_originator);
+  assert(wire[at + 1] == record->sub_market_center_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 2 + i] == record->sip_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->timestamp_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 18 + i] == record->participant_token[i]); }
+}
+
 /* what was read of Quote Wipe Out Message is what was written, byte for byte */
 static void equal_quote_wipe_out_message(const QuoteWipeOutMessage *read, const QuoteWipeOutMessage *written) {
   assert(read->market_center_originator == written->market_center_originator);
@@ -1586,6 +1824,7 @@ static void check_quote_wipe_out_message(void) {
 
   any_quote_wipe_out_message(&sent);
   assert(encode_quote_wipe_out_message(&sent, wire, 0) == 26);
+  lies_quote_wipe_out_message(&sent, wire, 0);
   assert(decode_quote_wipe_out_message(&got, wire, 0) == 26);
   equal_quote_wipe_out_message(&got, &sent);
 

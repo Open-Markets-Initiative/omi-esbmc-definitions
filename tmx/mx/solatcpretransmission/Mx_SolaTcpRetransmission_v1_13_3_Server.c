@@ -2,11 +2,12 @@
 /*
  * TMX Group Sola Tcp Retransmission
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -93,6 +94,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->message_type[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 10; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -108,6 +115,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 12);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 12);
   equal_message_header(&got, &sent);
 
@@ -147,6 +155,12 @@ static size_t decode_error_message(ErrorMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Error Message lies on the wire at its own offset */
+static void lies_error_message(const ErrorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->error_code[i]); }
+  for (size_t i = 0; i < 80; i++) { assert(wire[at + 4 + i] == record->error_msg[i]); }
+}
+
 /* what was read of Error Message is what was written, byte for byte */
 static void equal_error_message(const ErrorMessage *read, const ErrorMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->error_code[i] == written->error_code[i]); }
@@ -162,6 +176,7 @@ static void check_error_message(void) {
 
   any_error_message(&sent);
   assert(encode_error_message(&sent, wire, 0) == 84);
+  lies_error_message(&sent, wire, 0);
   assert(decode_error_message(&got, wire, 0) == 84);
   equal_error_message(&got, &sent);
 
@@ -200,6 +215,12 @@ static size_t decode_strike_price_negative_whole_pair(StrikePriceNegativeWholePa
   return at;
 }
 
+/* every field of Strike Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_whole_pair(const StrikePriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Whole Pair is what was written, byte for byte */
 static void equal_strike_price_negative_whole_pair(const StrikePriceNegativeWholePair *read, const StrikePriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -215,6 +236,7 @@ static void check_strike_price_negative_whole_pair(void) {
 
   any_strike_price_negative_whole_pair(&sent);
   assert(encode_strike_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_whole_pair(&got, &sent);
 
@@ -253,6 +275,12 @@ static size_t decode_strike_price_negative_ten_pair(StrikePriceNegativeTenPair *
   return at;
 }
 
+/* every field of Strike Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_ten_pair(const StrikePriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Ten Pair is what was written, byte for byte */
 static void equal_strike_price_negative_ten_pair(const StrikePriceNegativeTenPair *read, const StrikePriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -268,6 +296,7 @@ static void check_strike_price_negative_ten_pair(void) {
 
   any_strike_price_negative_ten_pair(&sent);
   assert(encode_strike_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_ten_pair(&got, &sent);
 
@@ -306,6 +335,12 @@ static size_t decode_strike_price_negative_hundred_pair(StrikePriceNegativeHundr
   return at;
 }
 
+/* every field of Strike Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_hundred_pair(const StrikePriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_strike_price_negative_hundred_pair(const StrikePriceNegativeHundredPair *read, const StrikePriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -321,6 +356,7 @@ static void check_strike_price_negative_hundred_pair(void) {
 
   any_strike_price_negative_hundred_pair(&sent);
   assert(encode_strike_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_hundred_pair(&got, &sent);
 
@@ -359,6 +395,12 @@ static size_t decode_strike_price_negative_thousand_pair(StrikePriceNegativeThou
   return at;
 }
 
+/* every field of Strike Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_thousand_pair(const StrikePriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_negative_thousand_pair(const StrikePriceNegativeThousandPair *read, const StrikePriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -374,6 +416,7 @@ static void check_strike_price_negative_thousand_pair(void) {
 
   any_strike_price_negative_thousand_pair(&sent);
   assert(encode_strike_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_thousand_pair(&got, &sent);
 
@@ -412,6 +455,12 @@ static size_t decode_strike_price_negative_ten_thousand_pair(StrikePriceNegative
   return at;
 }
 
+/* every field of Strike Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_ten_thousand_pair(const StrikePriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_negative_ten_thousand_pair(const StrikePriceNegativeTenThousandPair *read, const StrikePriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -427,6 +476,7 @@ static void check_strike_price_negative_ten_thousand_pair(void) {
 
   any_strike_price_negative_ten_thousand_pair(&sent);
   assert(encode_strike_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -465,6 +515,12 @@ static size_t decode_strike_price_negative_hundred_thousand_pair(StrikePriceNega
   return at;
 }
 
+/* every field of Strike Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_hundred_thousand_pair(const StrikePriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_negative_hundred_thousand_pair(const StrikePriceNegativeHundredThousandPair *read, const StrikePriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -480,6 +536,7 @@ static void check_strike_price_negative_hundred_thousand_pair(void) {
 
   any_strike_price_negative_hundred_thousand_pair(&sent);
   assert(encode_strike_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -518,6 +575,12 @@ static size_t decode_strike_price_negative_million_pair(StrikePriceNegativeMilli
   return at;
 }
 
+/* every field of Strike Price Negative Million Pair lies on the wire at its own offset */
+static void lies_strike_price_negative_million_pair(const StrikePriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Negative Million Pair is what was written, byte for byte */
 static void equal_strike_price_negative_million_pair(const StrikePriceNegativeMillionPair *read, const StrikePriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price[i] == written->raw_strike_price[i]); }
@@ -533,6 +596,7 @@ static void check_strike_price_negative_million_pair(void) {
 
   any_strike_price_negative_million_pair(&sent);
   assert(encode_strike_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_strike_price_negative_million_pair(&sent, wire, 0);
   assert(decode_strike_price_negative_million_pair(&got, wire, 0) == 8);
   equal_strike_price_negative_million_pair(&got, &sent);
 
@@ -571,6 +635,12 @@ static size_t decode_strike_price_numeric_pair(StrikePriceNumericPair *record, c
   return at;
 }
 
+/* every field of Strike Price Numeric Pair lies on the wire at its own offset */
+static void lies_strike_price_numeric_pair(const StrikePriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->strike_price[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Numeric Pair is what was written, byte for byte */
 static void equal_strike_price_numeric_pair(const StrikePriceNumericPair *read, const StrikePriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->strike_price[i] == written->strike_price[i]); }
@@ -586,6 +656,7 @@ static void check_strike_price_numeric_pair(void) {
 
   any_strike_price_numeric_pair(&sent);
   assert(encode_strike_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_strike_price_numeric_pair(&sent, wire, 0);
   assert(decode_strike_price_numeric_pair(&got, wire, 0) == 8);
   equal_strike_price_numeric_pair(&got, &sent);
 
@@ -624,6 +695,12 @@ static size_t decode_trade_price_negative_whole_pair(TradePriceNegativeWholePair
   return at;
 }
 
+/* every field of Trade Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_whole_pair(const TradePriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Whole Pair is what was written, byte for byte */
 static void equal_trade_price_negative_whole_pair(const TradePriceNegativeWholePair *read, const TradePriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -639,6 +716,7 @@ static void check_trade_price_negative_whole_pair(void) {
 
   any_trade_price_negative_whole_pair(&sent);
   assert(encode_trade_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_whole_pair(&got, &sent);
 
@@ -677,6 +755,12 @@ static size_t decode_trade_price_negative_ten_pair(TradePriceNegativeTenPair *re
   return at;
 }
 
+/* every field of Trade Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_ten_pair(const TradePriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Ten Pair is what was written, byte for byte */
 static void equal_trade_price_negative_ten_pair(const TradePriceNegativeTenPair *read, const TradePriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -692,6 +776,7 @@ static void check_trade_price_negative_ten_pair(void) {
 
   any_trade_price_negative_ten_pair(&sent);
   assert(encode_trade_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_ten_pair(&got, &sent);
 
@@ -730,6 +815,12 @@ static size_t decode_trade_price_negative_hundred_pair(TradePriceNegativeHundred
   return at;
 }
 
+/* every field of Trade Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_hundred_pair(const TradePriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_trade_price_negative_hundred_pair(const TradePriceNegativeHundredPair *read, const TradePriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -745,6 +836,7 @@ static void check_trade_price_negative_hundred_pair(void) {
 
   any_trade_price_negative_hundred_pair(&sent);
   assert(encode_trade_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_hundred_pair(&got, &sent);
 
@@ -783,6 +875,12 @@ static size_t decode_trade_price_negative_thousand_pair(TradePriceNegativeThousa
   return at;
 }
 
+/* every field of Trade Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_thousand_pair(const TradePriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_trade_price_negative_thousand_pair(const TradePriceNegativeThousandPair *read, const TradePriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -798,6 +896,7 @@ static void check_trade_price_negative_thousand_pair(void) {
 
   any_trade_price_negative_thousand_pair(&sent);
   assert(encode_trade_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_thousand_pair(&got, &sent);
 
@@ -836,6 +935,12 @@ static size_t decode_trade_price_negative_ten_thousand_pair(TradePriceNegativeTe
   return at;
 }
 
+/* every field of Trade Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_ten_thousand_pair(const TradePriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_trade_price_negative_ten_thousand_pair(const TradePriceNegativeTenThousandPair *read, const TradePriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -851,6 +956,7 @@ static void check_trade_price_negative_ten_thousand_pair(void) {
 
   any_trade_price_negative_ten_thousand_pair(&sent);
   assert(encode_trade_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -889,6 +995,12 @@ static size_t decode_trade_price_negative_hundred_thousand_pair(TradePriceNegati
   return at;
 }
 
+/* every field of Trade Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_hundred_thousand_pair(const TradePriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_trade_price_negative_hundred_thousand_pair(const TradePriceNegativeHundredThousandPair *read, const TradePriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -904,6 +1016,7 @@ static void check_trade_price_negative_hundred_thousand_pair(void) {
 
   any_trade_price_negative_hundred_thousand_pair(&sent);
   assert(encode_trade_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -942,6 +1055,12 @@ static size_t decode_trade_price_negative_million_pair(TradePriceNegativeMillion
   return at;
 }
 
+/* every field of Trade Price Negative Million Pair lies on the wire at its own offset */
+static void lies_trade_price_negative_million_pair(const TradePriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Negative Million Pair is what was written, byte for byte */
 static void equal_trade_price_negative_million_pair(const TradePriceNegativeMillionPair *read, const TradePriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_trade_price[i] == written->raw_trade_price[i]); }
@@ -957,6 +1076,7 @@ static void check_trade_price_negative_million_pair(void) {
 
   any_trade_price_negative_million_pair(&sent);
   assert(encode_trade_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_trade_price_negative_million_pair(&sent, wire, 0);
   assert(decode_trade_price_negative_million_pair(&got, wire, 0) == 8);
   equal_trade_price_negative_million_pair(&got, &sent);
 
@@ -995,6 +1115,12 @@ static size_t decode_trade_price_numeric_pair(TradePriceNumericPair *record, con
   return at;
 }
 
+/* every field of Trade Price Numeric Pair lies on the wire at its own offset */
+static void lies_trade_price_numeric_pair(const TradePriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->trade_price[i]); }
+  assert(wire[at + 7] == record->trade_price_fraction_indicator);
+}
+
 /* what was read of Trade Price Numeric Pair is what was written, byte for byte */
 static void equal_trade_price_numeric_pair(const TradePriceNumericPair *read, const TradePriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->trade_price[i] == written->trade_price[i]); }
@@ -1010,6 +1136,7 @@ static void check_trade_price_numeric_pair(void) {
 
   any_trade_price_numeric_pair(&sent);
   assert(encode_trade_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_trade_price_numeric_pair(&sent, wire, 0);
   assert(decode_trade_price_numeric_pair(&got, wire, 0) == 8);
   equal_trade_price_numeric_pair(&got, &sent);
 
@@ -1048,6 +1175,12 @@ static size_t decode_net_change_negative_whole_pair(NetChangeNegativeWholePair *
   return at;
 }
 
+/* every field of Net Change Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_negative_whole_pair(const NetChangeNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_negative_whole_pair(const NetChangeNegativeWholePair *read, const NetChangeNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1063,6 +1196,7 @@ static void check_net_change_negative_whole_pair(void) {
 
   any_net_change_negative_whole_pair(&sent);
   assert(encode_net_change_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_negative_whole_pair(&got, &sent);
 
@@ -1101,6 +1235,12 @@ static size_t decode_net_change_negative_ten_pair(NetChangeNegativeTenPair *reco
   return at;
 }
 
+/* every field of Net Change Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_negative_ten_pair(const NetChangeNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_negative_ten_pair(const NetChangeNegativeTenPair *read, const NetChangeNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1116,6 +1256,7 @@ static void check_net_change_negative_ten_pair(void) {
 
   any_net_change_negative_ten_pair(&sent);
   assert(encode_net_change_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_negative_ten_pair(&got, &sent);
 
@@ -1154,6 +1295,12 @@ static size_t decode_net_change_negative_hundred_pair(NetChangeNegativeHundredPa
   return at;
 }
 
+/* every field of Net Change Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_negative_hundred_pair(const NetChangeNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_negative_hundred_pair(const NetChangeNegativeHundredPair *read, const NetChangeNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1169,6 +1316,7 @@ static void check_net_change_negative_hundred_pair(void) {
 
   any_net_change_negative_hundred_pair(&sent);
   assert(encode_net_change_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_negative_hundred_pair(&got, &sent);
 
@@ -1207,6 +1355,12 @@ static size_t decode_net_change_negative_thousand_pair(NetChangeNegativeThousand
   return at;
 }
 
+/* every field of Net Change Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_negative_thousand_pair(const NetChangeNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_negative_thousand_pair(const NetChangeNegativeThousandPair *read, const NetChangeNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1222,6 +1376,7 @@ static void check_net_change_negative_thousand_pair(void) {
 
   any_net_change_negative_thousand_pair(&sent);
   assert(encode_net_change_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_negative_thousand_pair(&got, &sent);
 
@@ -1260,6 +1415,12 @@ static size_t decode_net_change_negative_ten_thousand_pair(NetChangeNegativeTenT
   return at;
 }
 
+/* every field of Net Change Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_negative_ten_thousand_pair(const NetChangeNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_negative_ten_thousand_pair(const NetChangeNegativeTenThousandPair *read, const NetChangeNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1275,6 +1436,7 @@ static void check_net_change_negative_ten_thousand_pair(void) {
 
   any_net_change_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_negative_ten_thousand_pair(&got, &sent);
 
@@ -1313,6 +1475,12 @@ static size_t decode_net_change_negative_hundred_thousand_pair(NetChangeNegative
   return at;
 }
 
+/* every field of Net Change Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_negative_hundred_thousand_pair(const NetChangeNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_negative_hundred_thousand_pair(const NetChangeNegativeHundredThousandPair *read, const NetChangeNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1328,6 +1496,7 @@ static void check_net_change_negative_hundred_thousand_pair(void) {
 
   any_net_change_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_negative_hundred_thousand_pair(&got, &sent);
 
@@ -1366,6 +1535,12 @@ static size_t decode_net_change_negative_million_pair(NetChangeNegativeMillionPa
   return at;
 }
 
+/* every field of Net Change Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_negative_million_pair(const NetChangeNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_negative_million_pair(const NetChangeNegativeMillionPair *read, const NetChangeNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change[i] == written->raw_net_change[i]); }
@@ -1381,6 +1556,7 @@ static void check_net_change_negative_million_pair(void) {
 
   any_net_change_negative_million_pair(&sent);
   assert(encode_net_change_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_negative_million_pair(&got, &sent);
 
@@ -1419,6 +1595,12 @@ static size_t decode_net_change_numeric_pair(NetChangeNumericPair *record, const
   return at;
 }
 
+/* every field of Net Change Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_numeric_pair(const NetChangeNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Numeric Pair is what was written, byte for byte */
 static void equal_net_change_numeric_pair(const NetChangeNumericPair *read, const NetChangeNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -1434,6 +1616,7 @@ static void check_net_change_numeric_pair(void) {
 
   any_net_change_numeric_pair(&sent);
   assert(encode_net_change_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_numeric_pair(&got, &sent);
 
@@ -1472,6 +1655,12 @@ static size_t decode_net_change_future_options_trade_message_negative_whole_pair
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_whole_pair(const NetChangeFutureOptionsTradeMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_whole_pair(const NetChangeFutureOptionsTradeMessageNegativeWholePair *read, const NetChangeFutureOptionsTradeMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1487,6 +1676,7 @@ static void check_net_change_future_options_trade_message_negative_whole_pair(vo
 
   any_net_change_future_options_trade_message_negative_whole_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_whole_pair(&got, &sent);
 
@@ -1525,6 +1715,12 @@ static size_t decode_net_change_future_options_trade_message_negative_ten_pair(N
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_ten_pair(const NetChangeFutureOptionsTradeMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_ten_pair(const NetChangeFutureOptionsTradeMessageNegativeTenPair *read, const NetChangeFutureOptionsTradeMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1540,6 +1736,7 @@ static void check_net_change_future_options_trade_message_negative_ten_pair(void
 
   any_net_change_future_options_trade_message_negative_ten_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_ten_pair(&got, &sent);
 
@@ -1578,6 +1775,12 @@ static size_t decode_net_change_future_options_trade_message_negative_hundred_pa
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_hundred_pair(const NetChangeFutureOptionsTradeMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_hundred_pair(const NetChangeFutureOptionsTradeMessageNegativeHundredPair *read, const NetChangeFutureOptionsTradeMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1593,6 +1796,7 @@ static void check_net_change_future_options_trade_message_negative_hundred_pair(
 
   any_net_change_future_options_trade_message_negative_hundred_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_hundred_pair(&got, &sent);
 
@@ -1631,6 +1835,12 @@ static size_t decode_net_change_future_options_trade_message_negative_thousand_p
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeThousandPair *read, const NetChangeFutureOptionsTradeMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1646,6 +1856,7 @@ static void check_net_change_future_options_trade_message_negative_thousand_pair
 
   any_net_change_future_options_trade_message_negative_thousand_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_thousand_pair(&got, &sent);
 
@@ -1684,6 +1895,12 @@ static size_t decode_net_change_future_options_trade_message_negative_ten_thousa
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_ten_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_ten_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeTenThousandPair *read, const NetChangeFutureOptionsTradeMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1699,6 +1916,7 @@ static void check_net_change_future_options_trade_message_negative_ten_thousand_
 
   any_net_change_future_options_trade_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -1737,6 +1955,12 @@ static size_t decode_net_change_future_options_trade_message_negative_hundred_th
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_hundred_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_hundred_thousand_pair(const NetChangeFutureOptionsTradeMessageNegativeHundredThousandPair *read, const NetChangeFutureOptionsTradeMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1752,6 +1976,7 @@ static void check_net_change_future_options_trade_message_negative_hundred_thous
 
   any_net_change_future_options_trade_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -1790,6 +2015,12 @@ static size_t decode_net_change_future_options_trade_message_negative_million_pa
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_negative_million_pair(const NetChangeFutureOptionsTradeMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_negative_million_pair(const NetChangeFutureOptionsTradeMessageNegativeMillionPair *read, const NetChangeFutureOptionsTradeMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_trade_message[i] == written->raw_net_change_future_options_trade_message[i]); }
@@ -1805,6 +2036,7 @@ static void check_net_change_future_options_trade_message_negative_million_pair(
 
   any_net_change_future_options_trade_message_negative_million_pair(&sent);
   assert(encode_net_change_future_options_trade_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_negative_million_pair(&got, &sent);
 
@@ -1843,6 +2075,12 @@ static size_t decode_net_change_future_options_trade_message_numeric_pair(NetCha
   return at;
 }
 
+/* every field of Net Change Future Options Trade Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_trade_message_numeric_pair(const NetChangeFutureOptionsTradeMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Trade Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_future_options_trade_message_numeric_pair(const NetChangeFutureOptionsTradeMessageNumericPair *read, const NetChangeFutureOptionsTradeMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -1858,6 +2096,7 @@ static void check_net_change_future_options_trade_message_numeric_pair(void) {
 
   any_net_change_future_options_trade_message_numeric_pair(&sent);
   assert(encode_net_change_future_options_trade_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_trade_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_trade_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_trade_message_numeric_pair(&got, &sent);
 
@@ -1905,6 +2144,14 @@ static size_t decode_future_product(FutureProduct *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Future Product lies on the wire at its own offset */
+static void lies_future_product(const FutureProduct *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->root_symbol[i]); }
+  assert(wire[at + 6] == record->symbol_month);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 7 + i] == record->symbol_year[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 9 + i] == record->expiry_day[i]); }
+}
+
 /* what was read of Future Product is what was written, byte for byte */
 static void equal_future_product(const FutureProduct *read, const FutureProduct *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->root_symbol[i] == written->root_symbol[i]); }
@@ -1922,6 +2169,7 @@ static void check_future_product(void) {
 
   any_future_product(&sent);
   assert(encode_future_product(&sent, wire, 0) == 11);
+  lies_future_product(&sent, wire, 0);
   assert(decode_future_product(&got, wire, 0) == 11);
   equal_future_product(&got, &sent);
 
@@ -1960,6 +2208,12 @@ static size_t decode_net_change_futures_trade_message_negative_whole_pair(NetCha
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_whole_pair(const NetChangeFuturesTradeMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_whole_pair(const NetChangeFuturesTradeMessageNegativeWholePair *read, const NetChangeFuturesTradeMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -1975,6 +2229,7 @@ static void check_net_change_futures_trade_message_negative_whole_pair(void) {
 
   any_net_change_futures_trade_message_negative_whole_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_whole_pair(&got, &sent);
 
@@ -2013,6 +2268,12 @@ static size_t decode_net_change_futures_trade_message_negative_ten_pair(NetChang
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_ten_pair(const NetChangeFuturesTradeMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_ten_pair(const NetChangeFuturesTradeMessageNegativeTenPair *read, const NetChangeFuturesTradeMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2028,6 +2289,7 @@ static void check_net_change_futures_trade_message_negative_ten_pair(void) {
 
   any_net_change_futures_trade_message_negative_ten_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_ten_pair(&got, &sent);
 
@@ -2066,6 +2328,12 @@ static size_t decode_net_change_futures_trade_message_negative_hundred_pair(NetC
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_hundred_pair(const NetChangeFuturesTradeMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_hundred_pair(const NetChangeFuturesTradeMessageNegativeHundredPair *read, const NetChangeFuturesTradeMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2081,6 +2349,7 @@ static void check_net_change_futures_trade_message_negative_hundred_pair(void) {
 
   any_net_change_futures_trade_message_negative_hundred_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_hundred_pair(&got, &sent);
 
@@ -2119,6 +2388,12 @@ static size_t decode_net_change_futures_trade_message_negative_thousand_pair(Net
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_thousand_pair(const NetChangeFuturesTradeMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_thousand_pair(const NetChangeFuturesTradeMessageNegativeThousandPair *read, const NetChangeFuturesTradeMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2134,6 +2409,7 @@ static void check_net_change_futures_trade_message_negative_thousand_pair(void) 
 
   any_net_change_futures_trade_message_negative_thousand_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_thousand_pair(&got, &sent);
 
@@ -2172,6 +2448,12 @@ static size_t decode_net_change_futures_trade_message_negative_ten_thousand_pair
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_ten_thousand_pair(const NetChangeFuturesTradeMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_ten_thousand_pair(const NetChangeFuturesTradeMessageNegativeTenThousandPair *read, const NetChangeFuturesTradeMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2187,6 +2469,7 @@ static void check_net_change_futures_trade_message_negative_ten_thousand_pair(vo
 
   any_net_change_futures_trade_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -2225,6 +2508,12 @@ static size_t decode_net_change_futures_trade_message_negative_hundred_thousand_
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_hundred_thousand_pair(const NetChangeFuturesTradeMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_hundred_thousand_pair(const NetChangeFuturesTradeMessageNegativeHundredThousandPair *read, const NetChangeFuturesTradeMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2240,6 +2529,7 @@ static void check_net_change_futures_trade_message_negative_hundred_thousand_pai
 
   any_net_change_futures_trade_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -2278,6 +2568,12 @@ static size_t decode_net_change_futures_trade_message_negative_million_pair(NetC
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_negative_million_pair(const NetChangeFuturesTradeMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_negative_million_pair(const NetChangeFuturesTradeMessageNegativeMillionPair *read, const NetChangeFuturesTradeMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_message[i] == written->raw_net_change_futures_trade_message[i]); }
@@ -2293,6 +2589,7 @@ static void check_net_change_futures_trade_message_negative_million_pair(void) {
 
   any_net_change_futures_trade_message_negative_million_pair(&sent);
   assert(encode_net_change_futures_trade_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_negative_million_pair(&got, &sent);
 
@@ -2331,6 +2628,12 @@ static size_t decode_net_change_futures_trade_message_numeric_pair(NetChangeFutu
   return at;
 }
 
+/* every field of Net Change Futures Trade Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_message_numeric_pair(const NetChangeFuturesTradeMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_message_numeric_pair(const NetChangeFuturesTradeMessageNumericPair *read, const NetChangeFuturesTradeMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -2346,6 +2649,7 @@ static void check_net_change_futures_trade_message_numeric_pair(void) {
 
   any_net_change_futures_trade_message_numeric_pair(&sent);
   assert(encode_net_change_futures_trade_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_message_numeric_pair(&got, &sent);
 
@@ -2384,6 +2688,12 @@ static size_t decode_strike_price_schedule_notice_negative_whole_pair(StrikePric
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Whole Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_whole_pair(const StrikePriceScheduleNoticeNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Whole Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_whole_pair(const StrikePriceScheduleNoticeNegativeWholePair *read, const StrikePriceScheduleNoticeNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2399,6 +2709,7 @@ static void check_strike_price_schedule_notice_negative_whole_pair(void) {
 
   any_strike_price_schedule_notice_negative_whole_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_whole_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_whole_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_whole_pair(&got, &sent);
 
@@ -2437,6 +2748,12 @@ static size_t decode_strike_price_schedule_notice_negative_ten_pair(StrikePriceS
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Ten Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_ten_pair(const StrikePriceScheduleNoticeNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Ten Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_ten_pair(const StrikePriceScheduleNoticeNegativeTenPair *read, const StrikePriceScheduleNoticeNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2452,6 +2769,7 @@ static void check_strike_price_schedule_notice_negative_ten_pair(void) {
 
   any_strike_price_schedule_notice_negative_ten_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_ten_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_ten_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_ten_pair(&got, &sent);
 
@@ -2490,6 +2808,12 @@ static size_t decode_strike_price_schedule_notice_negative_hundred_pair(StrikePr
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Hundred Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_hundred_pair(const StrikePriceScheduleNoticeNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Hundred Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_hundred_pair(const StrikePriceScheduleNoticeNegativeHundredPair *read, const StrikePriceScheduleNoticeNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2505,6 +2829,7 @@ static void check_strike_price_schedule_notice_negative_hundred_pair(void) {
 
   any_strike_price_schedule_notice_negative_hundred_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_hundred_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_hundred_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_hundred_pair(&got, &sent);
 
@@ -2543,6 +2868,12 @@ static size_t decode_strike_price_schedule_notice_negative_thousand_pair(StrikeP
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_thousand_pair(const StrikePriceScheduleNoticeNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_thousand_pair(const StrikePriceScheduleNoticeNegativeThousandPair *read, const StrikePriceScheduleNoticeNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2558,6 +2889,7 @@ static void check_strike_price_schedule_notice_negative_thousand_pair(void) {
 
   any_strike_price_schedule_notice_negative_thousand_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_thousand_pair(&got, &sent);
 
@@ -2596,6 +2928,12 @@ static size_t decode_strike_price_schedule_notice_negative_ten_thousand_pair(Str
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_ten_thousand_pair(const StrikePriceScheduleNoticeNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_ten_thousand_pair(const StrikePriceScheduleNoticeNegativeTenThousandPair *read, const StrikePriceScheduleNoticeNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2611,6 +2949,7 @@ static void check_strike_price_schedule_notice_negative_ten_thousand_pair(void) 
 
   any_strike_price_schedule_notice_negative_ten_thousand_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_ten_thousand_pair(&got, &sent);
 
@@ -2649,6 +2988,12 @@ static size_t decode_strike_price_schedule_notice_negative_hundred_thousand_pair
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_hundred_thousand_pair(const StrikePriceScheduleNoticeNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_hundred_thousand_pair(const StrikePriceScheduleNoticeNegativeHundredThousandPair *read, const StrikePriceScheduleNoticeNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2664,6 +3009,7 @@ static void check_strike_price_schedule_notice_negative_hundred_thousand_pair(vo
 
   any_strike_price_schedule_notice_negative_hundred_thousand_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_hundred_thousand_pair(&got, &sent);
 
@@ -2702,6 +3048,12 @@ static size_t decode_strike_price_schedule_notice_negative_million_pair(StrikePr
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Negative Million Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_negative_million_pair(const StrikePriceScheduleNoticeNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Negative Million Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_negative_million_pair(const StrikePriceScheduleNoticeNegativeMillionPair *read, const StrikePriceScheduleNoticeNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_strike_price_schedule_notice[i] == written->raw_strike_price_schedule_notice[i]); }
@@ -2717,6 +3069,7 @@ static void check_strike_price_schedule_notice_negative_million_pair(void) {
 
   any_strike_price_schedule_notice_negative_million_pair(&sent);
   assert(encode_strike_price_schedule_notice_negative_million_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_negative_million_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_negative_million_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_negative_million_pair(&got, &sent);
 
@@ -2755,6 +3108,12 @@ static size_t decode_strike_price_schedule_notice_numeric_pair(StrikePriceSchedu
   return at;
 }
 
+/* every field of Strike Price Schedule Notice Numeric Pair lies on the wire at its own offset */
+static void lies_strike_price_schedule_notice_numeric_pair(const StrikePriceScheduleNoticeNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->strike_price_schedule_notice[i]); }
+  assert(wire[at + 7] == record->strike_price_fraction_indicator);
+}
+
 /* what was read of Strike Price Schedule Notice Numeric Pair is what was written, byte for byte */
 static void equal_strike_price_schedule_notice_numeric_pair(const StrikePriceScheduleNoticeNumericPair *read, const StrikePriceScheduleNoticeNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->strike_price_schedule_notice[i] == written->strike_price_schedule_notice[i]); }
@@ -2770,6 +3129,7 @@ static void check_strike_price_schedule_notice_numeric_pair(void) {
 
   any_strike_price_schedule_notice_numeric_pair(&sent);
   assert(encode_strike_price_schedule_notice_numeric_pair(&sent, wire, 0) == 8);
+  lies_strike_price_schedule_notice_numeric_pair(&sent, wire, 0);
   assert(decode_strike_price_schedule_notice_numeric_pair(&got, wire, 0) == 8);
   equal_strike_price_schedule_notice_numeric_pair(&got, &sent);
 
@@ -2817,6 +3177,14 @@ static size_t decode_instrument_schedule_notice_future_message(InstrumentSchedul
   return at;
 }
 
+/* every field of Instrument Schedule Notice Future Message lies on the wire at its own offset */
+static void lies_instrument_schedule_notice_future_message(const InstrumentScheduleNoticeFutureMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  lies_future_product(&record->future_product, wire, at + 1);
+  assert(wire[at + 12] == record->series_status);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 13 + i] == record->scheduled_status_change_time[i]); }
+}
+
 /* what was read of Instrument Schedule Notice Future Message is what was written, byte for byte */
 static void equal_instrument_schedule_notice_future_message(const InstrumentScheduleNoticeFutureMessage *read, const InstrumentScheduleNoticeFutureMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -2834,6 +3202,7 @@ static void check_instrument_schedule_notice_future_message(void) {
 
   any_instrument_schedule_notice_future_message(&sent);
   assert(encode_instrument_schedule_notice_future_message(&sent, wire, 0) == 19);
+  lies_instrument_schedule_notice_future_message(&sent, wire, 0);
   assert(decode_instrument_schedule_notice_future_message(&got, wire, 0) == 19);
   equal_instrument_schedule_notice_future_message(&got, &sent);
 
@@ -2881,6 +3250,14 @@ static size_t decode_instrument_schedule_notice_strategy_message(InstrumentSched
   return at;
 }
 
+/* every field of Instrument Schedule Notice Strategy Message lies on the wire at its own offset */
+static void lies_instrument_schedule_notice_strategy_message(const InstrumentScheduleNoticeStrategyMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 1 + i] == record->strategy_symbol[i]); }
+  assert(wire[at + 31] == record->series_status);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->scheduled_status_change_time[i]); }
+}
+
 /* what was read of Instrument Schedule Notice Strategy Message is what was written, byte for byte */
 static void equal_instrument_schedule_notice_strategy_message(const InstrumentScheduleNoticeStrategyMessage *read, const InstrumentScheduleNoticeStrategyMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -2898,6 +3275,7 @@ static void check_instrument_schedule_notice_strategy_message(void) {
 
   any_instrument_schedule_notice_strategy_message(&sent);
   assert(encode_instrument_schedule_notice_strategy_message(&sent, wire, 0) == 38);
+  lies_instrument_schedule_notice_strategy_message(&sent, wire, 0);
   assert(decode_instrument_schedule_notice_strategy_message(&got, wire, 0) == 38);
   equal_instrument_schedule_notice_strategy_message(&got, &sent);
 
@@ -2936,6 +3314,12 @@ static size_t decode_bid_price_quote_opening_pair(BidPriceQuoteOpeningPair *reco
   return at;
 }
 
+/* every field of Bid Price Quote Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_opening_pair(const BidPriceQuoteOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_opening_pair(const BidPriceQuoteOpeningPair *read, const BidPriceQuoteOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -2951,6 +3335,7 @@ static void check_bid_price_quote_opening_pair(void) {
 
   any_bid_price_quote_opening_pair(&sent);
   assert(encode_bid_price_quote_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_opening_pair(&got, &sent);
 
@@ -2989,6 +3374,12 @@ static size_t decode_bid_price_quote_numeric_negative_whole_pair(BidPriceQuoteNu
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_whole_pair(const BidPriceQuoteNumericNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_whole_pair(const BidPriceQuoteNumericNegativeWholePair *read, const BidPriceQuoteNumericNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3004,6 +3395,7 @@ static void check_bid_price_quote_numeric_negative_whole_pair(void) {
 
   any_bid_price_quote_numeric_negative_whole_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_whole_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_whole_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_whole_pair(&got, &sent);
 
@@ -3042,6 +3434,12 @@ static size_t decode_bid_price_quote_numeric_negative_ten_pair(BidPriceQuoteNume
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_ten_pair(const BidPriceQuoteNumericNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_ten_pair(const BidPriceQuoteNumericNegativeTenPair *read, const BidPriceQuoteNumericNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3057,6 +3455,7 @@ static void check_bid_price_quote_numeric_negative_ten_pair(void) {
 
   any_bid_price_quote_numeric_negative_ten_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_ten_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_ten_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_ten_pair(&got, &sent);
 
@@ -3095,6 +3494,12 @@ static size_t decode_bid_price_quote_numeric_negative_hundred_pair(BidPriceQuote
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_hundred_pair(const BidPriceQuoteNumericNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_hundred_pair(const BidPriceQuoteNumericNegativeHundredPair *read, const BidPriceQuoteNumericNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3110,6 +3515,7 @@ static void check_bid_price_quote_numeric_negative_hundred_pair(void) {
 
   any_bid_price_quote_numeric_negative_hundred_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_hundred_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_hundred_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_hundred_pair(&got, &sent);
 
@@ -3148,6 +3554,12 @@ static size_t decode_bid_price_quote_numeric_negative_thousand_pair(BidPriceQuot
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_thousand_pair(const BidPriceQuoteNumericNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_thousand_pair(const BidPriceQuoteNumericNegativeThousandPair *read, const BidPriceQuoteNumericNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3163,6 +3575,7 @@ static void check_bid_price_quote_numeric_negative_thousand_pair(void) {
 
   any_bid_price_quote_numeric_negative_thousand_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_thousand_pair(&got, &sent);
 
@@ -3201,6 +3614,12 @@ static size_t decode_bid_price_quote_numeric_negative_ten_thousand_pair(BidPrice
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_ten_thousand_pair(const BidPriceQuoteNumericNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_ten_thousand_pair(const BidPriceQuoteNumericNegativeTenThousandPair *read, const BidPriceQuoteNumericNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3216,6 +3635,7 @@ static void check_bid_price_quote_numeric_negative_ten_thousand_pair(void) {
 
   any_bid_price_quote_numeric_negative_ten_thousand_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_ten_thousand_pair(&got, &sent);
 
@@ -3254,6 +3674,12 @@ static size_t decode_bid_price_quote_numeric_negative_hundred_thousand_pair(BidP
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_hundred_thousand_pair(const BidPriceQuoteNumericNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_hundred_thousand_pair(const BidPriceQuoteNumericNegativeHundredThousandPair *read, const BidPriceQuoteNumericNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3269,6 +3695,7 @@ static void check_bid_price_quote_numeric_negative_hundred_thousand_pair(void) {
 
   any_bid_price_quote_numeric_negative_hundred_thousand_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_hundred_thousand_pair(&got, &sent);
 
@@ -3307,6 +3734,12 @@ static size_t decode_bid_price_quote_numeric_negative_million_pair(BidPriceQuote
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_negative_million_pair(const BidPriceQuoteNumericNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_negative_million_pair(const BidPriceQuoteNumericNegativeMillionPair *read, const BidPriceQuoteNumericNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric[i] == written->raw_bid_price_quote_numeric[i]); }
@@ -3322,6 +3755,7 @@ static void check_bid_price_quote_numeric_negative_million_pair(void) {
 
   any_bid_price_quote_numeric_negative_million_pair(&sent);
   assert(encode_bid_price_quote_numeric_negative_million_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_negative_million_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_negative_million_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_negative_million_pair(&got, &sent);
 
@@ -3360,6 +3794,12 @@ static size_t decode_bid_price_quote_numeric_pair(BidPriceQuoteNumericPair *reco
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_pair(const BidPriceQuoteNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_pair(const BidPriceQuoteNumericPair *read, const BidPriceQuoteNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -3375,6 +3815,7 @@ static void check_bid_price_quote_numeric_pair(void) {
 
   any_bid_price_quote_numeric_pair(&sent);
   assert(encode_bid_price_quote_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_pair(&got, &sent);
 
@@ -3413,6 +3854,12 @@ static size_t decode_ask_price_quote_opening_pair(AskPriceQuoteOpeningPair *reco
   return at;
 }
 
+/* every field of Ask Price Quote Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_opening_pair(const AskPriceQuoteOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_opening_pair(const AskPriceQuoteOpeningPair *read, const AskPriceQuoteOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -3428,6 +3875,7 @@ static void check_ask_price_quote_opening_pair(void) {
 
   any_ask_price_quote_opening_pair(&sent);
   assert(encode_ask_price_quote_opening_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_opening_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_opening_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_opening_pair(&got, &sent);
 
@@ -3466,6 +3914,12 @@ static size_t decode_ask_price_quote_numeric_negative_whole_pair(AskPriceQuoteNu
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_whole_pair(const AskPriceQuoteNumericNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_whole_pair(const AskPriceQuoteNumericNegativeWholePair *read, const AskPriceQuoteNumericNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3481,6 +3935,7 @@ static void check_ask_price_quote_numeric_negative_whole_pair(void) {
 
   any_ask_price_quote_numeric_negative_whole_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_whole_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_whole_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_whole_pair(&got, &sent);
 
@@ -3519,6 +3974,12 @@ static size_t decode_ask_price_quote_numeric_negative_ten_pair(AskPriceQuoteNume
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_ten_pair(const AskPriceQuoteNumericNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_ten_pair(const AskPriceQuoteNumericNegativeTenPair *read, const AskPriceQuoteNumericNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3534,6 +3995,7 @@ static void check_ask_price_quote_numeric_negative_ten_pair(void) {
 
   any_ask_price_quote_numeric_negative_ten_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_ten_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_ten_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_ten_pair(&got, &sent);
 
@@ -3572,6 +4034,12 @@ static size_t decode_ask_price_quote_numeric_negative_hundred_pair(AskPriceQuote
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_hundred_pair(const AskPriceQuoteNumericNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_hundred_pair(const AskPriceQuoteNumericNegativeHundredPair *read, const AskPriceQuoteNumericNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3587,6 +4055,7 @@ static void check_ask_price_quote_numeric_negative_hundred_pair(void) {
 
   any_ask_price_quote_numeric_negative_hundred_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_hundred_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_hundred_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_hundred_pair(&got, &sent);
 
@@ -3625,6 +4094,12 @@ static size_t decode_ask_price_quote_numeric_negative_thousand_pair(AskPriceQuot
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_thousand_pair(const AskPriceQuoteNumericNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_thousand_pair(const AskPriceQuoteNumericNegativeThousandPair *read, const AskPriceQuoteNumericNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3640,6 +4115,7 @@ static void check_ask_price_quote_numeric_negative_thousand_pair(void) {
 
   any_ask_price_quote_numeric_negative_thousand_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_thousand_pair(&got, &sent);
 
@@ -3678,6 +4154,12 @@ static size_t decode_ask_price_quote_numeric_negative_ten_thousand_pair(AskPrice
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_ten_thousand_pair(const AskPriceQuoteNumericNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_ten_thousand_pair(const AskPriceQuoteNumericNegativeTenThousandPair *read, const AskPriceQuoteNumericNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3693,6 +4175,7 @@ static void check_ask_price_quote_numeric_negative_ten_thousand_pair(void) {
 
   any_ask_price_quote_numeric_negative_ten_thousand_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_ten_thousand_pair(&got, &sent);
 
@@ -3731,6 +4214,12 @@ static size_t decode_ask_price_quote_numeric_negative_hundred_thousand_pair(AskP
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_hundred_thousand_pair(const AskPriceQuoteNumericNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_hundred_thousand_pair(const AskPriceQuoteNumericNegativeHundredThousandPair *read, const AskPriceQuoteNumericNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3746,6 +4235,7 @@ static void check_ask_price_quote_numeric_negative_hundred_thousand_pair(void) {
 
   any_ask_price_quote_numeric_negative_hundred_thousand_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_hundred_thousand_pair(&got, &sent);
 
@@ -3784,6 +4274,12 @@ static size_t decode_ask_price_quote_numeric_negative_million_pair(AskPriceQuote
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_negative_million_pair(const AskPriceQuoteNumericNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_negative_million_pair(const AskPriceQuoteNumericNegativeMillionPair *read, const AskPriceQuoteNumericNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric[i] == written->raw_ask_price_quote_numeric[i]); }
@@ -3799,6 +4295,7 @@ static void check_ask_price_quote_numeric_negative_million_pair(void) {
 
   any_ask_price_quote_numeric_negative_million_pair(&sent);
   assert(encode_ask_price_quote_numeric_negative_million_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_negative_million_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_negative_million_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_negative_million_pair(&got, &sent);
 
@@ -3837,6 +4334,12 @@ static size_t decode_ask_price_quote_numeric_pair(AskPriceQuoteNumericPair *reco
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_pair(const AskPriceQuoteNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_pair(const AskPriceQuoteNumericPair *read, const AskPriceQuoteNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -3852,6 +4355,7 @@ static void check_ask_price_quote_numeric_pair(void) {
 
   any_ask_price_quote_numeric_pair(&sent);
   assert(encode_ask_price_quote_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_pair(&got, &sent);
 
@@ -3890,6 +4394,12 @@ static size_t decode_bid_price_quote_futures_quote_message_opening_pair(BidPrice
   return at;
 }
 
+/* every field of Bid Price Quote Futures Quote Message Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_futures_quote_message_opening_pair(const BidPriceQuoteFuturesQuoteMessageOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Futures Quote Message Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_futures_quote_message_opening_pair(const BidPriceQuoteFuturesQuoteMessageOpeningPair *read, const BidPriceQuoteFuturesQuoteMessageOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -3905,6 +4415,7 @@ static void check_bid_price_quote_futures_quote_message_opening_pair(void) {
 
   any_bid_price_quote_futures_quote_message_opening_pair(&sent);
   assert(encode_bid_price_quote_futures_quote_message_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_futures_quote_message_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_futures_quote_message_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_futures_quote_message_opening_pair(&got, &sent);
 
@@ -3943,6 +4454,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_2e0ntq *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_2e0ntq *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_2e0ntq *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -3958,6 +4475,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_2e0ntq(&got, &sent);
 
@@ -3996,6 +4514,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_tlkfui *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_tlkfui *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_tlkfui *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4011,6 +4535,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_tlkfui(&got, &sent);
 
@@ -4049,6 +4574,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_ya0p3d *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_ya0p3d *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_ya0p3d *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4064,6 +4595,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_ya0p3d(&got, &sent);
 
@@ -4102,6 +4634,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_hklih5 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_hklih5 *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_hklih5 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4117,6 +4655,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_hklih5(&got, &sent);
 
@@ -4155,6 +4694,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_wdi7io *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_wdi7io *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_wdi7io *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4170,6 +4715,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_wdi7io(&got, &sent);
 
@@ -4208,6 +4754,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_sbign7 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_sbign7 *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_sbign7 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4223,6 +4775,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_sbign7(&got, &sent);
 
@@ -4261,6 +4814,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_kyq5t1 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Quote Message Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_kyq5t1 *read, const BidPriceQuoteNumericBidPriceQuoteFuturesQuoteMessageNumer_kyq5t1 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4276,6 +4835,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_quote_message_
 
   any_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_quote_message_numer_kyq5t1(&got, &sent);
 
@@ -4314,6 +4874,12 @@ static size_t decode_bid_price_quote_futures_quote_message_numeric_pair(BidPrice
   return at;
 }
 
+/* every field of Bid Price Quote Futures Quote Message Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_futures_quote_message_numeric_pair(const BidPriceQuoteFuturesQuoteMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Futures Quote Message Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_futures_quote_message_numeric_pair(const BidPriceQuoteFuturesQuoteMessageNumericPair *read, const BidPriceQuoteFuturesQuoteMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -4329,6 +4895,7 @@ static void check_bid_price_quote_futures_quote_message_numeric_pair(void) {
 
   any_bid_price_quote_futures_quote_message_numeric_pair(&sent);
   assert(encode_bid_price_quote_futures_quote_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_futures_quote_message_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_futures_quote_message_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_futures_quote_message_numeric_pair(&got, &sent);
 
@@ -4367,6 +4934,12 @@ static size_t decode_ask_price_quote_futures_quote_message_opening_pair(AskPrice
   return at;
 }
 
+/* every field of Ask Price Quote Futures Quote Message Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_futures_quote_message_opening_pair(const AskPriceQuoteFuturesQuoteMessageOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Futures Quote Message Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_futures_quote_message_opening_pair(const AskPriceQuoteFuturesQuoteMessageOpeningPair *read, const AskPriceQuoteFuturesQuoteMessageOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -4382,6 +4955,7 @@ static void check_ask_price_quote_futures_quote_message_opening_pair(void) {
 
   any_ask_price_quote_futures_quote_message_opening_pair(&sent);
   assert(encode_ask_price_quote_futures_quote_message_opening_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_futures_quote_message_opening_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_futures_quote_message_opening_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_futures_quote_message_opening_pair(&got, &sent);
 
@@ -4420,6 +4994,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_5lyjk2 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_5lyjk2 *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_5lyjk2 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4435,6 +5015,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_5lyjk2(&got, &sent);
 
@@ -4473,6 +5054,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_0ikco6 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_0ikco6 *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_0ikco6 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4488,6 +5075,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_0ikco6(&got, &sent);
 
@@ -4526,6 +5114,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_7o7y6d *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_7o7y6d *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_7o7y6d *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4541,6 +5135,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_7o7y6d(&got, &sent);
 
@@ -4579,6 +5174,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_731ngt *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_731ngt *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_731ngt *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4594,6 +5195,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_731ngt(&got, &sent);
 
@@ -4632,6 +5234,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_w0vjx0 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_w0vjx0 *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_w0vjx0 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4647,6 +5255,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_w0vjx0(&got, &sent);
 
@@ -4685,6 +5294,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_9utgxj *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_9utgxj *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_9utgxj *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4700,6 +5315,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_9utgxj(&got, &sent);
 
@@ -4738,6 +5354,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_futures_quote_messa
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_ad24pd *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Futures Quote Message Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_ad24pd *read, const AskPriceQuoteNumericAskPriceQuoteFuturesQuoteMessageNumer_ad24pd *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numeric_pair[i]); }
@@ -4753,6 +5375,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_futures_quote_message_
 
   any_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_futures_quote_message_numer_ad24pd(&got, &sent);
 
@@ -4791,6 +5414,12 @@ static size_t decode_ask_price_quote_futures_quote_message_numeric_pair(AskPrice
   return at;
 }
 
+/* every field of Ask Price Quote Futures Quote Message Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_futures_quote_message_numeric_pair(const AskPriceQuoteFuturesQuoteMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Futures Quote Message Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_futures_quote_message_numeric_pair(const AskPriceQuoteFuturesQuoteMessageNumericPair *read, const AskPriceQuoteFuturesQuoteMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -4806,6 +5435,7 @@ static void check_ask_price_quote_futures_quote_message_numeric_pair(void) {
 
   any_ask_price_quote_futures_quote_message_numeric_pair(&sent);
   assert(encode_ask_price_quote_futures_quote_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_futures_quote_message_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_futures_quote_message_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_futures_quote_message_numeric_pair(&got, &sent);
 
@@ -4844,6 +5474,12 @@ static size_t decode_bid_price_quote_strategy_quote_message_opening_pair(BidPric
   return at;
 }
 
+/* every field of Bid Price Quote Strategy Quote Message Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_strategy_quote_message_opening_pair(const BidPriceQuoteStrategyQuoteMessageOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Strategy Quote Message Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_strategy_quote_message_opening_pair(const BidPriceQuoteStrategyQuoteMessageOpeningPair *read, const BidPriceQuoteStrategyQuoteMessageOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -4859,6 +5495,7 @@ static void check_bid_price_quote_strategy_quote_message_opening_pair(void) {
 
   any_bid_price_quote_strategy_quote_message_opening_pair(&sent);
   assert(encode_bid_price_quote_strategy_quote_message_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_strategy_quote_message_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_strategy_quote_message_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_strategy_quote_message_opening_pair(&got, &sent);
 
@@ -4897,6 +5534,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_la682n *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_la682n *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_la682n *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -4912,6 +5555,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_la682n(&got, &sent);
 
@@ -4950,6 +5594,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_quzsvv *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_quzsvv *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_quzsvv *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -4965,6 +5615,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_quzsvv(&got, &sent);
 
@@ -5003,6 +5654,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_0ngtus *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_0ngtus *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_0ngtus *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5018,6 +5675,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_0ngtus(&got, &sent);
 
@@ -5056,6 +5714,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_ozk762 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_ozk762 *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_ozk762 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5071,6 +5735,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_ozk762(&got, &sent);
 
@@ -5109,6 +5774,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_1s2yfl *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_1s2yfl *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_1s2yfl *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5124,6 +5795,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_1s2yfl(&got, &sent);
 
@@ -5162,6 +5834,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_rr16fa *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_rr16fa *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_rr16fa *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5177,6 +5855,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_rr16fa(&got, &sent);
 
@@ -5215,6 +5894,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_7ptptg *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Quote Message Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_7ptptg *read, const BidPriceQuoteNumericBidPriceQuoteStrategyQuoteMessageNume_7ptptg *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5230,6 +5915,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_quote_message
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_quote_message_nume_7ptptg(&got, &sent);
 
@@ -5268,6 +5954,12 @@ static size_t decode_bid_price_quote_strategy_quote_message_numeric_pair(BidPric
   return at;
 }
 
+/* every field of Bid Price Quote Strategy Quote Message Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_strategy_quote_message_numeric_pair(const BidPriceQuoteStrategyQuoteMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Strategy Quote Message Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_strategy_quote_message_numeric_pair(const BidPriceQuoteStrategyQuoteMessageNumericPair *read, const BidPriceQuoteStrategyQuoteMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -5283,6 +5975,7 @@ static void check_bid_price_quote_strategy_quote_message_numeric_pair(void) {
 
   any_bid_price_quote_strategy_quote_message_numeric_pair(&sent);
   assert(encode_bid_price_quote_strategy_quote_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_strategy_quote_message_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_strategy_quote_message_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_strategy_quote_message_numeric_pair(&got, &sent);
 
@@ -5321,6 +6014,12 @@ static size_t decode_ask_price_quote_strategy_quote_message_opening_pair(AskPric
   return at;
 }
 
+/* every field of Ask Price Quote Strategy Quote Message Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_strategy_quote_message_opening_pair(const AskPriceQuoteStrategyQuoteMessageOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Strategy Quote Message Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_strategy_quote_message_opening_pair(const AskPriceQuoteStrategyQuoteMessageOpeningPair *read, const AskPriceQuoteStrategyQuoteMessageOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -5336,6 +6035,7 @@ static void check_ask_price_quote_strategy_quote_message_opening_pair(void) {
 
   any_ask_price_quote_strategy_quote_message_opening_pair(&sent);
   assert(encode_ask_price_quote_strategy_quote_message_opening_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_strategy_quote_message_opening_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_strategy_quote_message_opening_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_strategy_quote_message_opening_pair(&got, &sent);
 
@@ -5374,6 +6074,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_xy0yrn *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_xy0yrn *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_xy0yrn *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5389,6 +6095,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_xy0yrn(&got, &sent);
 
@@ -5427,6 +6134,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nbdwrb *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nbdwrb *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nbdwrb *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5442,6 +6155,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nbdwrb(&got, &sent);
 
@@ -5480,6 +6194,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_e3z8sg *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_e3z8sg *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_e3z8sg *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5495,6 +6215,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_e3z8sg(&got, &sent);
 
@@ -5533,6 +6254,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_dfm9pq *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_dfm9pq *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_dfm9pq *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5548,6 +6275,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_dfm9pq(&got, &sent);
 
@@ -5586,6 +6314,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nra4ol *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nra4ol *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_nra4ol *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5601,6 +6335,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_nra4ol(&got, &sent);
 
@@ -5639,6 +6374,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_tnmjei *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_tnmjei *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_tnmjei *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5654,6 +6395,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_tnmjei(&got, &sent);
 
@@ -5692,6 +6434,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_mess
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_jnbh9c *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Quote Message Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_jnbh9c *read, const AskPriceQuoteNumericAskPriceQuoteStrategyQuoteMessageNume_jnbh9c *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_numeric_pair[i]); }
@@ -5707,6 +6455,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_quote_message
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_quote_message_nume_jnbh9c(&got, &sent);
 
@@ -5745,6 +6494,12 @@ static size_t decode_ask_price_quote_strategy_quote_message_numeric_pair(AskPric
   return at;
 }
 
+/* every field of Ask Price Quote Strategy Quote Message Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_strategy_quote_message_numeric_pair(const AskPriceQuoteStrategyQuoteMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Strategy Quote Message Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_strategy_quote_message_numeric_pair(const AskPriceQuoteStrategyQuoteMessageNumericPair *read, const AskPriceQuoteStrategyQuoteMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -5760,6 +6515,7 @@ static void check_ask_price_quote_strategy_quote_message_numeric_pair(void) {
 
   any_ask_price_quote_strategy_quote_message_numeric_pair(&sent);
   assert(encode_ask_price_quote_strategy_quote_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_strategy_quote_message_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_strategy_quote_message_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_strategy_quote_message_numeric_pair(&got, &sent);
 
@@ -5798,6 +6554,12 @@ static size_t decode_bid_price_quote_option_market_depth_level_opening_pair(BidP
   return at;
 }
 
+/* every field of Bid Price Quote Option Market Depth Level Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_option_market_depth_level_opening_pair(const BidPriceQuoteOptionMarketDepthLevelOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Option Market Depth Level Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_option_market_depth_level_opening_pair(const BidPriceQuoteOptionMarketDepthLevelOpeningPair *read, const BidPriceQuoteOptionMarketDepthLevelOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -5813,6 +6575,7 @@ static void check_bid_price_quote_option_market_depth_level_opening_pair(void) {
 
   any_bid_price_quote_option_market_depth_level_opening_pair(&sent);
   assert(encode_bid_price_quote_option_market_depth_level_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_option_market_depth_level_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_option_market_depth_level_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_option_market_depth_level_opening_pair(&got, &sent);
 
@@ -5851,6 +6614,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_lmafvh *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_lmafvh *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_lmafvh *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -5866,6 +6635,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_lmafvh(&got, &sent);
 
@@ -5904,6 +6674,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_yxu1v9 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_yxu1v9 *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_yxu1v9 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -5919,6 +6695,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_yxu1v9(&got, &sent);
 
@@ -5957,6 +6734,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_ywo8gi *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_ywo8gi *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_ywo8gi *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -5972,6 +6755,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_ywo8gi(&got, &sent);
 
@@ -6010,6 +6794,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_8vtpkg *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_8vtpkg *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_8vtpkg *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -6025,6 +6815,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_8vtpkg(&got, &sent);
 
@@ -6063,6 +6854,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_jg8arr *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_jg8arr *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_jg8arr *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -6078,6 +6875,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_jg8arr(&got, &sent);
 
@@ -6116,6 +6914,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_50tgmw *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_50tgmw *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_50tgmw *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -6131,6 +6935,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_50tgmw(&got, &sent);
 
@@ -6169,6 +6974,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_kgj5iy *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Option Market Depth Level Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_kgj5iy *read, const BidPriceQuoteNumericBidPriceQuoteOptionMarketDepthLevelNu_kgj5iy *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i] == written->raw_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_num_2665uk[i]); }
@@ -6184,6 +6995,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_option_market_depth_le
 
   any_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_option_market_depth_level_nu_kgj5iy(&got, &sent);
 
@@ -6222,6 +7034,12 @@ static size_t decode_bid_price_quote_option_market_depth_level_numeric_pair(BidP
   return at;
 }
 
+/* every field of Bid Price Quote Option Market Depth Level Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_option_market_depth_level_numeric_pair(const BidPriceQuoteOptionMarketDepthLevelNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Option Market Depth Level Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_option_market_depth_level_numeric_pair(const BidPriceQuoteOptionMarketDepthLevelNumericPair *read, const BidPriceQuoteOptionMarketDepthLevelNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -6237,6 +7055,7 @@ static void check_bid_price_quote_option_market_depth_level_numeric_pair(void) {
 
   any_bid_price_quote_option_market_depth_level_numeric_pair(&sent);
   assert(encode_bid_price_quote_option_market_depth_level_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_option_market_depth_level_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_option_market_depth_level_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_option_market_depth_level_numeric_pair(&got, &sent);
 
@@ -6275,6 +7094,12 @@ static size_t decode_ask_price_quote_option_market_depth_level_opening_pair(AskP
   return at;
 }
 
+/* every field of Ask Price Quote Option Market Depth Level Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_option_market_depth_level_opening_pair(const AskPriceQuoteOptionMarketDepthLevelOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Option Market Depth Level Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_option_market_depth_level_opening_pair(const AskPriceQuoteOptionMarketDepthLevelOpeningPair *read, const AskPriceQuoteOptionMarketDepthLevelOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -6290,6 +7115,7 @@ static void check_ask_price_quote_option_market_depth_level_opening_pair(void) {
 
   any_ask_price_quote_option_market_depth_level_opening_pair(&sent);
   assert(encode_ask_price_quote_option_market_depth_level_opening_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_option_market_depth_level_opening_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_option_market_depth_level_opening_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_option_market_depth_level_opening_pair(&got, &sent);
 
@@ -6328,6 +7154,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_5delhl *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_5delhl *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_5delhl *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6343,6 +7175,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_5delhl(&got, &sent);
 
@@ -6381,6 +7214,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_hawweh *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_hawweh *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_hawweh *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6396,6 +7235,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_hawweh(&got, &sent);
 
@@ -6434,6 +7274,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_k5bmkm *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_k5bmkm *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_k5bmkm *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6449,6 +7295,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_k5bmkm(&got, &sent);
 
@@ -6487,6 +7334,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_mll1vg *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_mll1vg *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_mll1vg *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6502,6 +7355,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_mll1vg(&got, &sent);
 
@@ -6540,6 +7394,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_4drgeb *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_4drgeb *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_4drgeb *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6555,6 +7415,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_4drgeb(&got, &sent);
 
@@ -6593,6 +7454,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_fl5ut0 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_fl5ut0 *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_fl5ut0 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6608,6 +7475,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_fl5ut0(&got, &sent);
 
@@ -6646,6 +7514,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_option_market_depth
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_pyhy0u *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Option Market Depth Level Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_pyhy0u *read, const AskPriceQuoteNumericAskPriceQuoteOptionMarketDepthLevelNu_pyhy0u *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i] == written->raw_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_num_w8o474[i]); }
@@ -6661,6 +7535,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_option_market_depth_le
 
   any_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_option_market_depth_level_nu_pyhy0u(&got, &sent);
 
@@ -6699,6 +7574,12 @@ static size_t decode_ask_price_quote_option_market_depth_level_numeric_pair(AskP
   return at;
 }
 
+/* every field of Ask Price Quote Option Market Depth Level Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_option_market_depth_level_numeric_pair(const AskPriceQuoteOptionMarketDepthLevelNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Option Market Depth Level Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_option_market_depth_level_numeric_pair(const AskPriceQuoteOptionMarketDepthLevelNumericPair *read, const AskPriceQuoteOptionMarketDepthLevelNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -6714,6 +7595,7 @@ static void check_ask_price_quote_option_market_depth_level_numeric_pair(void) {
 
   any_ask_price_quote_option_market_depth_level_numeric_pair(&sent);
   assert(encode_ask_price_quote_option_market_depth_level_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_option_market_depth_level_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_option_market_depth_level_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_option_market_depth_level_numeric_pair(&got, &sent);
 
@@ -6752,6 +7634,12 @@ static size_t decode_bid_price_quote_future_options_market_depth_trading_instrum
   return at;
 }
 
+/* every field of Bid Price Quote Future Options Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_1ryvgv *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Future Options Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_1ryvgv *read, const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_1ryvgv *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -6767,6 +7655,7 @@ static void check_bid_price_quote_future_options_market_depth_trading_instrument
 
   any_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(&sent);
   assert(encode_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(&sent, wire, 0) == 8);
+  lies_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(&sent, wire, 0);
   assert(decode_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(&got, wire, 0) == 8);
   equal_bid_price_quote_future_options_market_depth_trading_instrument_ope_1ryvgv(&got, &sent);
 
@@ -6805,6 +7694,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3hwdap *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3hwdap *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3hwdap *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -6820,6 +7715,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3hwdap(&got, &sent);
 
@@ -6858,6 +7754,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3gv4xd *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3gv4xd *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_3gv4xd *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -6873,6 +7775,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_3gv4xd(&got, &sent);
 
@@ -6911,6 +7814,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_lexqgu *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_lexqgu *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_lexqgu *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -6926,6 +7835,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_lexqgu(&got, &sent);
 
@@ -6964,6 +7874,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_r8zl1w *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_r8zl1w *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_r8zl1w *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -6979,6 +7895,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_r8zl1w(&got, &sent);
 
@@ -7017,6 +7934,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_qf1gyj *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_qf1gyj *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_qf1gyj *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -7032,6 +7955,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_qf1gyj(&got, &sent);
 
@@ -7070,6 +7994,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_f86ufw *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_f86ufw *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_f86ufw *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -7085,6 +8015,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_f86ufw(&got, &sent);
 
@@ -7123,6 +8054,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_w01ep2 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_w01ep2 *read, const BidPriceQuoteNumericBidPriceQuoteFutureOptionsMarketDepth_w01ep2 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i] == written->raw_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_t_u055og[i]); }
@@ -7138,6 +8075,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_future_options_market_
 
   any_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_future_options_market_depth_w01ep2(&got, &sent);
 
@@ -7176,6 +8114,12 @@ static size_t decode_bid_price_quote_future_options_market_depth_trading_instrum
   return at;
 }
 
+/* every field of Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_tn1lpg *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Future Options Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_tn1lpg *read, const BidPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_tn1lpg *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -7191,6 +8135,7 @@ static void check_bid_price_quote_future_options_market_depth_trading_instrument
 
   any_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(&sent);
   assert(encode_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(&sent, wire, 0) == 8);
+  lies_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(&sent, wire, 0);
   assert(decode_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(&got, wire, 0) == 8);
   equal_bid_price_quote_future_options_market_depth_trading_instrument_num_tn1lpg(&got, &sent);
 
@@ -7229,6 +8174,12 @@ static size_t decode_ask_price_quote_future_options_market_depth_trading_instrum
   return at;
 }
 
+/* every field of Ask Price Quote Future Options Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_7gie0l *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Future Options Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_7gie0l *read, const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentOpe_7gie0l *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -7244,6 +8195,7 @@ static void check_ask_price_quote_future_options_market_depth_trading_instrument
 
   any_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(&sent);
   assert(encode_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(&sent, wire, 0) == 8);
+  lies_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(&sent, wire, 0);
   assert(decode_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(&got, wire, 0) == 8);
   equal_ask_price_quote_future_options_market_depth_trading_instrument_ope_7gie0l(&got, &sent);
 
@@ -7282,6 +8234,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_wkqel9 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_wkqel9 *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_wkqel9 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7297,6 +8255,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_wkqel9(&got, &sent);
 
@@ -7335,6 +8294,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_d5nsl1 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_d5nsl1 *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_d5nsl1 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7350,6 +8315,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_d5nsl1(&got, &sent);
 
@@ -7388,6 +8354,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hh1phu *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hh1phu *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hh1phu *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7403,6 +8375,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hh1phu(&got, &sent);
 
@@ -7441,6 +8414,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_fi8u28 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_fi8u28 *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_fi8u28 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7456,6 +8435,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_fi8u28(&got, &sent);
 
@@ -7494,6 +8474,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_eekruv *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_eekruv *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_eekruv *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7509,6 +8495,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_eekruv(&got, &sent);
 
@@ -7547,6 +8534,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hf0lq0 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hf0lq0 *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_hf0lq0 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7562,6 +8555,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_hf0lq0(&got, &sent);
 
@@ -7600,6 +8594,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_future_options_mark
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_30wmka *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_30wmka *read, const AskPriceQuoteNumericAskPriceQuoteFutureOptionsMarketDepth_30wmka *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i] == written->raw_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_t_8gsmzo[i]); }
@@ -7615,6 +8615,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_future_options_market_
 
   any_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_future_options_market_depth_30wmka(&got, &sent);
 
@@ -7653,6 +8654,12 @@ static size_t decode_ask_price_quote_future_options_market_depth_trading_instrum
   return at;
 }
 
+/* every field of Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_btvtpa *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Future Options Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_btvtpa *read, const AskPriceQuoteFutureOptionsMarketDepthTradingInstrumentNum_btvtpa *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -7668,6 +8675,7 @@ static void check_ask_price_quote_future_options_market_depth_trading_instrument
 
   any_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(&sent);
   assert(encode_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(&sent, wire, 0) == 8);
+  lies_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(&sent, wire, 0);
   assert(decode_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(&got, wire, 0) == 8);
   equal_ask_price_quote_future_options_market_depth_trading_instrument_num_btvtpa(&got, &sent);
 
@@ -7706,6 +8714,12 @@ static size_t decode_bid_price_quote_futures_market_depth_trading_instrument_ope
   return at;
 }
 
+/* every field of Bid Price Quote Futures Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(const BidPriceQuoteFuturesMarketDepthTradingInstrumentOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Futures Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(const BidPriceQuoteFuturesMarketDepthTradingInstrumentOpeningPair *read, const BidPriceQuoteFuturesMarketDepthTradingInstrumentOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -7721,6 +8735,7 @@ static void check_bid_price_quote_futures_market_depth_trading_instrument_openin
 
   any_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(&sent);
   assert(encode_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_futures_market_depth_trading_instrument_opening_pair(&got, &sent);
 
@@ -7759,6 +8774,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_m116tu *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_m116tu *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_m116tu *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -7774,6 +8795,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_m116tu(&got, &sent);
 
@@ -7812,6 +8834,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vtncae *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vtncae *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vtncae *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -7827,6 +8855,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vtncae(&got, &sent);
 
@@ -7865,6 +8894,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_e84rn9 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_e84rn9 *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_e84rn9 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -7880,6 +8915,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_e84rn9(&got, &sent);
 
@@ -7918,6 +8954,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vqdtrx *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vqdtrx *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_vqdtrx *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -7933,6 +8975,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_vqdtrx(&got, &sent);
 
@@ -7971,6 +9014,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_anv77o *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_anv77o *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_anv77o *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -7986,6 +9035,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_anv77o(&got, &sent);
 
@@ -8024,6 +9074,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_5dwjgn *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_5dwjgn *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_5dwjgn *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -8039,6 +9095,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_5dwjgn(&got, &sent);
 
@@ -8077,6 +9134,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_futures_market_dept
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_wot4jl *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_wot4jl *read, const BidPriceQuoteNumericBidPriceQuoteFuturesMarketDepthTradin_wot4jl *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i] == written->raw_bid_price_quote_numeric_bid_price_quote_futures_market_depth_trading__d60zdu[i]); }
@@ -8092,6 +9155,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_futures_market_depth_t
 
   any_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_futures_market_depth_tradin_wot4jl(&got, &sent);
 
@@ -8130,6 +9194,12 @@ static size_t decode_bid_price_quote_futures_market_depth_trading_instrument_num
   return at;
 }
 
+/* every field of Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(const BidPriceQuoteFuturesMarketDepthTradingInstrumentNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Futures Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(const BidPriceQuoteFuturesMarketDepthTradingInstrumentNumericPair *read, const BidPriceQuoteFuturesMarketDepthTradingInstrumentNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -8145,6 +9215,7 @@ static void check_bid_price_quote_futures_market_depth_trading_instrument_numeri
 
   any_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(&sent);
   assert(encode_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_futures_market_depth_trading_instrument_numeric_pair(&got, &sent);
 
@@ -8183,6 +9254,12 @@ static size_t decode_ask_price_futures_depth_futures_market_depth_trading_instru
   return at;
 }
 
+/* every field of Ask Price Futures Depth Futures Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentOp_sjfcjr *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_futures_depth_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Futures Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentOp_sjfcjr *read, const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentOp_sjfcjr *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_futures_depth_opening[i] == written->ask_price_futures_depth_opening[i]); }
@@ -8198,6 +9275,7 @@ static void check_ask_price_futures_depth_futures_market_depth_trading_instrumen
 
   any_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(&sent);
   assert(encode_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_futures_market_depth_trading_instrument_op_sjfcjr(&got, &sent);
 
@@ -8236,6 +9314,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_whole_pair(AskPric
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_whole_pair(const AskPriceFuturesDepthNumericNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_whole_pair(const AskPriceFuturesDepthNumericNegativeWholePair *read, const AskPriceFuturesDepthNumericNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8251,6 +9335,7 @@ static void check_ask_price_futures_depth_numeric_negative_whole_pair(void) {
 
   any_ask_price_futures_depth_numeric_negative_whole_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_whole_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_whole_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_whole_pair(&got, &sent);
 
@@ -8289,6 +9374,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_ten_pair(AskPriceF
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_ten_pair(const AskPriceFuturesDepthNumericNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_ten_pair(const AskPriceFuturesDepthNumericNegativeTenPair *read, const AskPriceFuturesDepthNumericNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8304,6 +9395,7 @@ static void check_ask_price_futures_depth_numeric_negative_ten_pair(void) {
 
   any_ask_price_futures_depth_numeric_negative_ten_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_ten_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_ten_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_ten_pair(&got, &sent);
 
@@ -8342,6 +9434,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_hundred_pair(AskPr
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_hundred_pair(const AskPriceFuturesDepthNumericNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_hundred_pair(const AskPriceFuturesDepthNumericNegativeHundredPair *read, const AskPriceFuturesDepthNumericNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8357,6 +9455,7 @@ static void check_ask_price_futures_depth_numeric_negative_hundred_pair(void) {
 
   any_ask_price_futures_depth_numeric_negative_hundred_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_hundred_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_hundred_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_hundred_pair(&got, &sent);
 
@@ -8395,6 +9494,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_thousand_pair(AskP
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_thousand_pair(const AskPriceFuturesDepthNumericNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_thousand_pair(const AskPriceFuturesDepthNumericNegativeThousandPair *read, const AskPriceFuturesDepthNumericNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8410,6 +9515,7 @@ static void check_ask_price_futures_depth_numeric_negative_thousand_pair(void) {
 
   any_ask_price_futures_depth_numeric_negative_thousand_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_thousand_pair(&got, &sent);
 
@@ -8448,6 +9554,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_ten_thousand_pair(
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_ten_thousand_pair(const AskPriceFuturesDepthNumericNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_ten_thousand_pair(const AskPriceFuturesDepthNumericNegativeTenThousandPair *read, const AskPriceFuturesDepthNumericNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8463,6 +9575,7 @@ static void check_ask_price_futures_depth_numeric_negative_ten_thousand_pair(voi
 
   any_ask_price_futures_depth_numeric_negative_ten_thousand_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_ten_thousand_pair(&got, &sent);
 
@@ -8501,6 +9614,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_hundred_thousand_p
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(const AskPriceFuturesDepthNumericNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(const AskPriceFuturesDepthNumericNegativeHundredThousandPair *read, const AskPriceFuturesDepthNumericNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8516,6 +9635,7 @@ static void check_ask_price_futures_depth_numeric_negative_hundred_thousand_pair
 
   any_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_hundred_thousand_pair(&got, &sent);
 
@@ -8554,6 +9674,12 @@ static size_t decode_ask_price_futures_depth_numeric_negative_million_pair(AskPr
   return at;
 }
 
+/* every field of Ask Price Futures Depth Numeric Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_numeric_negative_million_pair(const AskPriceFuturesDepthNumericNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Numeric Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_numeric_negative_million_pair(const AskPriceFuturesDepthNumericNegativeMillionPair *read, const AskPriceFuturesDepthNumericNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_futures_depth_numeric[i] == written->raw_ask_price_futures_depth_numeric[i]); }
@@ -8569,6 +9695,7 @@ static void check_ask_price_futures_depth_numeric_negative_million_pair(void) {
 
   any_ask_price_futures_depth_numeric_negative_million_pair(&sent);
   assert(encode_ask_price_futures_depth_numeric_negative_million_pair(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_numeric_negative_million_pair(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_numeric_negative_million_pair(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_numeric_negative_million_pair(&got, &sent);
 
@@ -8607,6 +9734,12 @@ static size_t decode_ask_price_futures_depth_futures_market_depth_trading_instru
   return at;
 }
 
+/* every field of Ask Price Futures Depth Futures Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentNu_rtz570 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_futures_depth_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Futures Depth Futures Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentNu_rtz570 *read, const AskPriceFuturesDepthFuturesMarketDepthTradingInstrumentNu_rtz570 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_futures_depth_numeric[i] == written->ask_price_futures_depth_numeric[i]); }
@@ -8622,6 +9755,7 @@ static void check_ask_price_futures_depth_futures_market_depth_trading_instrumen
 
   any_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(&sent);
   assert(encode_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(&sent, wire, 0) == 8);
+  lies_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(&sent, wire, 0);
   assert(decode_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(&got, wire, 0) == 8);
   equal_ask_price_futures_depth_futures_market_depth_trading_instrument_nu_rtz570(&got, &sent);
 
@@ -8660,6 +9794,12 @@ static size_t decode_bid_price_quote_strategy_market_depth_trading_instrument_op
   return at;
 }
 
+/* every field of Bid Price Quote Strategy Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(const BidPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Strategy Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(const BidPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *read, const BidPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_opening[i] == written->bid_price_quote_opening[i]); }
@@ -8675,6 +9815,7 @@ static void check_bid_price_quote_strategy_market_depth_trading_instrument_openi
 
   any_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent);
   assert(encode_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_strategy_market_depth_trading_instrument_opening_pair(&got, &sent);
 
@@ -8713,6 +9854,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_79w2rz *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_79w2rz *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_79w2rz *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8728,6 +9875,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_79w2rz(&got, &sent);
 
@@ -8766,6 +9914,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_41qxbf *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_41qxbf *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_41qxbf *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8781,6 +9935,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_41qxbf(&got, &sent);
 
@@ -8819,6 +9974,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_3j53xw *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_3j53xw *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_3j53xw *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8834,6 +9995,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_3j53xw(&got, &sent);
 
@@ -8872,6 +10034,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ozkdqy *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ozkdqy *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ozkdqy *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8887,6 +10055,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ozkdqy(&got, &sent);
 
@@ -8925,6 +10094,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ckoa5d *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ckoa5d *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_ckoa5d *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8940,6 +10115,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_ckoa5d(&got, &sent);
 
@@ -8978,6 +10154,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_u4w60m *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_u4w60m *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_u4w60m *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -8993,6 +10175,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_u4w60m(&got, &sent);
 
@@ -9031,6 +10214,12 @@ static size_t decode_bid_price_quote_numeric_bid_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_8lgq9w *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Numeric Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_8lgq9w *read, const BidPriceQuoteNumericBidPriceQuoteStrategyMarketDepthTradi_8lgq9w *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i] == written->raw_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_trading_3p2rud[i]); }
@@ -9046,6 +10235,7 @@ static void check_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_
 
   any_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(&sent);
   assert(encode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(&sent, wire, 0) == 8);
+  lies_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(&sent, wire, 0);
   assert(decode_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(&got, wire, 0) == 8);
   equal_bid_price_quote_numeric_bid_price_quote_strategy_market_depth_tradi_8lgq9w(&got, &sent);
 
@@ -9084,6 +10274,12 @@ static size_t decode_bid_price_quote_strategy_market_depth_trading_instrument_nu
   return at;
 }
 
+/* every field of Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(const BidPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Quote Strategy Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(const BidPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *read, const BidPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_quote_numeric[i] == written->bid_price_quote_numeric[i]); }
@@ -9099,6 +10295,7 @@ static void check_bid_price_quote_strategy_market_depth_trading_instrument_numer
 
   any_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent);
   assert(encode_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&got, &sent);
 
@@ -9137,6 +10334,12 @@ static size_t decode_ask_price_quote_strategy_market_depth_trading_instrument_op
   return at;
 }
 
+/* every field of Ask Price Quote Strategy Market Depth Trading Instrument Opening Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(const AskPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_opening[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Strategy Market Depth Trading Instrument Opening Pair is what was written, byte for byte */
 static void equal_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(const AskPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *read, const AskPriceQuoteStrategyMarketDepthTradingInstrumentOpeningPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_opening[i] == written->ask_price_quote_opening[i]); }
@@ -9152,6 +10355,7 @@ static void check_ask_price_quote_strategy_market_depth_trading_instrument_openi
 
   any_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent);
   assert(encode_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_strategy_market_depth_trading_instrument_opening_pair(&got, &sent);
 
@@ -9190,6 +10394,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_sav1cr *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_sav1cr *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_sav1cr *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9205,6 +10415,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_sav1cr(&got, &sent);
 
@@ -9243,6 +10454,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_cchffz *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_cchffz *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_cchffz *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9258,6 +10475,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_cchffz(&got, &sent);
 
@@ -9296,6 +10514,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_x9er2g *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_x9er2g *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_x9er2g *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9311,6 +10535,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_x9er2g(&got, &sent);
 
@@ -9349,6 +10574,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_a582xi *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_a582xi *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_a582xi *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9364,6 +10595,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_a582xi(&got, &sent);
 
@@ -9402,6 +10634,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_f11qv1 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_f11qv1 *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_f11qv1 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9417,6 +10655,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_f11qv1(&got, &sent);
 
@@ -9455,6 +10694,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_7xc4wi *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_7xc4wi *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_7xc4wi *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9470,6 +10715,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_7xc4wi(&got, &sent);
 
@@ -9508,6 +10754,12 @@ static size_t decode_ask_price_quote_numeric_ask_price_quote_strategy_market_dep
   return at;
 }
 
+/* every field of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_jfecbc *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Numeric Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_jfecbc *read, const AskPriceQuoteNumericAskPriceQuoteStrategyMarketDepthTradi_jfecbc *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i] == written->raw_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_trading_1ujq15[i]); }
@@ -9523,6 +10775,7 @@ static void check_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_
 
   any_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(&sent);
   assert(encode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(&sent, wire, 0) == 8);
+  lies_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(&sent, wire, 0);
   assert(decode_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(&got, wire, 0) == 8);
   equal_ask_price_quote_numeric_ask_price_quote_strategy_market_depth_tradi_jfecbc(&got, &sent);
 
@@ -9561,6 +10814,12 @@ static size_t decode_ask_price_quote_strategy_market_depth_trading_instrument_nu
   return at;
 }
 
+/* every field of Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(const AskPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_quote_numeric[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Quote Strategy Market Depth Trading Instrument Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(const AskPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *read, const AskPriceQuoteStrategyMarketDepthTradingInstrumentNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_quote_numeric[i] == written->ask_price_quote_numeric[i]); }
@@ -9576,6 +10835,7 @@ static void check_ask_price_quote_strategy_market_depth_trading_instrument_numer
 
   any_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent);
   assert(encode_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_quote_strategy_market_depth_trading_instrument_numeric_pair(&got, &sent);
 
@@ -9614,6 +10874,12 @@ static size_t decode_price_negative_whole_pair(PriceNegativeWholePair *record, c
   return at;
 }
 
+/* every field of Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_price_negative_whole_pair(const PriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Whole Pair is what was written, byte for byte */
 static void equal_price_negative_whole_pair(const PriceNegativeWholePair *read, const PriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9629,6 +10895,7 @@ static void check_price_negative_whole_pair(void) {
 
   any_price_negative_whole_pair(&sent);
   assert(encode_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_price_negative_whole_pair(&got, &sent);
 
@@ -9667,6 +10934,12 @@ static size_t decode_price_negative_ten_pair(PriceNegativeTenPair *record, const
   return at;
 }
 
+/* every field of Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_price_negative_ten_pair(const PriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Ten Pair is what was written, byte for byte */
 static void equal_price_negative_ten_pair(const PriceNegativeTenPair *read, const PriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9682,6 +10955,7 @@ static void check_price_negative_ten_pair(void) {
 
   any_price_negative_ten_pair(&sent);
   assert(encode_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_price_negative_ten_pair(&got, &sent);
 
@@ -9720,6 +10994,12 @@ static size_t decode_price_negative_hundred_pair(PriceNegativeHundredPair *recor
   return at;
 }
 
+/* every field of Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_price_negative_hundred_pair(const PriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_price_negative_hundred_pair(const PriceNegativeHundredPair *read, const PriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9735,6 +11015,7 @@ static void check_price_negative_hundred_pair(void) {
 
   any_price_negative_hundred_pair(&sent);
   assert(encode_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_price_negative_hundred_pair(&got, &sent);
 
@@ -9773,6 +11054,12 @@ static size_t decode_price_negative_thousand_pair(PriceNegativeThousandPair *rec
   return at;
 }
 
+/* every field of Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_price_negative_thousand_pair(const PriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_price_negative_thousand_pair(const PriceNegativeThousandPair *read, const PriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9788,6 +11075,7 @@ static void check_price_negative_thousand_pair(void) {
 
   any_price_negative_thousand_pair(&sent);
   assert(encode_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_price_negative_thousand_pair(&got, &sent);
 
@@ -9826,6 +11114,12 @@ static size_t decode_price_negative_ten_thousand_pair(PriceNegativeTenThousandPa
   return at;
 }
 
+/* every field of Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_price_negative_ten_thousand_pair(const PriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_price_negative_ten_thousand_pair(const PriceNegativeTenThousandPair *read, const PriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9841,6 +11135,7 @@ static void check_price_negative_ten_thousand_pair(void) {
 
   any_price_negative_ten_thousand_pair(&sent);
   assert(encode_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -9879,6 +11174,12 @@ static size_t decode_price_negative_hundred_thousand_pair(PriceNegativeHundredTh
   return at;
 }
 
+/* every field of Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_price_negative_hundred_thousand_pair(const PriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_price_negative_hundred_thousand_pair(const PriceNegativeHundredThousandPair *read, const PriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9894,6 +11195,7 @@ static void check_price_negative_hundred_thousand_pair(void) {
 
   any_price_negative_hundred_thousand_pair(&sent);
   assert(encode_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -9932,6 +11234,12 @@ static size_t decode_price_negative_million_pair(PriceNegativeMillionPair *recor
   return at;
 }
 
+/* every field of Price Negative Million Pair lies on the wire at its own offset */
+static void lies_price_negative_million_pair(const PriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Negative Million Pair is what was written, byte for byte */
 static void equal_price_negative_million_pair(const PriceNegativeMillionPair *read, const PriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_price[i] == written->raw_price[i]); }
@@ -9947,6 +11255,7 @@ static void check_price_negative_million_pair(void) {
 
   any_price_negative_million_pair(&sent);
   assert(encode_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_price_negative_million_pair(&sent, wire, 0);
   assert(decode_price_negative_million_pair(&got, wire, 0) == 8);
   equal_price_negative_million_pair(&got, &sent);
 
@@ -9985,6 +11294,12 @@ static size_t decode_price_numeric_pair(PriceNumericPair *record, const uint8_t 
   return at;
 }
 
+/* every field of Price Numeric Pair lies on the wire at its own offset */
+static void lies_price_numeric_pair(const PriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->price[i]); }
+  assert(wire[at + 7] == record->price_fraction_indicator);
+}
+
 /* what was read of Price Numeric Pair is what was written, byte for byte */
 static void equal_price_numeric_pair(const PriceNumericPair *read, const PriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->price[i] == written->price[i]); }
@@ -10000,6 +11315,7 @@ static void check_price_numeric_pair(void) {
 
   any_price_numeric_pair(&sent);
   assert(encode_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_price_numeric_pair(&sent, wire, 0);
   assert(decode_price_numeric_pair(&got, wire, 0) == 8);
   equal_price_numeric_pair(&got, &sent);
 
@@ -10038,6 +11354,12 @@ static size_t decode_maximum_threshold_price_options_negative_whole_pair(Maximum
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Whole Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_whole_pair(const MaximumThresholdPriceOptionsNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Whole Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_whole_pair(const MaximumThresholdPriceOptionsNegativeWholePair *read, const MaximumThresholdPriceOptionsNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10053,6 +11375,7 @@ static void check_maximum_threshold_price_options_negative_whole_pair(void) {
 
   any_maximum_threshold_price_options_negative_whole_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_whole_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_whole_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_whole_pair(&got, &sent);
 
@@ -10091,6 +11414,12 @@ static size_t decode_maximum_threshold_price_options_negative_ten_pair(MaximumTh
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Ten Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_ten_pair(const MaximumThresholdPriceOptionsNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Ten Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_ten_pair(const MaximumThresholdPriceOptionsNegativeTenPair *read, const MaximumThresholdPriceOptionsNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10106,6 +11435,7 @@ static void check_maximum_threshold_price_options_negative_ten_pair(void) {
 
   any_maximum_threshold_price_options_negative_ten_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_ten_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_ten_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_ten_pair(&got, &sent);
 
@@ -10144,6 +11474,12 @@ static size_t decode_maximum_threshold_price_options_negative_hundred_pair(Maxim
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Hundred Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_hundred_pair(const MaximumThresholdPriceOptionsNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Hundred Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_hundred_pair(const MaximumThresholdPriceOptionsNegativeHundredPair *read, const MaximumThresholdPriceOptionsNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10159,6 +11495,7 @@ static void check_maximum_threshold_price_options_negative_hundred_pair(void) {
 
   any_maximum_threshold_price_options_negative_hundred_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_hundred_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_hundred_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_hundred_pair(&got, &sent);
 
@@ -10197,6 +11534,12 @@ static size_t decode_maximum_threshold_price_options_negative_thousand_pair(Maxi
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_thousand_pair(const MaximumThresholdPriceOptionsNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_thousand_pair(const MaximumThresholdPriceOptionsNegativeThousandPair *read, const MaximumThresholdPriceOptionsNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10212,6 +11555,7 @@ static void check_maximum_threshold_price_options_negative_thousand_pair(void) {
 
   any_maximum_threshold_price_options_negative_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_thousand_pair(&got, &sent);
 
@@ -10250,6 +11594,12 @@ static size_t decode_maximum_threshold_price_options_negative_ten_thousand_pair(
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_ten_thousand_pair(const MaximumThresholdPriceOptionsNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_ten_thousand_pair(const MaximumThresholdPriceOptionsNegativeTenThousandPair *read, const MaximumThresholdPriceOptionsNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10265,6 +11615,7 @@ static void check_maximum_threshold_price_options_negative_ten_thousand_pair(voi
 
   any_maximum_threshold_price_options_negative_ten_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_ten_thousand_pair(&got, &sent);
 
@@ -10303,6 +11654,12 @@ static size_t decode_maximum_threshold_price_options_negative_hundred_thousand_p
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_hundred_thousand_pair(const MaximumThresholdPriceOptionsNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_hundred_thousand_pair(const MaximumThresholdPriceOptionsNegativeHundredThousandPair *read, const MaximumThresholdPriceOptionsNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10318,6 +11675,7 @@ static void check_maximum_threshold_price_options_negative_hundred_thousand_pair
 
   any_maximum_threshold_price_options_negative_hundred_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_hundred_thousand_pair(&got, &sent);
 
@@ -10356,6 +11714,12 @@ static size_t decode_maximum_threshold_price_options_negative_million_pair(Maxim
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Negative Million Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_negative_million_pair(const MaximumThresholdPriceOptionsNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Negative Million Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_negative_million_pair(const MaximumThresholdPriceOptionsNegativeMillionPair *read, const MaximumThresholdPriceOptionsNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_options[i] == written->raw_maximum_threshold_price_options[i]); }
@@ -10371,6 +11735,7 @@ static void check_maximum_threshold_price_options_negative_million_pair(void) {
 
   any_maximum_threshold_price_options_negative_million_pair(&sent);
   assert(encode_maximum_threshold_price_options_negative_million_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_negative_million_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_negative_million_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_negative_million_pair(&got, &sent);
 
@@ -10409,6 +11774,12 @@ static size_t decode_maximum_threshold_price_options_numeric_pair(MaximumThresho
   return at;
 }
 
+/* every field of Maximum Threshold Price Options Numeric Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_options_numeric_pair(const MaximumThresholdPriceOptionsNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->maximum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Options Numeric Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_options_numeric_pair(const MaximumThresholdPriceOptionsNumericPair *read, const MaximumThresholdPriceOptionsNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->maximum_threshold_price_options[i] == written->maximum_threshold_price_options[i]); }
@@ -10424,6 +11795,7 @@ static void check_maximum_threshold_price_options_numeric_pair(void) {
 
   any_maximum_threshold_price_options_numeric_pair(&sent);
   assert(encode_maximum_threshold_price_options_numeric_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_options_numeric_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_options_numeric_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_options_numeric_pair(&got, &sent);
 
@@ -10462,6 +11834,12 @@ static size_t decode_minimum_threshold_price_options_negative_whole_pair(Minimum
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Whole Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_whole_pair(const MinimumThresholdPriceOptionsNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Whole Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_whole_pair(const MinimumThresholdPriceOptionsNegativeWholePair *read, const MinimumThresholdPriceOptionsNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10477,6 +11855,7 @@ static void check_minimum_threshold_price_options_negative_whole_pair(void) {
 
   any_minimum_threshold_price_options_negative_whole_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_whole_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_whole_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_whole_pair(&got, &sent);
 
@@ -10515,6 +11894,12 @@ static size_t decode_minimum_threshold_price_options_negative_ten_pair(MinimumTh
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Ten Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_ten_pair(const MinimumThresholdPriceOptionsNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Ten Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_ten_pair(const MinimumThresholdPriceOptionsNegativeTenPair *read, const MinimumThresholdPriceOptionsNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10530,6 +11915,7 @@ static void check_minimum_threshold_price_options_negative_ten_pair(void) {
 
   any_minimum_threshold_price_options_negative_ten_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_ten_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_ten_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_ten_pair(&got, &sent);
 
@@ -10568,6 +11954,12 @@ static size_t decode_minimum_threshold_price_options_negative_hundred_pair(Minim
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Hundred Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_hundred_pair(const MinimumThresholdPriceOptionsNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Hundred Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_hundred_pair(const MinimumThresholdPriceOptionsNegativeHundredPair *read, const MinimumThresholdPriceOptionsNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10583,6 +11975,7 @@ static void check_minimum_threshold_price_options_negative_hundred_pair(void) {
 
   any_minimum_threshold_price_options_negative_hundred_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_hundred_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_hundred_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_hundred_pair(&got, &sent);
 
@@ -10621,6 +12014,12 @@ static size_t decode_minimum_threshold_price_options_negative_thousand_pair(Mini
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_thousand_pair(const MinimumThresholdPriceOptionsNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_thousand_pair(const MinimumThresholdPriceOptionsNegativeThousandPair *read, const MinimumThresholdPriceOptionsNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10636,6 +12035,7 @@ static void check_minimum_threshold_price_options_negative_thousand_pair(void) {
 
   any_minimum_threshold_price_options_negative_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_thousand_pair(&got, &sent);
 
@@ -10674,6 +12074,12 @@ static size_t decode_minimum_threshold_price_options_negative_ten_thousand_pair(
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_ten_thousand_pair(const MinimumThresholdPriceOptionsNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_ten_thousand_pair(const MinimumThresholdPriceOptionsNegativeTenThousandPair *read, const MinimumThresholdPriceOptionsNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10689,6 +12095,7 @@ static void check_minimum_threshold_price_options_negative_ten_thousand_pair(voi
 
   any_minimum_threshold_price_options_negative_ten_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_ten_thousand_pair(&got, &sent);
 
@@ -10727,6 +12134,12 @@ static size_t decode_minimum_threshold_price_options_negative_hundred_thousand_p
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_hundred_thousand_pair(const MinimumThresholdPriceOptionsNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_hundred_thousand_pair(const MinimumThresholdPriceOptionsNegativeHundredThousandPair *read, const MinimumThresholdPriceOptionsNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10742,6 +12155,7 @@ static void check_minimum_threshold_price_options_negative_hundred_thousand_pair
 
   any_minimum_threshold_price_options_negative_hundred_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_hundred_thousand_pair(&got, &sent);
 
@@ -10780,6 +12194,12 @@ static size_t decode_minimum_threshold_price_options_negative_million_pair(Minim
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Negative Million Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_negative_million_pair(const MinimumThresholdPriceOptionsNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Negative Million Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_negative_million_pair(const MinimumThresholdPriceOptionsNegativeMillionPair *read, const MinimumThresholdPriceOptionsNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_options[i] == written->raw_minimum_threshold_price_options[i]); }
@@ -10795,6 +12215,7 @@ static void check_minimum_threshold_price_options_negative_million_pair(void) {
 
   any_minimum_threshold_price_options_negative_million_pair(&sent);
   assert(encode_minimum_threshold_price_options_negative_million_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_negative_million_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_negative_million_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_negative_million_pair(&got, &sent);
 
@@ -10833,6 +12254,12 @@ static size_t decode_minimum_threshold_price_options_numeric_pair(MinimumThresho
   return at;
 }
 
+/* every field of Minimum Threshold Price Options Numeric Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_options_numeric_pair(const MinimumThresholdPriceOptionsNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->minimum_threshold_price_options[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Options Numeric Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_options_numeric_pair(const MinimumThresholdPriceOptionsNumericPair *read, const MinimumThresholdPriceOptionsNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->minimum_threshold_price_options[i] == written->minimum_threshold_price_options[i]); }
@@ -10848,6 +12275,7 @@ static void check_minimum_threshold_price_options_numeric_pair(void) {
 
   any_minimum_threshold_price_options_numeric_pair(&sent);
   assert(encode_minimum_threshold_price_options_numeric_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_options_numeric_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_options_numeric_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_options_numeric_pair(&got, &sent);
 
@@ -10886,6 +12314,12 @@ static size_t decode_tick_increment_numeric_pair(TickIncrementNumericPair *recor
   return at;
 }
 
+/* every field of Tick Increment Numeric Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_pair(const TickIncrementNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_pair(const TickIncrementNumericPair *read, const TickIncrementNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->tick_increment_numeric[i] == written->tick_increment_numeric[i]); }
@@ -10901,6 +12335,7 @@ static void check_tick_increment_numeric_pair(void) {
 
   any_tick_increment_numeric_pair(&sent);
   assert(encode_tick_increment_numeric_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_pair(&got, &sent);
 
@@ -10939,6 +12374,12 @@ static size_t decode_tick_increment_numeric_negative_whole_pair(TickIncrementNum
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Whole Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_whole_pair(const TickIncrementNumericNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Whole Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_whole_pair(const TickIncrementNumericNegativeWholePair *read, const TickIncrementNumericNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -10954,6 +12395,7 @@ static void check_tick_increment_numeric_negative_whole_pair(void) {
 
   any_tick_increment_numeric_negative_whole_pair(&sent);
   assert(encode_tick_increment_numeric_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_whole_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_whole_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_whole_pair(&got, &sent);
 
@@ -10992,6 +12434,12 @@ static size_t decode_tick_increment_numeric_negative_ten_pair(TickIncrementNumer
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Ten Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_ten_pair(const TickIncrementNumericNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Ten Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_ten_pair(const TickIncrementNumericNegativeTenPair *read, const TickIncrementNumericNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11007,6 +12455,7 @@ static void check_tick_increment_numeric_negative_ten_pair(void) {
 
   any_tick_increment_numeric_negative_ten_pair(&sent);
   assert(encode_tick_increment_numeric_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_ten_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_ten_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_ten_pair(&got, &sent);
 
@@ -11045,6 +12494,12 @@ static size_t decode_tick_increment_numeric_negative_hundred_pair(TickIncrementN
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Hundred Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_hundred_pair(const TickIncrementNumericNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Hundred Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_hundred_pair(const TickIncrementNumericNegativeHundredPair *read, const TickIncrementNumericNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11060,6 +12515,7 @@ static void check_tick_increment_numeric_negative_hundred_pair(void) {
 
   any_tick_increment_numeric_negative_hundred_pair(&sent);
   assert(encode_tick_increment_numeric_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_hundred_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_hundred_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_hundred_pair(&got, &sent);
 
@@ -11098,6 +12554,12 @@ static size_t decode_tick_increment_numeric_negative_thousand_pair(TickIncrement
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Thousand Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_thousand_pair(const TickIncrementNumericNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Thousand Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_thousand_pair(const TickIncrementNumericNegativeThousandPair *read, const TickIncrementNumericNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11113,6 +12575,7 @@ static void check_tick_increment_numeric_negative_thousand_pair(void) {
 
   any_tick_increment_numeric_negative_thousand_pair(&sent);
   assert(encode_tick_increment_numeric_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_thousand_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_thousand_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_thousand_pair(&got, &sent);
 
@@ -11151,6 +12614,12 @@ static size_t decode_tick_increment_numeric_negative_ten_thousand_pair(TickIncre
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_ten_thousand_pair(const TickIncrementNumericNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_ten_thousand_pair(const TickIncrementNumericNegativeTenThousandPair *read, const TickIncrementNumericNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11166,6 +12635,7 @@ static void check_tick_increment_numeric_negative_ten_thousand_pair(void) {
 
   any_tick_increment_numeric_negative_ten_thousand_pair(&sent);
   assert(encode_tick_increment_numeric_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_ten_thousand_pair(&got, &sent);
 
@@ -11204,6 +12674,12 @@ static size_t decode_tick_increment_numeric_negative_hundred_thousand_pair(TickI
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_hundred_thousand_pair(const TickIncrementNumericNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_hundred_thousand_pair(const TickIncrementNumericNegativeHundredThousandPair *read, const TickIncrementNumericNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11219,6 +12695,7 @@ static void check_tick_increment_numeric_negative_hundred_thousand_pair(void) {
 
   any_tick_increment_numeric_negative_hundred_thousand_pair(&sent);
   assert(encode_tick_increment_numeric_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_hundred_thousand_pair(&got, &sent);
 
@@ -11257,6 +12734,12 @@ static size_t decode_tick_increment_numeric_negative_million_pair(TickIncrementN
   return at;
 }
 
+/* every field of Tick Increment Numeric Negative Million Pair lies on the wire at its own offset */
+static void lies_tick_increment_numeric_negative_million_pair(const TickIncrementNumericNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_increment_numeric[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Numeric Negative Million Pair is what was written, byte for byte */
 static void equal_tick_increment_numeric_negative_million_pair(const TickIncrementNumericNegativeMillionPair *read, const TickIncrementNumericNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_increment_numeric[i] == written->raw_tick_increment_numeric[i]); }
@@ -11272,6 +12755,7 @@ static void check_tick_increment_numeric_negative_million_pair(void) {
 
   any_tick_increment_numeric_negative_million_pair(&sent);
   assert(encode_tick_increment_numeric_negative_million_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_numeric_negative_million_pair(&sent, wire, 0);
   assert(decode_tick_increment_numeric_negative_million_pair(&got, wire, 0) == 8);
   equal_tick_increment_numeric_negative_million_pair(&got, &sent);
 
@@ -11310,6 +12794,12 @@ static size_t decode_tick_increment_raw_pair(TickIncrementRawPair *record, const
   return at;
 }
 
+/* every field of Tick Increment Raw Pair lies on the wire at its own offset */
+static void lies_tick_increment_raw_pair(const TickIncrementRawPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->tick_increment_raw[i]); }
+  assert(wire[at + 7] == record->tick_increment_fraction_indicator);
+}
+
 /* what was read of Tick Increment Raw Pair is what was written, byte for byte */
 static void equal_tick_increment_raw_pair(const TickIncrementRawPair *read, const TickIncrementRawPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->tick_increment_raw[i] == written->tick_increment_raw[i]); }
@@ -11325,6 +12815,7 @@ static void check_tick_increment_raw_pair(void) {
 
   any_tick_increment_raw_pair(&sent);
   assert(encode_tick_increment_raw_pair(&sent, wire, 0) == 8);
+  lies_tick_increment_raw_pair(&sent, wire, 0);
   assert(decode_tick_increment_raw_pair(&got, wire, 0) == 8);
   equal_tick_increment_raw_pair(&got, &sent);
 
@@ -11363,6 +12854,12 @@ static size_t decode_tick_value_negative_whole_pair(TickValueNegativeWholePair *
   return at;
 }
 
+/* every field of Tick Value Negative Whole Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_whole_pair(const TickValueNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Whole Pair is what was written, byte for byte */
 static void equal_tick_value_negative_whole_pair(const TickValueNegativeWholePair *read, const TickValueNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11378,6 +12875,7 @@ static void check_tick_value_negative_whole_pair(void) {
 
   any_tick_value_negative_whole_pair(&sent);
   assert(encode_tick_value_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_whole_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_whole_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_whole_pair(&got, &sent);
 
@@ -11416,6 +12914,12 @@ static size_t decode_tick_value_negative_ten_pair(TickValueNegativeTenPair *reco
   return at;
 }
 
+/* every field of Tick Value Negative Ten Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_ten_pair(const TickValueNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Ten Pair is what was written, byte for byte */
 static void equal_tick_value_negative_ten_pair(const TickValueNegativeTenPair *read, const TickValueNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11431,6 +12935,7 @@ static void check_tick_value_negative_ten_pair(void) {
 
   any_tick_value_negative_ten_pair(&sent);
   assert(encode_tick_value_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_ten_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_ten_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_ten_pair(&got, &sent);
 
@@ -11469,6 +12974,12 @@ static size_t decode_tick_value_negative_hundred_pair(TickValueNegativeHundredPa
   return at;
 }
 
+/* every field of Tick Value Negative Hundred Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_hundred_pair(const TickValueNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Hundred Pair is what was written, byte for byte */
 static void equal_tick_value_negative_hundred_pair(const TickValueNegativeHundredPair *read, const TickValueNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11484,6 +12995,7 @@ static void check_tick_value_negative_hundred_pair(void) {
 
   any_tick_value_negative_hundred_pair(&sent);
   assert(encode_tick_value_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_hundred_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_hundred_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_hundred_pair(&got, &sent);
 
@@ -11522,6 +13034,12 @@ static size_t decode_tick_value_negative_thousand_pair(TickValueNegativeThousand
   return at;
 }
 
+/* every field of Tick Value Negative Thousand Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_thousand_pair(const TickValueNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Thousand Pair is what was written, byte for byte */
 static void equal_tick_value_negative_thousand_pair(const TickValueNegativeThousandPair *read, const TickValueNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11537,6 +13055,7 @@ static void check_tick_value_negative_thousand_pair(void) {
 
   any_tick_value_negative_thousand_pair(&sent);
   assert(encode_tick_value_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_thousand_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_thousand_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_thousand_pair(&got, &sent);
 
@@ -11575,6 +13094,12 @@ static size_t decode_tick_value_negative_ten_thousand_pair(TickValueNegativeTenT
   return at;
 }
 
+/* every field of Tick Value Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_ten_thousand_pair(const TickValueNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_tick_value_negative_ten_thousand_pair(const TickValueNegativeTenThousandPair *read, const TickValueNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11590,6 +13115,7 @@ static void check_tick_value_negative_ten_thousand_pair(void) {
 
   any_tick_value_negative_ten_thousand_pair(&sent);
   assert(encode_tick_value_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_ten_thousand_pair(&got, &sent);
 
@@ -11628,6 +13154,12 @@ static size_t decode_tick_value_negative_hundred_thousand_pair(TickValueNegative
   return at;
 }
 
+/* every field of Tick Value Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_hundred_thousand_pair(const TickValueNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_tick_value_negative_hundred_thousand_pair(const TickValueNegativeHundredThousandPair *read, const TickValueNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11643,6 +13175,7 @@ static void check_tick_value_negative_hundred_thousand_pair(void) {
 
   any_tick_value_negative_hundred_thousand_pair(&sent);
   assert(encode_tick_value_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_hundred_thousand_pair(&got, &sent);
 
@@ -11681,6 +13214,12 @@ static size_t decode_tick_value_negative_million_pair(TickValueNegativeMillionPa
   return at;
 }
 
+/* every field of Tick Value Negative Million Pair lies on the wire at its own offset */
+static void lies_tick_value_negative_million_pair(const TickValueNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Negative Million Pair is what was written, byte for byte */
 static void equal_tick_value_negative_million_pair(const TickValueNegativeMillionPair *read, const TickValueNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_value[i] == written->raw_tick_value[i]); }
@@ -11696,6 +13235,7 @@ static void check_tick_value_negative_million_pair(void) {
 
   any_tick_value_negative_million_pair(&sent);
   assert(encode_tick_value_negative_million_pair(&sent, wire, 0) == 8);
+  lies_tick_value_negative_million_pair(&sent, wire, 0);
   assert(decode_tick_value_negative_million_pair(&got, wire, 0) == 8);
   equal_tick_value_negative_million_pair(&got, &sent);
 
@@ -11734,6 +13274,12 @@ static size_t decode_tick_value_numeric_pair(TickValueNumericPair *record, const
   return at;
 }
 
+/* every field of Tick Value Numeric Pair lies on the wire at its own offset */
+static void lies_tick_value_numeric_pair(const TickValueNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->tick_value[i]); }
+  assert(wire[at + 7] == record->tick_value_fraction_indicator);
+}
+
 /* what was read of Tick Value Numeric Pair is what was written, byte for byte */
 static void equal_tick_value_numeric_pair(const TickValueNumericPair *read, const TickValueNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->tick_value[i] == written->tick_value[i]); }
@@ -11749,6 +13295,7 @@ static void check_tick_value_numeric_pair(void) {
 
   any_tick_value_numeric_pair(&sent);
   assert(encode_tick_value_numeric_pair(&sent, wire, 0) == 8);
+  lies_tick_value_numeric_pair(&sent, wire, 0);
   assert(decode_tick_value_numeric_pair(&got, wire, 0) == 8);
   equal_tick_value_numeric_pair(&got, &sent);
 
@@ -11796,6 +13343,14 @@ static size_t decode_underlying_instrument_keys_message(UnderlyingInstrumentKeys
   return at;
 }
 
+/* every field of Underlying Instrument Keys Message lies on the wire at its own offset */
+static void lies_underlying_instrument_keys_message(const UnderlyingInstrumentKeysMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->group_instrument[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 3 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 7 + i] == record->instrument_external_code[i]); }
+}
+
 /* what was read of Underlying Instrument Keys Message is what was written, byte for byte */
 static void equal_underlying_instrument_keys_message(const UnderlyingInstrumentKeysMessage *read, const UnderlyingInstrumentKeysMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -11813,6 +13368,7 @@ static void check_underlying_instrument_keys_message(void) {
 
   any_underlying_instrument_keys_message(&sent);
   assert(encode_underlying_instrument_keys_message(&sent, wire, 0) == 37);
+  lies_underlying_instrument_keys_message(&sent, wire, 0);
   assert(decode_underlying_instrument_keys_message(&got, wire, 0) == 37);
   equal_underlying_instrument_keys_message(&got, &sent);
 
@@ -11851,6 +13407,12 @@ static size_t decode_maximum_threshold_price_futures_negative_whole_pair(Maximum
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Whole Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_whole_pair(const MaximumThresholdPriceFuturesNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Whole Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_whole_pair(const MaximumThresholdPriceFuturesNegativeWholePair *read, const MaximumThresholdPriceFuturesNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -11866,6 +13428,7 @@ static void check_maximum_threshold_price_futures_negative_whole_pair(void) {
 
   any_maximum_threshold_price_futures_negative_whole_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_whole_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_whole_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_whole_pair(&got, &sent);
 
@@ -11904,6 +13467,12 @@ static size_t decode_maximum_threshold_price_futures_negative_ten_pair(MaximumTh
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Ten Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_ten_pair(const MaximumThresholdPriceFuturesNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Ten Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_ten_pair(const MaximumThresholdPriceFuturesNegativeTenPair *read, const MaximumThresholdPriceFuturesNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -11919,6 +13488,7 @@ static void check_maximum_threshold_price_futures_negative_ten_pair(void) {
 
   any_maximum_threshold_price_futures_negative_ten_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_ten_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_ten_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_ten_pair(&got, &sent);
 
@@ -11957,6 +13527,12 @@ static size_t decode_maximum_threshold_price_futures_negative_hundred_pair(Maxim
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Hundred Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_hundred_pair(const MaximumThresholdPriceFuturesNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Hundred Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_hundred_pair(const MaximumThresholdPriceFuturesNegativeHundredPair *read, const MaximumThresholdPriceFuturesNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -11972,6 +13548,7 @@ static void check_maximum_threshold_price_futures_negative_hundred_pair(void) {
 
   any_maximum_threshold_price_futures_negative_hundred_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_hundred_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_hundred_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_hundred_pair(&got, &sent);
 
@@ -12010,6 +13587,12 @@ static size_t decode_maximum_threshold_price_futures_negative_thousand_pair(Maxi
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_thousand_pair(const MaximumThresholdPriceFuturesNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_thousand_pair(const MaximumThresholdPriceFuturesNegativeThousandPair *read, const MaximumThresholdPriceFuturesNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -12025,6 +13608,7 @@ static void check_maximum_threshold_price_futures_negative_thousand_pair(void) {
 
   any_maximum_threshold_price_futures_negative_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_thousand_pair(&got, &sent);
 
@@ -12063,6 +13647,12 @@ static size_t decode_maximum_threshold_price_futures_negative_ten_thousand_pair(
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_ten_thousand_pair(const MaximumThresholdPriceFuturesNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_ten_thousand_pair(const MaximumThresholdPriceFuturesNegativeTenThousandPair *read, const MaximumThresholdPriceFuturesNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -12078,6 +13668,7 @@ static void check_maximum_threshold_price_futures_negative_ten_thousand_pair(voi
 
   any_maximum_threshold_price_futures_negative_ten_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_ten_thousand_pair(&got, &sent);
 
@@ -12116,6 +13707,12 @@ static size_t decode_maximum_threshold_price_futures_negative_hundred_thousand_p
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_hundred_thousand_pair(const MaximumThresholdPriceFuturesNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_hundred_thousand_pair(const MaximumThresholdPriceFuturesNegativeHundredThousandPair *read, const MaximumThresholdPriceFuturesNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -12131,6 +13728,7 @@ static void check_maximum_threshold_price_futures_negative_hundred_thousand_pair
 
   any_maximum_threshold_price_futures_negative_hundred_thousand_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_hundred_thousand_pair(&got, &sent);
 
@@ -12169,6 +13767,12 @@ static size_t decode_maximum_threshold_price_futures_negative_million_pair(Maxim
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Negative Million Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_negative_million_pair(const MaximumThresholdPriceFuturesNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Negative Million Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_negative_million_pair(const MaximumThresholdPriceFuturesNegativeMillionPair *read, const MaximumThresholdPriceFuturesNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_maximum_threshold_price_futures[i] == written->raw_maximum_threshold_price_futures[i]); }
@@ -12184,6 +13788,7 @@ static void check_maximum_threshold_price_futures_negative_million_pair(void) {
 
   any_maximum_threshold_price_futures_negative_million_pair(&sent);
   assert(encode_maximum_threshold_price_futures_negative_million_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_negative_million_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_negative_million_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_negative_million_pair(&got, &sent);
 
@@ -12222,6 +13827,12 @@ static size_t decode_maximum_threshold_price_futures_numeric_pair(MaximumThresho
   return at;
 }
 
+/* every field of Maximum Threshold Price Futures Numeric Pair lies on the wire at its own offset */
+static void lies_maximum_threshold_price_futures_numeric_pair(const MaximumThresholdPriceFuturesNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->maximum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->maximum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Maximum Threshold Price Futures Numeric Pair is what was written, byte for byte */
 static void equal_maximum_threshold_price_futures_numeric_pair(const MaximumThresholdPriceFuturesNumericPair *read, const MaximumThresholdPriceFuturesNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->maximum_threshold_price_futures[i] == written->maximum_threshold_price_futures[i]); }
@@ -12237,6 +13848,7 @@ static void check_maximum_threshold_price_futures_numeric_pair(void) {
 
   any_maximum_threshold_price_futures_numeric_pair(&sent);
   assert(encode_maximum_threshold_price_futures_numeric_pair(&sent, wire, 0) == 8);
+  lies_maximum_threshold_price_futures_numeric_pair(&sent, wire, 0);
   assert(decode_maximum_threshold_price_futures_numeric_pair(&got, wire, 0) == 8);
   equal_maximum_threshold_price_futures_numeric_pair(&got, &sent);
 
@@ -12275,6 +13887,12 @@ static size_t decode_minimum_threshold_price_futures_negative_whole_pair(Minimum
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Whole Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_whole_pair(const MinimumThresholdPriceFuturesNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Whole Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_whole_pair(const MinimumThresholdPriceFuturesNegativeWholePair *read, const MinimumThresholdPriceFuturesNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12290,6 +13908,7 @@ static void check_minimum_threshold_price_futures_negative_whole_pair(void) {
 
   any_minimum_threshold_price_futures_negative_whole_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_whole_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_whole_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_whole_pair(&got, &sent);
 
@@ -12328,6 +13947,12 @@ static size_t decode_minimum_threshold_price_futures_negative_ten_pair(MinimumTh
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Ten Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_ten_pair(const MinimumThresholdPriceFuturesNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Ten Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_ten_pair(const MinimumThresholdPriceFuturesNegativeTenPair *read, const MinimumThresholdPriceFuturesNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12343,6 +13968,7 @@ static void check_minimum_threshold_price_futures_negative_ten_pair(void) {
 
   any_minimum_threshold_price_futures_negative_ten_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_ten_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_ten_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_ten_pair(&got, &sent);
 
@@ -12381,6 +14007,12 @@ static size_t decode_minimum_threshold_price_futures_negative_hundred_pair(Minim
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Hundred Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_hundred_pair(const MinimumThresholdPriceFuturesNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Hundred Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_hundred_pair(const MinimumThresholdPriceFuturesNegativeHundredPair *read, const MinimumThresholdPriceFuturesNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12396,6 +14028,7 @@ static void check_minimum_threshold_price_futures_negative_hundred_pair(void) {
 
   any_minimum_threshold_price_futures_negative_hundred_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_hundred_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_hundred_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_hundred_pair(&got, &sent);
 
@@ -12434,6 +14067,12 @@ static size_t decode_minimum_threshold_price_futures_negative_thousand_pair(Mini
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_thousand_pair(const MinimumThresholdPriceFuturesNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_thousand_pair(const MinimumThresholdPriceFuturesNegativeThousandPair *read, const MinimumThresholdPriceFuturesNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12449,6 +14088,7 @@ static void check_minimum_threshold_price_futures_negative_thousand_pair(void) {
 
   any_minimum_threshold_price_futures_negative_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_thousand_pair(&got, &sent);
 
@@ -12487,6 +14127,12 @@ static size_t decode_minimum_threshold_price_futures_negative_ten_thousand_pair(
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_ten_thousand_pair(const MinimumThresholdPriceFuturesNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_ten_thousand_pair(const MinimumThresholdPriceFuturesNegativeTenThousandPair *read, const MinimumThresholdPriceFuturesNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12502,6 +14148,7 @@ static void check_minimum_threshold_price_futures_negative_ten_thousand_pair(voi
 
   any_minimum_threshold_price_futures_negative_ten_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_ten_thousand_pair(&got, &sent);
 
@@ -12540,6 +14187,12 @@ static size_t decode_minimum_threshold_price_futures_negative_hundred_thousand_p
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_hundred_thousand_pair(const MinimumThresholdPriceFuturesNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_hundred_thousand_pair(const MinimumThresholdPriceFuturesNegativeHundredThousandPair *read, const MinimumThresholdPriceFuturesNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12555,6 +14208,7 @@ static void check_minimum_threshold_price_futures_negative_hundred_thousand_pair
 
   any_minimum_threshold_price_futures_negative_hundred_thousand_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_hundred_thousand_pair(&got, &sent);
 
@@ -12593,6 +14247,12 @@ static size_t decode_minimum_threshold_price_futures_negative_million_pair(Minim
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Negative Million Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_negative_million_pair(const MinimumThresholdPriceFuturesNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Negative Million Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_negative_million_pair(const MinimumThresholdPriceFuturesNegativeMillionPair *read, const MinimumThresholdPriceFuturesNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_minimum_threshold_price_futures[i] == written->raw_minimum_threshold_price_futures[i]); }
@@ -12608,6 +14268,7 @@ static void check_minimum_threshold_price_futures_negative_million_pair(void) {
 
   any_minimum_threshold_price_futures_negative_million_pair(&sent);
   assert(encode_minimum_threshold_price_futures_negative_million_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_negative_million_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_negative_million_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_negative_million_pair(&got, &sent);
 
@@ -12646,6 +14307,12 @@ static size_t decode_minimum_threshold_price_futures_numeric_pair(MinimumThresho
   return at;
 }
 
+/* every field of Minimum Threshold Price Futures Numeric Pair lies on the wire at its own offset */
+static void lies_minimum_threshold_price_futures_numeric_pair(const MinimumThresholdPriceFuturesNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->minimum_threshold_price_futures[i]); }
+  assert(wire[at + 7] == record->minimum_threshold_price_fraction_indicator);
+}
+
 /* what was read of Minimum Threshold Price Futures Numeric Pair is what was written, byte for byte */
 static void equal_minimum_threshold_price_futures_numeric_pair(const MinimumThresholdPriceFuturesNumericPair *read, const MinimumThresholdPriceFuturesNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->minimum_threshold_price_futures[i] == written->minimum_threshold_price_futures[i]); }
@@ -12661,6 +14328,7 @@ static void check_minimum_threshold_price_futures_numeric_pair(void) {
 
   any_minimum_threshold_price_futures_numeric_pair(&sent);
   assert(encode_minimum_threshold_price_futures_numeric_pair(&sent, wire, 0) == 8);
+  lies_minimum_threshold_price_futures_numeric_pair(&sent, wire, 0);
   assert(decode_minimum_threshold_price_futures_numeric_pair(&got, wire, 0) == 8);
   equal_minimum_threshold_price_futures_numeric_pair(&got, &sent);
 
@@ -12708,6 +14376,14 @@ static size_t decode_associated_product(AssociatedProduct *record, const uint8_t
   return at;
 }
 
+/* every field of Associated Product lies on the wire at its own offset */
+static void lies_associated_product(const AssociatedProduct *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->root_symbol[i]); }
+  assert(wire[at + 6] == record->symbol_month);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 7 + i] == record->symbol_year[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 9 + i] == record->expiry_day[i]); }
+}
+
 /* what was read of Associated Product is what was written, byte for byte */
 static void equal_associated_product(const AssociatedProduct *read, const AssociatedProduct *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->root_symbol[i] == written->root_symbol[i]); }
@@ -12725,6 +14401,7 @@ static void check_associated_product(void) {
 
   any_associated_product(&sent);
   assert(encode_associated_product(&sent, wire, 0) == 11);
+  lies_associated_product(&sent, wire, 0);
   assert(decode_associated_product(&got, wire, 0) == 11);
   equal_associated_product(&got, &sent);
 
@@ -12763,6 +14440,12 @@ static size_t decode_leg_ratio_or_delta_negative_whole_pair(LegRatioOrDeltaNegat
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Whole Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_whole_pair(const LegRatioOrDeltaNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Whole Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_whole_pair(const LegRatioOrDeltaNegativeWholePair *read, const LegRatioOrDeltaNegativeWholePair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -12778,6 +14461,7 @@ static void check_leg_ratio_or_delta_negative_whole_pair(void) {
 
   any_leg_ratio_or_delta_negative_whole_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_whole_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_whole_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_whole_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_whole_pair(&got, &sent);
 
@@ -12816,6 +14500,12 @@ static size_t decode_leg_ratio_or_delta_negative_ten_pair(LegRatioOrDeltaNegativ
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Ten Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_ten_pair(const LegRatioOrDeltaNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Ten Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_ten_pair(const LegRatioOrDeltaNegativeTenPair *read, const LegRatioOrDeltaNegativeTenPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -12831,6 +14521,7 @@ static void check_leg_ratio_or_delta_negative_ten_pair(void) {
 
   any_leg_ratio_or_delta_negative_ten_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_ten_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_ten_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_ten_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_ten_pair(&got, &sent);
 
@@ -12869,6 +14560,12 @@ static size_t decode_leg_ratio_or_delta_negative_hundred_pair(LegRatioOrDeltaNeg
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Hundred Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_hundred_pair(const LegRatioOrDeltaNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Hundred Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_hundred_pair(const LegRatioOrDeltaNegativeHundredPair *read, const LegRatioOrDeltaNegativeHundredPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -12884,6 +14581,7 @@ static void check_leg_ratio_or_delta_negative_hundred_pair(void) {
 
   any_leg_ratio_or_delta_negative_hundred_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_hundred_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_hundred_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_hundred_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_hundred_pair(&got, &sent);
 
@@ -12922,6 +14620,12 @@ static size_t decode_leg_ratio_or_delta_negative_thousand_pair(LegRatioOrDeltaNe
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Thousand Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_thousand_pair(const LegRatioOrDeltaNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Thousand Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_thousand_pair(const LegRatioOrDeltaNegativeThousandPair *read, const LegRatioOrDeltaNegativeThousandPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -12937,6 +14641,7 @@ static void check_leg_ratio_or_delta_negative_thousand_pair(void) {
 
   any_leg_ratio_or_delta_negative_thousand_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_thousand_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_thousand_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_thousand_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_thousand_pair(&got, &sent);
 
@@ -12975,6 +14680,12 @@ static size_t decode_leg_ratio_or_delta_negative_ten_thousand_pair(LegRatioOrDel
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_ten_thousand_pair(const LegRatioOrDeltaNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_ten_thousand_pair(const LegRatioOrDeltaNegativeTenThousandPair *read, const LegRatioOrDeltaNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -12990,6 +14701,7 @@ static void check_leg_ratio_or_delta_negative_ten_thousand_pair(void) {
 
   any_leg_ratio_or_delta_negative_ten_thousand_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_ten_thousand_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_ten_thousand_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_ten_thousand_pair(&got, &sent);
 
@@ -13028,6 +14740,12 @@ static size_t decode_leg_ratio_or_delta_negative_hundred_thousand_pair(LegRatioO
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_hundred_thousand_pair(const LegRatioOrDeltaNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_hundred_thousand_pair(const LegRatioOrDeltaNegativeHundredThousandPair *read, const LegRatioOrDeltaNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -13043,6 +14761,7 @@ static void check_leg_ratio_or_delta_negative_hundred_thousand_pair(void) {
 
   any_leg_ratio_or_delta_negative_hundred_thousand_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_hundred_thousand_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_hundred_thousand_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_hundred_thousand_pair(&got, &sent);
 
@@ -13081,6 +14800,12 @@ static size_t decode_leg_ratio_or_delta_negative_million_pair(LegRatioOrDeltaNeg
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Negative Million Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_negative_million_pair(const LegRatioOrDeltaNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->raw_leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Negative Million Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_negative_million_pair(const LegRatioOrDeltaNegativeMillionPair *read, const LegRatioOrDeltaNegativeMillionPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->raw_leg_ratio_or_delta[i] == written->raw_leg_ratio_or_delta[i]); }
@@ -13096,6 +14821,7 @@ static void check_leg_ratio_or_delta_negative_million_pair(void) {
 
   any_leg_ratio_or_delta_negative_million_pair(&sent);
   assert(encode_leg_ratio_or_delta_negative_million_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_negative_million_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_negative_million_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_negative_million_pair(&got, &sent);
 
@@ -13134,6 +14860,12 @@ static size_t decode_leg_ratio_or_delta_numeric_pair(LegRatioOrDeltaNumericPair 
   return at;
 }
 
+/* every field of Leg Ratio Or Delta Numeric Pair lies on the wire at its own offset */
+static void lies_leg_ratio_or_delta_numeric_pair(const LegRatioOrDeltaNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->leg_ratio_or_delta[i]); }
+  assert(wire[at + 4] == record->leg_ratio_or_delta_fraction_indicator);
+}
+
 /* what was read of Leg Ratio Or Delta Numeric Pair is what was written, byte for byte */
 static void equal_leg_ratio_or_delta_numeric_pair(const LegRatioOrDeltaNumericPair *read, const LegRatioOrDeltaNumericPair *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->leg_ratio_or_delta[i] == written->leg_ratio_or_delta[i]); }
@@ -13149,6 +14881,7 @@ static void check_leg_ratio_or_delta_numeric_pair(void) {
 
   any_leg_ratio_or_delta_numeric_pair(&sent);
   assert(encode_leg_ratio_or_delta_numeric_pair(&sent, wire, 0) == 5);
+  lies_leg_ratio_or_delta_numeric_pair(&sent, wire, 0);
   assert(decode_leg_ratio_or_delta_numeric_pair(&got, wire, 0) == 5);
   equal_leg_ratio_or_delta_numeric_pair(&got, &sent);
 
@@ -13187,6 +14920,12 @@ static size_t decode_leg_price_negative_whole_pair(LegPriceNegativeWholePair *re
   return at;
 }
 
+/* every field of Leg Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_whole_pair(const LegPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Whole Pair is what was written, byte for byte */
 static void equal_leg_price_negative_whole_pair(const LegPriceNegativeWholePair *read, const LegPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13202,6 +14941,7 @@ static void check_leg_price_negative_whole_pair(void) {
 
   any_leg_price_negative_whole_pair(&sent);
   assert(encode_leg_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_whole_pair(&got, &sent);
 
@@ -13240,6 +14980,12 @@ static size_t decode_leg_price_negative_ten_pair(LegPriceNegativeTenPair *record
   return at;
 }
 
+/* every field of Leg Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_ten_pair(const LegPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Ten Pair is what was written, byte for byte */
 static void equal_leg_price_negative_ten_pair(const LegPriceNegativeTenPair *read, const LegPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13255,6 +15001,7 @@ static void check_leg_price_negative_ten_pair(void) {
 
   any_leg_price_negative_ten_pair(&sent);
   assert(encode_leg_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_ten_pair(&got, &sent);
 
@@ -13293,6 +15040,12 @@ static size_t decode_leg_price_negative_hundred_pair(LegPriceNegativeHundredPair
   return at;
 }
 
+/* every field of Leg Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_hundred_pair(const LegPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_leg_price_negative_hundred_pair(const LegPriceNegativeHundredPair *read, const LegPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13308,6 +15061,7 @@ static void check_leg_price_negative_hundred_pair(void) {
 
   any_leg_price_negative_hundred_pair(&sent);
   assert(encode_leg_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_hundred_pair(&got, &sent);
 
@@ -13346,6 +15100,12 @@ static size_t decode_leg_price_negative_thousand_pair(LegPriceNegativeThousandPa
   return at;
 }
 
+/* every field of Leg Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_thousand_pair(const LegPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_leg_price_negative_thousand_pair(const LegPriceNegativeThousandPair *read, const LegPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13361,6 +15121,7 @@ static void check_leg_price_negative_thousand_pair(void) {
 
   any_leg_price_negative_thousand_pair(&sent);
   assert(encode_leg_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_thousand_pair(&got, &sent);
 
@@ -13399,6 +15160,12 @@ static size_t decode_leg_price_negative_ten_thousand_pair(LegPriceNegativeTenTho
   return at;
 }
 
+/* every field of Leg Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_ten_thousand_pair(const LegPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_leg_price_negative_ten_thousand_pair(const LegPriceNegativeTenThousandPair *read, const LegPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13414,6 +15181,7 @@ static void check_leg_price_negative_ten_thousand_pair(void) {
 
   any_leg_price_negative_ten_thousand_pair(&sent);
   assert(encode_leg_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -13452,6 +15220,12 @@ static size_t decode_leg_price_negative_hundred_thousand_pair(LegPriceNegativeHu
   return at;
 }
 
+/* every field of Leg Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_hundred_thousand_pair(const LegPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_leg_price_negative_hundred_thousand_pair(const LegPriceNegativeHundredThousandPair *read, const LegPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13467,6 +15241,7 @@ static void check_leg_price_negative_hundred_thousand_pair(void) {
 
   any_leg_price_negative_hundred_thousand_pair(&sent);
   assert(encode_leg_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -13505,6 +15280,12 @@ static size_t decode_leg_price_negative_million_pair(LegPriceNegativeMillionPair
   return at;
 }
 
+/* every field of Leg Price Negative Million Pair lies on the wire at its own offset */
+static void lies_leg_price_negative_million_pair(const LegPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Negative Million Pair is what was written, byte for byte */
 static void equal_leg_price_negative_million_pair(const LegPriceNegativeMillionPair *read, const LegPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_leg_price[i] == written->raw_leg_price[i]); }
@@ -13520,6 +15301,7 @@ static void check_leg_price_negative_million_pair(void) {
 
   any_leg_price_negative_million_pair(&sent);
   assert(encode_leg_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_leg_price_negative_million_pair(&sent, wire, 0);
   assert(decode_leg_price_negative_million_pair(&got, wire, 0) == 8);
   equal_leg_price_negative_million_pair(&got, &sent);
 
@@ -13558,6 +15340,12 @@ static size_t decode_leg_price_numeric_pair(LegPriceNumericPair *record, const u
   return at;
 }
 
+/* every field of Leg Price Numeric Pair lies on the wire at its own offset */
+static void lies_leg_price_numeric_pair(const LegPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->leg_price[i]); }
+  assert(wire[at + 7] == record->leg_price_fraction_indicator);
+}
+
 /* what was read of Leg Price Numeric Pair is what was written, byte for byte */
 static void equal_leg_price_numeric_pair(const LegPriceNumericPair *read, const LegPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->leg_price[i] == written->leg_price[i]); }
@@ -13573,6 +15361,7 @@ static void check_leg_price_numeric_pair(void) {
 
   any_leg_price_numeric_pair(&sent);
   assert(encode_leg_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_leg_price_numeric_pair(&sent, wire, 0);
   assert(decode_leg_price_numeric_pair(&got, wire, 0) == 8);
   equal_leg_price_numeric_pair(&got, &sent);
 
@@ -13611,6 +15400,12 @@ static size_t decode_bid_price_summary_negative_whole_pair(BidPriceSummaryNegati
   return at;
 }
 
+/* every field of Bid Price Summary Negative Whole Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_whole_pair(const BidPriceSummaryNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Whole Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_whole_pair(const BidPriceSummaryNegativeWholePair *read, const BidPriceSummaryNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13626,6 +15421,7 @@ static void check_bid_price_summary_negative_whole_pair(void) {
 
   any_bid_price_summary_negative_whole_pair(&sent);
   assert(encode_bid_price_summary_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_whole_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_whole_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_whole_pair(&got, &sent);
 
@@ -13664,6 +15460,12 @@ static size_t decode_bid_price_summary_negative_ten_pair(BidPriceSummaryNegative
   return at;
 }
 
+/* every field of Bid Price Summary Negative Ten Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_ten_pair(const BidPriceSummaryNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Ten Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_ten_pair(const BidPriceSummaryNegativeTenPair *read, const BidPriceSummaryNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13679,6 +15481,7 @@ static void check_bid_price_summary_negative_ten_pair(void) {
 
   any_bid_price_summary_negative_ten_pair(&sent);
   assert(encode_bid_price_summary_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_ten_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_ten_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_ten_pair(&got, &sent);
 
@@ -13717,6 +15520,12 @@ static size_t decode_bid_price_summary_negative_hundred_pair(BidPriceSummaryNega
   return at;
 }
 
+/* every field of Bid Price Summary Negative Hundred Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_hundred_pair(const BidPriceSummaryNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Hundred Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_hundred_pair(const BidPriceSummaryNegativeHundredPair *read, const BidPriceSummaryNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13732,6 +15541,7 @@ static void check_bid_price_summary_negative_hundred_pair(void) {
 
   any_bid_price_summary_negative_hundred_pair(&sent);
   assert(encode_bid_price_summary_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_hundred_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_hundred_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_hundred_pair(&got, &sent);
 
@@ -13770,6 +15580,12 @@ static size_t decode_bid_price_summary_negative_thousand_pair(BidPriceSummaryNeg
   return at;
 }
 
+/* every field of Bid Price Summary Negative Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_thousand_pair(const BidPriceSummaryNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_thousand_pair(const BidPriceSummaryNegativeThousandPair *read, const BidPriceSummaryNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13785,6 +15601,7 @@ static void check_bid_price_summary_negative_thousand_pair(void) {
 
   any_bid_price_summary_negative_thousand_pair(&sent);
   assert(encode_bid_price_summary_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_thousand_pair(&got, &sent);
 
@@ -13823,6 +15640,12 @@ static size_t decode_bid_price_summary_negative_ten_thousand_pair(BidPriceSummar
   return at;
 }
 
+/* every field of Bid Price Summary Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_ten_thousand_pair(const BidPriceSummaryNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_ten_thousand_pair(const BidPriceSummaryNegativeTenThousandPair *read, const BidPriceSummaryNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13838,6 +15661,7 @@ static void check_bid_price_summary_negative_ten_thousand_pair(void) {
 
   any_bid_price_summary_negative_ten_thousand_pair(&sent);
   assert(encode_bid_price_summary_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_ten_thousand_pair(&got, &sent);
 
@@ -13876,6 +15700,12 @@ static size_t decode_bid_price_summary_negative_hundred_thousand_pair(BidPriceSu
   return at;
 }
 
+/* every field of Bid Price Summary Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_hundred_thousand_pair(const BidPriceSummaryNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_hundred_thousand_pair(const BidPriceSummaryNegativeHundredThousandPair *read, const BidPriceSummaryNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13891,6 +15721,7 @@ static void check_bid_price_summary_negative_hundred_thousand_pair(void) {
 
   any_bid_price_summary_negative_hundred_thousand_pair(&sent);
   assert(encode_bid_price_summary_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_hundred_thousand_pair(&got, &sent);
 
@@ -13929,6 +15760,12 @@ static size_t decode_bid_price_summary_negative_million_pair(BidPriceSummaryNega
   return at;
 }
 
+/* every field of Bid Price Summary Negative Million Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_negative_million_pair(const BidPriceSummaryNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Negative Million Pair is what was written, byte for byte */
 static void equal_bid_price_summary_negative_million_pair(const BidPriceSummaryNegativeMillionPair *read, const BidPriceSummaryNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_bid_price_summary[i] == written->raw_bid_price_summary[i]); }
@@ -13944,6 +15781,7 @@ static void check_bid_price_summary_negative_million_pair(void) {
 
   any_bid_price_summary_negative_million_pair(&sent);
   assert(encode_bid_price_summary_negative_million_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_negative_million_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_negative_million_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_negative_million_pair(&got, &sent);
 
@@ -13982,6 +15820,12 @@ static size_t decode_bid_price_summary_numeric_pair(BidPriceSummaryNumericPair *
   return at;
 }
 
+/* every field of Bid Price Summary Numeric Pair lies on the wire at its own offset */
+static void lies_bid_price_summary_numeric_pair(const BidPriceSummaryNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->bid_price_summary[i]); }
+  assert(wire[at + 7] == record->bid_price_fraction_indicator);
+}
+
 /* what was read of Bid Price Summary Numeric Pair is what was written, byte for byte */
 static void equal_bid_price_summary_numeric_pair(const BidPriceSummaryNumericPair *read, const BidPriceSummaryNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->bid_price_summary[i] == written->bid_price_summary[i]); }
@@ -13997,6 +15841,7 @@ static void check_bid_price_summary_numeric_pair(void) {
 
   any_bid_price_summary_numeric_pair(&sent);
   assert(encode_bid_price_summary_numeric_pair(&sent, wire, 0) == 8);
+  lies_bid_price_summary_numeric_pair(&sent, wire, 0);
   assert(decode_bid_price_summary_numeric_pair(&got, wire, 0) == 8);
   equal_bid_price_summary_numeric_pair(&got, &sent);
 
@@ -14035,6 +15880,12 @@ static size_t decode_ask_price_summary_negative_whole_pair(AskPriceSummaryNegati
   return at;
 }
 
+/* every field of Ask Price Summary Negative Whole Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_whole_pair(const AskPriceSummaryNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Whole Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_whole_pair(const AskPriceSummaryNegativeWholePair *read, const AskPriceSummaryNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14050,6 +15901,7 @@ static void check_ask_price_summary_negative_whole_pair(void) {
 
   any_ask_price_summary_negative_whole_pair(&sent);
   assert(encode_ask_price_summary_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_whole_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_whole_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_whole_pair(&got, &sent);
 
@@ -14088,6 +15940,12 @@ static size_t decode_ask_price_summary_negative_ten_pair(AskPriceSummaryNegative
   return at;
 }
 
+/* every field of Ask Price Summary Negative Ten Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_ten_pair(const AskPriceSummaryNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Ten Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_ten_pair(const AskPriceSummaryNegativeTenPair *read, const AskPriceSummaryNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14103,6 +15961,7 @@ static void check_ask_price_summary_negative_ten_pair(void) {
 
   any_ask_price_summary_negative_ten_pair(&sent);
   assert(encode_ask_price_summary_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_ten_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_ten_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_ten_pair(&got, &sent);
 
@@ -14141,6 +16000,12 @@ static size_t decode_ask_price_summary_negative_hundred_pair(AskPriceSummaryNega
   return at;
 }
 
+/* every field of Ask Price Summary Negative Hundred Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_hundred_pair(const AskPriceSummaryNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Hundred Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_hundred_pair(const AskPriceSummaryNegativeHundredPair *read, const AskPriceSummaryNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14156,6 +16021,7 @@ static void check_ask_price_summary_negative_hundred_pair(void) {
 
   any_ask_price_summary_negative_hundred_pair(&sent);
   assert(encode_ask_price_summary_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_hundred_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_hundred_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_hundred_pair(&got, &sent);
 
@@ -14194,6 +16060,12 @@ static size_t decode_ask_price_summary_negative_thousand_pair(AskPriceSummaryNeg
   return at;
 }
 
+/* every field of Ask Price Summary Negative Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_thousand_pair(const AskPriceSummaryNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_thousand_pair(const AskPriceSummaryNegativeThousandPair *read, const AskPriceSummaryNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14209,6 +16081,7 @@ static void check_ask_price_summary_negative_thousand_pair(void) {
 
   any_ask_price_summary_negative_thousand_pair(&sent);
   assert(encode_ask_price_summary_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_thousand_pair(&got, &sent);
 
@@ -14247,6 +16120,12 @@ static size_t decode_ask_price_summary_negative_ten_thousand_pair(AskPriceSummar
   return at;
 }
 
+/* every field of Ask Price Summary Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_ten_thousand_pair(const AskPriceSummaryNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_ten_thousand_pair(const AskPriceSummaryNegativeTenThousandPair *read, const AskPriceSummaryNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14262,6 +16141,7 @@ static void check_ask_price_summary_negative_ten_thousand_pair(void) {
 
   any_ask_price_summary_negative_ten_thousand_pair(&sent);
   assert(encode_ask_price_summary_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_ten_thousand_pair(&got, &sent);
 
@@ -14300,6 +16180,12 @@ static size_t decode_ask_price_summary_negative_hundred_thousand_pair(AskPriceSu
   return at;
 }
 
+/* every field of Ask Price Summary Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_hundred_thousand_pair(const AskPriceSummaryNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_hundred_thousand_pair(const AskPriceSummaryNegativeHundredThousandPair *read, const AskPriceSummaryNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14315,6 +16201,7 @@ static void check_ask_price_summary_negative_hundred_thousand_pair(void) {
 
   any_ask_price_summary_negative_hundred_thousand_pair(&sent);
   assert(encode_ask_price_summary_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_hundred_thousand_pair(&got, &sent);
 
@@ -14353,6 +16240,12 @@ static size_t decode_ask_price_summary_negative_million_pair(AskPriceSummaryNega
   return at;
 }
 
+/* every field of Ask Price Summary Negative Million Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_negative_million_pair(const AskPriceSummaryNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Negative Million Pair is what was written, byte for byte */
 static void equal_ask_price_summary_negative_million_pair(const AskPriceSummaryNegativeMillionPair *read, const AskPriceSummaryNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_ask_price_summary[i] == written->raw_ask_price_summary[i]); }
@@ -14368,6 +16261,7 @@ static void check_ask_price_summary_negative_million_pair(void) {
 
   any_ask_price_summary_negative_million_pair(&sent);
   assert(encode_ask_price_summary_negative_million_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_negative_million_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_negative_million_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_negative_million_pair(&got, &sent);
 
@@ -14406,6 +16300,12 @@ static size_t decode_ask_price_summary_numeric_pair(AskPriceSummaryNumericPair *
   return at;
 }
 
+/* every field of Ask Price Summary Numeric Pair lies on the wire at its own offset */
+static void lies_ask_price_summary_numeric_pair(const AskPriceSummaryNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->ask_price_summary[i]); }
+  assert(wire[at + 7] == record->ask_price_fraction_indicator);
+}
+
 /* what was read of Ask Price Summary Numeric Pair is what was written, byte for byte */
 static void equal_ask_price_summary_numeric_pair(const AskPriceSummaryNumericPair *read, const AskPriceSummaryNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->ask_price_summary[i] == written->ask_price_summary[i]); }
@@ -14421,6 +16321,7 @@ static void check_ask_price_summary_numeric_pair(void) {
 
   any_ask_price_summary_numeric_pair(&sent);
   assert(encode_ask_price_summary_numeric_pair(&sent, wire, 0) == 8);
+  lies_ask_price_summary_numeric_pair(&sent, wire, 0);
   assert(decode_ask_price_summary_numeric_pair(&got, wire, 0) == 8);
   equal_ask_price_summary_numeric_pair(&got, &sent);
 
@@ -14459,6 +16360,12 @@ static size_t decode_last_price_negative_whole_pair(LastPriceNegativeWholePair *
   return at;
 }
 
+/* every field of Last Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_last_price_negative_whole_pair(const LastPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Whole Pair is what was written, byte for byte */
 static void equal_last_price_negative_whole_pair(const LastPriceNegativeWholePair *read, const LastPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14474,6 +16381,7 @@ static void check_last_price_negative_whole_pair(void) {
 
   any_last_price_negative_whole_pair(&sent);
   assert(encode_last_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_last_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_last_price_negative_whole_pair(&got, &sent);
 
@@ -14512,6 +16420,12 @@ static size_t decode_last_price_negative_ten_pair(LastPriceNegativeTenPair *reco
   return at;
 }
 
+/* every field of Last Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_last_price_negative_ten_pair(const LastPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Ten Pair is what was written, byte for byte */
 static void equal_last_price_negative_ten_pair(const LastPriceNegativeTenPair *read, const LastPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14527,6 +16441,7 @@ static void check_last_price_negative_ten_pair(void) {
 
   any_last_price_negative_ten_pair(&sent);
   assert(encode_last_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_last_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_last_price_negative_ten_pair(&got, &sent);
 
@@ -14565,6 +16480,12 @@ static size_t decode_last_price_negative_hundred_pair(LastPriceNegativeHundredPa
   return at;
 }
 
+/* every field of Last Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_last_price_negative_hundred_pair(const LastPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_last_price_negative_hundred_pair(const LastPriceNegativeHundredPair *read, const LastPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14580,6 +16501,7 @@ static void check_last_price_negative_hundred_pair(void) {
 
   any_last_price_negative_hundred_pair(&sent);
   assert(encode_last_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_last_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_last_price_negative_hundred_pair(&got, &sent);
 
@@ -14618,6 +16540,12 @@ static size_t decode_last_price_negative_thousand_pair(LastPriceNegativeThousand
   return at;
 }
 
+/* every field of Last Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_last_price_negative_thousand_pair(const LastPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_last_price_negative_thousand_pair(const LastPriceNegativeThousandPair *read, const LastPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14633,6 +16561,7 @@ static void check_last_price_negative_thousand_pair(void) {
 
   any_last_price_negative_thousand_pair(&sent);
   assert(encode_last_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_last_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_last_price_negative_thousand_pair(&got, &sent);
 
@@ -14671,6 +16600,12 @@ static size_t decode_last_price_negative_ten_thousand_pair(LastPriceNegativeTenT
   return at;
 }
 
+/* every field of Last Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_last_price_negative_ten_thousand_pair(const LastPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_last_price_negative_ten_thousand_pair(const LastPriceNegativeTenThousandPair *read, const LastPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14686,6 +16621,7 @@ static void check_last_price_negative_ten_thousand_pair(void) {
 
   any_last_price_negative_ten_thousand_pair(&sent);
   assert(encode_last_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_last_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_last_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -14724,6 +16660,12 @@ static size_t decode_last_price_negative_hundred_thousand_pair(LastPriceNegative
   return at;
 }
 
+/* every field of Last Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_last_price_negative_hundred_thousand_pair(const LastPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_last_price_negative_hundred_thousand_pair(const LastPriceNegativeHundredThousandPair *read, const LastPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14739,6 +16681,7 @@ static void check_last_price_negative_hundred_thousand_pair(void) {
 
   any_last_price_negative_hundred_thousand_pair(&sent);
   assert(encode_last_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_last_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_last_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -14777,6 +16720,12 @@ static size_t decode_last_price_negative_million_pair(LastPriceNegativeMillionPa
   return at;
 }
 
+/* every field of Last Price Negative Million Pair lies on the wire at its own offset */
+static void lies_last_price_negative_million_pair(const LastPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Negative Million Pair is what was written, byte for byte */
 static void equal_last_price_negative_million_pair(const LastPriceNegativeMillionPair *read, const LastPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_last_price[i] == written->raw_last_price[i]); }
@@ -14792,6 +16741,7 @@ static void check_last_price_negative_million_pair(void) {
 
   any_last_price_negative_million_pair(&sent);
   assert(encode_last_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_last_price_negative_million_pair(&sent, wire, 0);
   assert(decode_last_price_negative_million_pair(&got, wire, 0) == 8);
   equal_last_price_negative_million_pair(&got, &sent);
 
@@ -14830,6 +16780,12 @@ static size_t decode_last_price_numeric_pair(LastPriceNumericPair *record, const
   return at;
 }
 
+/* every field of Last Price Numeric Pair lies on the wire at its own offset */
+static void lies_last_price_numeric_pair(const LastPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->last_price[i]); }
+  assert(wire[at + 7] == record->last_price_fraction_indicator);
+}
+
 /* what was read of Last Price Numeric Pair is what was written, byte for byte */
 static void equal_last_price_numeric_pair(const LastPriceNumericPair *read, const LastPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->last_price[i] == written->last_price[i]); }
@@ -14845,6 +16801,7 @@ static void check_last_price_numeric_pair(void) {
 
   any_last_price_numeric_pair(&sent);
   assert(encode_last_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_last_price_numeric_pair(&sent, wire, 0);
   assert(decode_last_price_numeric_pair(&got, wire, 0) == 8);
   equal_last_price_numeric_pair(&got, &sent);
 
@@ -14883,6 +16840,12 @@ static size_t decode_net_change_option_summary_message_negative_whole_pair(NetCh
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_whole_pair(const NetChangeOptionSummaryMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_whole_pair(const NetChangeOptionSummaryMessageNegativeWholePair *read, const NetChangeOptionSummaryMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -14898,6 +16861,7 @@ static void check_net_change_option_summary_message_negative_whole_pair(void) {
 
   any_net_change_option_summary_message_negative_whole_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_whole_pair(&got, &sent);
 
@@ -14936,6 +16900,12 @@ static size_t decode_net_change_option_summary_message_negative_ten_pair(NetChan
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_ten_pair(const NetChangeOptionSummaryMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_ten_pair(const NetChangeOptionSummaryMessageNegativeTenPair *read, const NetChangeOptionSummaryMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -14951,6 +16921,7 @@ static void check_net_change_option_summary_message_negative_ten_pair(void) {
 
   any_net_change_option_summary_message_negative_ten_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_ten_pair(&got, &sent);
 
@@ -14989,6 +16960,12 @@ static size_t decode_net_change_option_summary_message_negative_hundred_pair(Net
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_hundred_pair(const NetChangeOptionSummaryMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_hundred_pair(const NetChangeOptionSummaryMessageNegativeHundredPair *read, const NetChangeOptionSummaryMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -15004,6 +16981,7 @@ static void check_net_change_option_summary_message_negative_hundred_pair(void) 
 
   any_net_change_option_summary_message_negative_hundred_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_hundred_pair(&got, &sent);
 
@@ -15042,6 +17020,12 @@ static size_t decode_net_change_option_summary_message_negative_thousand_pair(Ne
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_thousand_pair(const NetChangeOptionSummaryMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_thousand_pair(const NetChangeOptionSummaryMessageNegativeThousandPair *read, const NetChangeOptionSummaryMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -15057,6 +17041,7 @@ static void check_net_change_option_summary_message_negative_thousand_pair(void)
 
   any_net_change_option_summary_message_negative_thousand_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_thousand_pair(&got, &sent);
 
@@ -15095,6 +17080,12 @@ static size_t decode_net_change_option_summary_message_negative_ten_thousand_pai
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_ten_thousand_pair(const NetChangeOptionSummaryMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_ten_thousand_pair(const NetChangeOptionSummaryMessageNegativeTenThousandPair *read, const NetChangeOptionSummaryMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -15110,6 +17101,7 @@ static void check_net_change_option_summary_message_negative_ten_thousand_pair(v
 
   any_net_change_option_summary_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -15148,6 +17140,12 @@ static size_t decode_net_change_option_summary_message_negative_hundred_thousand
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_hundred_thousand_pair(const NetChangeOptionSummaryMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_hundred_thousand_pair(const NetChangeOptionSummaryMessageNegativeHundredThousandPair *read, const NetChangeOptionSummaryMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -15163,6 +17161,7 @@ static void check_net_change_option_summary_message_negative_hundred_thousand_pa
 
   any_net_change_option_summary_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -15201,6 +17200,12 @@ static size_t decode_net_change_option_summary_message_negative_million_pair(Net
   return at;
 }
 
+/* every field of Net Change Option Summary Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_negative_million_pair(const NetChangeOptionSummaryMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_option_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_negative_million_pair(const NetChangeOptionSummaryMessageNegativeMillionPair *read, const NetChangeOptionSummaryMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_option_summary_message[i] == written->raw_net_change_option_summary_message[i]); }
@@ -15216,6 +17221,7 @@ static void check_net_change_option_summary_message_negative_million_pair(void) 
 
   any_net_change_option_summary_message_negative_million_pair(&sent);
   assert(encode_net_change_option_summary_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_negative_million_pair(&got, &sent);
 
@@ -15254,6 +17260,12 @@ static size_t decode_net_change_option_summary_message_numeric_pair(NetChangeOpt
   return at;
 }
 
+/* every field of Net Change Option Summary Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_option_summary_message_numeric_pair(const NetChangeOptionSummaryMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Option Summary Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_option_summary_message_numeric_pair(const NetChangeOptionSummaryMessageNumericPair *read, const NetChangeOptionSummaryMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -15269,6 +17281,7 @@ static void check_net_change_option_summary_message_numeric_pair(void) {
 
   any_net_change_option_summary_message_numeric_pair(&sent);
   assert(encode_net_change_option_summary_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_option_summary_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_option_summary_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_option_summary_message_numeric_pair(&got, &sent);
 
@@ -15307,6 +17320,12 @@ static size_t decode_open_price_negative_whole_pair(OpenPriceNegativeWholePair *
   return at;
 }
 
+/* every field of Open Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_open_price_negative_whole_pair(const OpenPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Whole Pair is what was written, byte for byte */
 static void equal_open_price_negative_whole_pair(const OpenPriceNegativeWholePair *read, const OpenPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15322,6 +17341,7 @@ static void check_open_price_negative_whole_pair(void) {
 
   any_open_price_negative_whole_pair(&sent);
   assert(encode_open_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_open_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_open_price_negative_whole_pair(&got, &sent);
 
@@ -15360,6 +17380,12 @@ static size_t decode_open_price_negative_ten_pair(OpenPriceNegativeTenPair *reco
   return at;
 }
 
+/* every field of Open Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_open_price_negative_ten_pair(const OpenPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Ten Pair is what was written, byte for byte */
 static void equal_open_price_negative_ten_pair(const OpenPriceNegativeTenPair *read, const OpenPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15375,6 +17401,7 @@ static void check_open_price_negative_ten_pair(void) {
 
   any_open_price_negative_ten_pair(&sent);
   assert(encode_open_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_open_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_open_price_negative_ten_pair(&got, &sent);
 
@@ -15413,6 +17440,12 @@ static size_t decode_open_price_negative_hundred_pair(OpenPriceNegativeHundredPa
   return at;
 }
 
+/* every field of Open Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_open_price_negative_hundred_pair(const OpenPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_open_price_negative_hundred_pair(const OpenPriceNegativeHundredPair *read, const OpenPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15428,6 +17461,7 @@ static void check_open_price_negative_hundred_pair(void) {
 
   any_open_price_negative_hundred_pair(&sent);
   assert(encode_open_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_open_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_open_price_negative_hundred_pair(&got, &sent);
 
@@ -15466,6 +17500,12 @@ static size_t decode_open_price_negative_thousand_pair(OpenPriceNegativeThousand
   return at;
 }
 
+/* every field of Open Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_open_price_negative_thousand_pair(const OpenPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_open_price_negative_thousand_pair(const OpenPriceNegativeThousandPair *read, const OpenPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15481,6 +17521,7 @@ static void check_open_price_negative_thousand_pair(void) {
 
   any_open_price_negative_thousand_pair(&sent);
   assert(encode_open_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_open_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_open_price_negative_thousand_pair(&got, &sent);
 
@@ -15519,6 +17560,12 @@ static size_t decode_open_price_negative_ten_thousand_pair(OpenPriceNegativeTenT
   return at;
 }
 
+/* every field of Open Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_open_price_negative_ten_thousand_pair(const OpenPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_open_price_negative_ten_thousand_pair(const OpenPriceNegativeTenThousandPair *read, const OpenPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15534,6 +17581,7 @@ static void check_open_price_negative_ten_thousand_pair(void) {
 
   any_open_price_negative_ten_thousand_pair(&sent);
   assert(encode_open_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_open_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_open_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -15572,6 +17620,12 @@ static size_t decode_open_price_negative_hundred_thousand_pair(OpenPriceNegative
   return at;
 }
 
+/* every field of Open Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_open_price_negative_hundred_thousand_pair(const OpenPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_open_price_negative_hundred_thousand_pair(const OpenPriceNegativeHundredThousandPair *read, const OpenPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15587,6 +17641,7 @@ static void check_open_price_negative_hundred_thousand_pair(void) {
 
   any_open_price_negative_hundred_thousand_pair(&sent);
   assert(encode_open_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_open_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_open_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -15625,6 +17680,12 @@ static size_t decode_open_price_negative_million_pair(OpenPriceNegativeMillionPa
   return at;
 }
 
+/* every field of Open Price Negative Million Pair lies on the wire at its own offset */
+static void lies_open_price_negative_million_pair(const OpenPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Negative Million Pair is what was written, byte for byte */
 static void equal_open_price_negative_million_pair(const OpenPriceNegativeMillionPair *read, const OpenPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_open_price[i] == written->raw_open_price[i]); }
@@ -15640,6 +17701,7 @@ static void check_open_price_negative_million_pair(void) {
 
   any_open_price_negative_million_pair(&sent);
   assert(encode_open_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_open_price_negative_million_pair(&sent, wire, 0);
   assert(decode_open_price_negative_million_pair(&got, wire, 0) == 8);
   equal_open_price_negative_million_pair(&got, &sent);
 
@@ -15678,6 +17740,12 @@ static size_t decode_open_price_numeric_pair(OpenPriceNumericPair *record, const
   return at;
 }
 
+/* every field of Open Price Numeric Pair lies on the wire at its own offset */
+static void lies_open_price_numeric_pair(const OpenPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->open_price[i]); }
+  assert(wire[at + 7] == record->open_price_fraction_indicator);
+}
+
 /* what was read of Open Price Numeric Pair is what was written, byte for byte */
 static void equal_open_price_numeric_pair(const OpenPriceNumericPair *read, const OpenPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->open_price[i] == written->open_price[i]); }
@@ -15693,6 +17761,7 @@ static void check_open_price_numeric_pair(void) {
 
   any_open_price_numeric_pair(&sent);
   assert(encode_open_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_open_price_numeric_pair(&sent, wire, 0);
   assert(decode_open_price_numeric_pair(&got, wire, 0) == 8);
   equal_open_price_numeric_pair(&got, &sent);
 
@@ -15731,6 +17800,12 @@ static size_t decode_high_price_negative_whole_pair(HighPriceNegativeWholePair *
   return at;
 }
 
+/* every field of High Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_high_price_negative_whole_pair(const HighPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Whole Pair is what was written, byte for byte */
 static void equal_high_price_negative_whole_pair(const HighPriceNegativeWholePair *read, const HighPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -15746,6 +17821,7 @@ static void check_high_price_negative_whole_pair(void) {
 
   any_high_price_negative_whole_pair(&sent);
   assert(encode_high_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_high_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_high_price_negative_whole_pair(&got, &sent);
 
@@ -15784,6 +17860,12 @@ static size_t decode_high_price_negative_ten_pair(HighPriceNegativeTenPair *reco
   return at;
 }
 
+/* every field of High Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_high_price_negative_ten_pair(const HighPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Ten Pair is what was written, byte for byte */
 static void equal_high_price_negative_ten_pair(const HighPriceNegativeTenPair *read, const HighPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -15799,6 +17881,7 @@ static void check_high_price_negative_ten_pair(void) {
 
   any_high_price_negative_ten_pair(&sent);
   assert(encode_high_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_high_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_high_price_negative_ten_pair(&got, &sent);
 
@@ -15837,6 +17920,12 @@ static size_t decode_high_price_negative_hundred_pair(HighPriceNegativeHundredPa
   return at;
 }
 
+/* every field of High Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_high_price_negative_hundred_pair(const HighPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_high_price_negative_hundred_pair(const HighPriceNegativeHundredPair *read, const HighPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -15852,6 +17941,7 @@ static void check_high_price_negative_hundred_pair(void) {
 
   any_high_price_negative_hundred_pair(&sent);
   assert(encode_high_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_high_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_high_price_negative_hundred_pair(&got, &sent);
 
@@ -15890,6 +17980,12 @@ static size_t decode_high_price_negative_thousand_pair(HighPriceNegativeThousand
   return at;
 }
 
+/* every field of High Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_high_price_negative_thousand_pair(const HighPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_high_price_negative_thousand_pair(const HighPriceNegativeThousandPair *read, const HighPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -15905,6 +18001,7 @@ static void check_high_price_negative_thousand_pair(void) {
 
   any_high_price_negative_thousand_pair(&sent);
   assert(encode_high_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_high_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_high_price_negative_thousand_pair(&got, &sent);
 
@@ -15943,6 +18040,12 @@ static size_t decode_high_price_negative_ten_thousand_pair(HighPriceNegativeTenT
   return at;
 }
 
+/* every field of High Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_high_price_negative_ten_thousand_pair(const HighPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_high_price_negative_ten_thousand_pair(const HighPriceNegativeTenThousandPair *read, const HighPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -15958,6 +18061,7 @@ static void check_high_price_negative_ten_thousand_pair(void) {
 
   any_high_price_negative_ten_thousand_pair(&sent);
   assert(encode_high_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_high_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_high_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -15996,6 +18100,12 @@ static size_t decode_high_price_negative_hundred_thousand_pair(HighPriceNegative
   return at;
 }
 
+/* every field of High Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_high_price_negative_hundred_thousand_pair(const HighPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_high_price_negative_hundred_thousand_pair(const HighPriceNegativeHundredThousandPair *read, const HighPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -16011,6 +18121,7 @@ static void check_high_price_negative_hundred_thousand_pair(void) {
 
   any_high_price_negative_hundred_thousand_pair(&sent);
   assert(encode_high_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_high_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_high_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -16049,6 +18160,12 @@ static size_t decode_high_price_negative_million_pair(HighPriceNegativeMillionPa
   return at;
 }
 
+/* every field of High Price Negative Million Pair lies on the wire at its own offset */
+static void lies_high_price_negative_million_pair(const HighPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Negative Million Pair is what was written, byte for byte */
 static void equal_high_price_negative_million_pair(const HighPriceNegativeMillionPair *read, const HighPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_high_price[i] == written->raw_high_price[i]); }
@@ -16064,6 +18181,7 @@ static void check_high_price_negative_million_pair(void) {
 
   any_high_price_negative_million_pair(&sent);
   assert(encode_high_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_high_price_negative_million_pair(&sent, wire, 0);
   assert(decode_high_price_negative_million_pair(&got, wire, 0) == 8);
   equal_high_price_negative_million_pair(&got, &sent);
 
@@ -16102,6 +18220,12 @@ static size_t decode_high_price_numeric_pair(HighPriceNumericPair *record, const
   return at;
 }
 
+/* every field of High Price Numeric Pair lies on the wire at its own offset */
+static void lies_high_price_numeric_pair(const HighPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->high_price[i]); }
+  assert(wire[at + 7] == record->high_price_fraction_indicator);
+}
+
 /* what was read of High Price Numeric Pair is what was written, byte for byte */
 static void equal_high_price_numeric_pair(const HighPriceNumericPair *read, const HighPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->high_price[i] == written->high_price[i]); }
@@ -16117,6 +18241,7 @@ static void check_high_price_numeric_pair(void) {
 
   any_high_price_numeric_pair(&sent);
   assert(encode_high_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_high_price_numeric_pair(&sent, wire, 0);
   assert(decode_high_price_numeric_pair(&got, wire, 0) == 8);
   equal_high_price_numeric_pair(&got, &sent);
 
@@ -16155,6 +18280,12 @@ static size_t decode_low_price_negative_whole_pair(LowPriceNegativeWholePair *re
   return at;
 }
 
+/* every field of Low Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_low_price_negative_whole_pair(const LowPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Whole Pair is what was written, byte for byte */
 static void equal_low_price_negative_whole_pair(const LowPriceNegativeWholePair *read, const LowPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16170,6 +18301,7 @@ static void check_low_price_negative_whole_pair(void) {
 
   any_low_price_negative_whole_pair(&sent);
   assert(encode_low_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_low_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_low_price_negative_whole_pair(&got, &sent);
 
@@ -16208,6 +18340,12 @@ static size_t decode_low_price_negative_ten_pair(LowPriceNegativeTenPair *record
   return at;
 }
 
+/* every field of Low Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_low_price_negative_ten_pair(const LowPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Ten Pair is what was written, byte for byte */
 static void equal_low_price_negative_ten_pair(const LowPriceNegativeTenPair *read, const LowPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16223,6 +18361,7 @@ static void check_low_price_negative_ten_pair(void) {
 
   any_low_price_negative_ten_pair(&sent);
   assert(encode_low_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_low_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_low_price_negative_ten_pair(&got, &sent);
 
@@ -16261,6 +18400,12 @@ static size_t decode_low_price_negative_hundred_pair(LowPriceNegativeHundredPair
   return at;
 }
 
+/* every field of Low Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_low_price_negative_hundred_pair(const LowPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_low_price_negative_hundred_pair(const LowPriceNegativeHundredPair *read, const LowPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16276,6 +18421,7 @@ static void check_low_price_negative_hundred_pair(void) {
 
   any_low_price_negative_hundred_pair(&sent);
   assert(encode_low_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_low_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_low_price_negative_hundred_pair(&got, &sent);
 
@@ -16314,6 +18460,12 @@ static size_t decode_low_price_negative_thousand_pair(LowPriceNegativeThousandPa
   return at;
 }
 
+/* every field of Low Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_low_price_negative_thousand_pair(const LowPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_low_price_negative_thousand_pair(const LowPriceNegativeThousandPair *read, const LowPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16329,6 +18481,7 @@ static void check_low_price_negative_thousand_pair(void) {
 
   any_low_price_negative_thousand_pair(&sent);
   assert(encode_low_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_low_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_low_price_negative_thousand_pair(&got, &sent);
 
@@ -16367,6 +18520,12 @@ static size_t decode_low_price_negative_ten_thousand_pair(LowPriceNegativeTenTho
   return at;
 }
 
+/* every field of Low Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_low_price_negative_ten_thousand_pair(const LowPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_low_price_negative_ten_thousand_pair(const LowPriceNegativeTenThousandPair *read, const LowPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16382,6 +18541,7 @@ static void check_low_price_negative_ten_thousand_pair(void) {
 
   any_low_price_negative_ten_thousand_pair(&sent);
   assert(encode_low_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_low_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_low_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -16420,6 +18580,12 @@ static size_t decode_low_price_negative_hundred_thousand_pair(LowPriceNegativeHu
   return at;
 }
 
+/* every field of Low Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_low_price_negative_hundred_thousand_pair(const LowPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_low_price_negative_hundred_thousand_pair(const LowPriceNegativeHundredThousandPair *read, const LowPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16435,6 +18601,7 @@ static void check_low_price_negative_hundred_thousand_pair(void) {
 
   any_low_price_negative_hundred_thousand_pair(&sent);
   assert(encode_low_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_low_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_low_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -16473,6 +18640,12 @@ static size_t decode_low_price_negative_million_pair(LowPriceNegativeMillionPair
   return at;
 }
 
+/* every field of Low Price Negative Million Pair lies on the wire at its own offset */
+static void lies_low_price_negative_million_pair(const LowPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Negative Million Pair is what was written, byte for byte */
 static void equal_low_price_negative_million_pair(const LowPriceNegativeMillionPair *read, const LowPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_low_price[i] == written->raw_low_price[i]); }
@@ -16488,6 +18661,7 @@ static void check_low_price_negative_million_pair(void) {
 
   any_low_price_negative_million_pair(&sent);
   assert(encode_low_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_low_price_negative_million_pair(&sent, wire, 0);
   assert(decode_low_price_negative_million_pair(&got, wire, 0) == 8);
   equal_low_price_negative_million_pair(&got, &sent);
 
@@ -16526,6 +18700,12 @@ static size_t decode_low_price_numeric_pair(LowPriceNumericPair *record, const u
   return at;
 }
 
+/* every field of Low Price Numeric Pair lies on the wire at its own offset */
+static void lies_low_price_numeric_pair(const LowPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->low_price[i]); }
+  assert(wire[at + 7] == record->low_price_fraction_indicator);
+}
+
 /* what was read of Low Price Numeric Pair is what was written, byte for byte */
 static void equal_low_price_numeric_pair(const LowPriceNumericPair *read, const LowPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->low_price[i] == written->low_price[i]); }
@@ -16541,6 +18721,7 @@ static void check_low_price_numeric_pair(void) {
 
   any_low_price_numeric_pair(&sent);
   assert(encode_low_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_low_price_numeric_pair(&sent, wire, 0);
   assert(decode_low_price_numeric_pair(&got, wire, 0) == 8);
   equal_low_price_numeric_pair(&got, &sent);
 
@@ -16579,6 +18760,12 @@ static size_t decode_settlement_price_negative_whole_pair(SettlementPriceNegativ
   return at;
 }
 
+/* every field of Settlement Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_whole_pair(const SettlementPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Whole Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_whole_pair(const SettlementPriceNegativeWholePair *read, const SettlementPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16594,6 +18781,7 @@ static void check_settlement_price_negative_whole_pair(void) {
 
   any_settlement_price_negative_whole_pair(&sent);
   assert(encode_settlement_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_whole_pair(&got, &sent);
 
@@ -16632,6 +18820,12 @@ static size_t decode_settlement_price_negative_ten_pair(SettlementPriceNegativeT
   return at;
 }
 
+/* every field of Settlement Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_ten_pair(const SettlementPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Ten Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_ten_pair(const SettlementPriceNegativeTenPair *read, const SettlementPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16647,6 +18841,7 @@ static void check_settlement_price_negative_ten_pair(void) {
 
   any_settlement_price_negative_ten_pair(&sent);
   assert(encode_settlement_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_ten_pair(&got, &sent);
 
@@ -16685,6 +18880,12 @@ static size_t decode_settlement_price_negative_hundred_pair(SettlementPriceNegat
   return at;
 }
 
+/* every field of Settlement Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_hundred_pair(const SettlementPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_hundred_pair(const SettlementPriceNegativeHundredPair *read, const SettlementPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16700,6 +18901,7 @@ static void check_settlement_price_negative_hundred_pair(void) {
 
   any_settlement_price_negative_hundred_pair(&sent);
   assert(encode_settlement_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_hundred_pair(&got, &sent);
 
@@ -16738,6 +18940,12 @@ static size_t decode_settlement_price_negative_thousand_pair(SettlementPriceNega
   return at;
 }
 
+/* every field of Settlement Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_thousand_pair(const SettlementPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_thousand_pair(const SettlementPriceNegativeThousandPair *read, const SettlementPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16753,6 +18961,7 @@ static void check_settlement_price_negative_thousand_pair(void) {
 
   any_settlement_price_negative_thousand_pair(&sent);
   assert(encode_settlement_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_thousand_pair(&got, &sent);
 
@@ -16791,6 +19000,12 @@ static size_t decode_settlement_price_negative_ten_thousand_pair(SettlementPrice
   return at;
 }
 
+/* every field of Settlement Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_ten_thousand_pair(const SettlementPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_ten_thousand_pair(const SettlementPriceNegativeTenThousandPair *read, const SettlementPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16806,6 +19021,7 @@ static void check_settlement_price_negative_ten_thousand_pair(void) {
 
   any_settlement_price_negative_ten_thousand_pair(&sent);
   assert(encode_settlement_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -16844,6 +19060,12 @@ static size_t decode_settlement_price_negative_hundred_thousand_pair(SettlementP
   return at;
 }
 
+/* every field of Settlement Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_hundred_thousand_pair(const SettlementPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_hundred_thousand_pair(const SettlementPriceNegativeHundredThousandPair *read, const SettlementPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16859,6 +19081,7 @@ static void check_settlement_price_negative_hundred_thousand_pair(void) {
 
   any_settlement_price_negative_hundred_thousand_pair(&sent);
   assert(encode_settlement_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -16897,6 +19120,12 @@ static size_t decode_settlement_price_negative_million_pair(SettlementPriceNegat
   return at;
 }
 
+/* every field of Settlement Price Negative Million Pair lies on the wire at its own offset */
+static void lies_settlement_price_negative_million_pair(const SettlementPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Negative Million Pair is what was written, byte for byte */
 static void equal_settlement_price_negative_million_pair(const SettlementPriceNegativeMillionPair *read, const SettlementPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price[i] == written->raw_settlement_price[i]); }
@@ -16912,6 +19141,7 @@ static void check_settlement_price_negative_million_pair(void) {
 
   any_settlement_price_negative_million_pair(&sent);
   assert(encode_settlement_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_negative_million_pair(&sent, wire, 0);
   assert(decode_settlement_price_negative_million_pair(&got, wire, 0) == 8);
   equal_settlement_price_negative_million_pair(&got, &sent);
 
@@ -16950,6 +19180,12 @@ static size_t decode_settlement_price_numeric_pair(SettlementPriceNumericPair *r
   return at;
 }
 
+/* every field of Settlement Price Numeric Pair lies on the wire at its own offset */
+static void lies_settlement_price_numeric_pair(const SettlementPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Numeric Pair is what was written, byte for byte */
 static void equal_settlement_price_numeric_pair(const SettlementPriceNumericPair *read, const SettlementPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->settlement_price[i] == written->settlement_price[i]); }
@@ -16965,6 +19201,7 @@ static void check_settlement_price_numeric_pair(void) {
 
   any_settlement_price_numeric_pair(&sent);
   assert(encode_settlement_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_numeric_pair(&sent, wire, 0);
   assert(decode_settlement_price_numeric_pair(&got, wire, 0) == 8);
   equal_settlement_price_numeric_pair(&got, &sent);
 
@@ -17003,6 +19240,12 @@ static size_t decode_previous_settlement_price_negative_whole_pair(PreviousSettl
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_whole_pair(const PreviousSettlementPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Whole Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_whole_pair(const PreviousSettlementPriceNegativeWholePair *read, const PreviousSettlementPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17018,6 +19261,7 @@ static void check_previous_settlement_price_negative_whole_pair(void) {
 
   any_previous_settlement_price_negative_whole_pair(&sent);
   assert(encode_previous_settlement_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_whole_pair(&got, &sent);
 
@@ -17056,6 +19300,12 @@ static size_t decode_previous_settlement_price_negative_ten_pair(PreviousSettlem
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_ten_pair(const PreviousSettlementPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Ten Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_ten_pair(const PreviousSettlementPriceNegativeTenPair *read, const PreviousSettlementPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17071,6 +19321,7 @@ static void check_previous_settlement_price_negative_ten_pair(void) {
 
   any_previous_settlement_price_negative_ten_pair(&sent);
   assert(encode_previous_settlement_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_ten_pair(&got, &sent);
 
@@ -17109,6 +19360,12 @@ static size_t decode_previous_settlement_price_negative_hundred_pair(PreviousSet
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_hundred_pair(const PreviousSettlementPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_hundred_pair(const PreviousSettlementPriceNegativeHundredPair *read, const PreviousSettlementPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17124,6 +19381,7 @@ static void check_previous_settlement_price_negative_hundred_pair(void) {
 
   any_previous_settlement_price_negative_hundred_pair(&sent);
   assert(encode_previous_settlement_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_hundred_pair(&got, &sent);
 
@@ -17162,6 +19420,12 @@ static size_t decode_previous_settlement_price_negative_thousand_pair(PreviousSe
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_thousand_pair(const PreviousSettlementPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_thousand_pair(const PreviousSettlementPriceNegativeThousandPair *read, const PreviousSettlementPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17177,6 +19441,7 @@ static void check_previous_settlement_price_negative_thousand_pair(void) {
 
   any_previous_settlement_price_negative_thousand_pair(&sent);
   assert(encode_previous_settlement_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_thousand_pair(&got, &sent);
 
@@ -17215,6 +19480,12 @@ static size_t decode_previous_settlement_price_negative_ten_thousand_pair(Previo
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_ten_thousand_pair(const PreviousSettlementPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_ten_thousand_pair(const PreviousSettlementPriceNegativeTenThousandPair *read, const PreviousSettlementPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17230,6 +19501,7 @@ static void check_previous_settlement_price_negative_ten_thousand_pair(void) {
 
   any_previous_settlement_price_negative_ten_thousand_pair(&sent);
   assert(encode_previous_settlement_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -17268,6 +19540,12 @@ static size_t decode_previous_settlement_price_negative_hundred_thousand_pair(Pr
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_hundred_thousand_pair(const PreviousSettlementPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_hundred_thousand_pair(const PreviousSettlementPriceNegativeHundredThousandPair *read, const PreviousSettlementPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17283,6 +19561,7 @@ static void check_previous_settlement_price_negative_hundred_thousand_pair(void)
 
   any_previous_settlement_price_negative_hundred_thousand_pair(&sent);
   assert(encode_previous_settlement_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -17321,6 +19600,12 @@ static size_t decode_previous_settlement_price_negative_million_pair(PreviousSet
   return at;
 }
 
+/* every field of Previous Settlement Price Negative Million Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_negative_million_pair(const PreviousSettlementPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Negative Million Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_negative_million_pair(const PreviousSettlementPriceNegativeMillionPair *read, const PreviousSettlementPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement_price[i] == written->raw_previous_settlement_price[i]); }
@@ -17336,6 +19621,7 @@ static void check_previous_settlement_price_negative_million_pair(void) {
 
   any_previous_settlement_price_negative_million_pair(&sent);
   assert(encode_previous_settlement_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_negative_million_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_negative_million_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_negative_million_pair(&got, &sent);
 
@@ -17374,6 +19660,12 @@ static size_t decode_previous_settlement_price_numeric_pair(PreviousSettlementPr
   return at;
 }
 
+/* every field of Previous Settlement Price Numeric Pair lies on the wire at its own offset */
+static void lies_previous_settlement_price_numeric_pair(const PreviousSettlementPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->previous_settlement_price[i]); }
+  assert(wire[at + 7] == record->previous_settlement_price_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Price Numeric Pair is what was written, byte for byte */
 static void equal_previous_settlement_price_numeric_pair(const PreviousSettlementPriceNumericPair *read, const PreviousSettlementPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->previous_settlement_price[i] == written->previous_settlement_price[i]); }
@@ -17389,6 +19681,7 @@ static void check_previous_settlement_price_numeric_pair(void) {
 
   any_previous_settlement_price_numeric_pair(&sent);
   assert(encode_previous_settlement_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_price_numeric_pair(&sent, wire, 0);
   assert(decode_previous_settlement_price_numeric_pair(&got, wire, 0) == 8);
   equal_previous_settlement_price_numeric_pair(&got, &sent);
 
@@ -17427,6 +19720,12 @@ static size_t decode_net_change_future_options_summary_message_negative_whole_pa
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_whole_pair(const NetChangeFutureOptionsSummaryMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_whole_pair(const NetChangeFutureOptionsSummaryMessageNegativeWholePair *read, const NetChangeFutureOptionsSummaryMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17442,6 +19741,7 @@ static void check_net_change_future_options_summary_message_negative_whole_pair(
 
   any_net_change_future_options_summary_message_negative_whole_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_whole_pair(&got, &sent);
 
@@ -17480,6 +19780,12 @@ static size_t decode_net_change_future_options_summary_message_negative_ten_pair
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_ten_pair(const NetChangeFutureOptionsSummaryMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_ten_pair(const NetChangeFutureOptionsSummaryMessageNegativeTenPair *read, const NetChangeFutureOptionsSummaryMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17495,6 +19801,7 @@ static void check_net_change_future_options_summary_message_negative_ten_pair(vo
 
   any_net_change_future_options_summary_message_negative_ten_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_ten_pair(&got, &sent);
 
@@ -17533,6 +19840,12 @@ static size_t decode_net_change_future_options_summary_message_negative_hundred_
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_hundred_pair(const NetChangeFutureOptionsSummaryMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_hundred_pair(const NetChangeFutureOptionsSummaryMessageNegativeHundredPair *read, const NetChangeFutureOptionsSummaryMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17548,6 +19861,7 @@ static void check_net_change_future_options_summary_message_negative_hundred_pai
 
   any_net_change_future_options_summary_message_negative_hundred_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_hundred_pair(&got, &sent);
 
@@ -17586,6 +19900,12 @@ static size_t decode_net_change_future_options_summary_message_negative_thousand
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeThousandPair *read, const NetChangeFutureOptionsSummaryMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17601,6 +19921,7 @@ static void check_net_change_future_options_summary_message_negative_thousand_pa
 
   any_net_change_future_options_summary_message_negative_thousand_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_thousand_pair(&got, &sent);
 
@@ -17639,6 +19960,12 @@ static size_t decode_net_change_future_options_summary_message_negative_ten_thou
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_ten_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_ten_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeTenThousandPair *read, const NetChangeFutureOptionsSummaryMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17654,6 +19981,7 @@ static void check_net_change_future_options_summary_message_negative_ten_thousan
 
   any_net_change_future_options_summary_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -17692,6 +20020,12 @@ static size_t decode_net_change_future_options_summary_message_negative_hundred_
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_hundred_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_hundred_thousand_pair(const NetChangeFutureOptionsSummaryMessageNegativeHundredThousandPair *read, const NetChangeFutureOptionsSummaryMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17707,6 +20041,7 @@ static void check_net_change_future_options_summary_message_negative_hundred_tho
 
   any_net_change_future_options_summary_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -17745,6 +20080,12 @@ static size_t decode_net_change_future_options_summary_message_negative_million_
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_negative_million_pair(const NetChangeFutureOptionsSummaryMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_negative_million_pair(const NetChangeFutureOptionsSummaryMessageNegativeMillionPair *read, const NetChangeFutureOptionsSummaryMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_future_options_summary_message[i] == written->raw_net_change_future_options_summary_message[i]); }
@@ -17760,6 +20101,7 @@ static void check_net_change_future_options_summary_message_negative_million_pai
 
   any_net_change_future_options_summary_message_negative_million_pair(&sent);
   assert(encode_net_change_future_options_summary_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_negative_million_pair(&got, &sent);
 
@@ -17798,6 +20140,12 @@ static size_t decode_net_change_future_options_summary_message_numeric_pair(NetC
   return at;
 }
 
+/* every field of Net Change Future Options Summary Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_future_options_summary_message_numeric_pair(const NetChangeFutureOptionsSummaryMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Future Options Summary Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_future_options_summary_message_numeric_pair(const NetChangeFutureOptionsSummaryMessageNumericPair *read, const NetChangeFutureOptionsSummaryMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -17813,6 +20161,7 @@ static void check_net_change_future_options_summary_message_numeric_pair(void) {
 
   any_net_change_future_options_summary_message_numeric_pair(&sent);
   assert(encode_net_change_future_options_summary_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_future_options_summary_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_future_options_summary_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_future_options_summary_message_numeric_pair(&got, &sent);
 
@@ -17851,6 +20200,12 @@ static size_t decode_opening_price_negative_whole_pair(OpeningPriceNegativeWhole
   return at;
 }
 
+/* every field of Opening Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_whole_pair(const OpeningPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Whole Pair is what was written, byte for byte */
 static void equal_opening_price_negative_whole_pair(const OpeningPriceNegativeWholePair *read, const OpeningPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -17866,6 +20221,7 @@ static void check_opening_price_negative_whole_pair(void) {
 
   any_opening_price_negative_whole_pair(&sent);
   assert(encode_opening_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_whole_pair(&got, &sent);
 
@@ -17904,6 +20260,12 @@ static size_t decode_opening_price_negative_ten_pair(OpeningPriceNegativeTenPair
   return at;
 }
 
+/* every field of Opening Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_ten_pair(const OpeningPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Ten Pair is what was written, byte for byte */
 static void equal_opening_price_negative_ten_pair(const OpeningPriceNegativeTenPair *read, const OpeningPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -17919,6 +20281,7 @@ static void check_opening_price_negative_ten_pair(void) {
 
   any_opening_price_negative_ten_pair(&sent);
   assert(encode_opening_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_ten_pair(&got, &sent);
 
@@ -17957,6 +20320,12 @@ static size_t decode_opening_price_negative_hundred_pair(OpeningPriceNegativeHun
   return at;
 }
 
+/* every field of Opening Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_hundred_pair(const OpeningPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_opening_price_negative_hundred_pair(const OpeningPriceNegativeHundredPair *read, const OpeningPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -17972,6 +20341,7 @@ static void check_opening_price_negative_hundred_pair(void) {
 
   any_opening_price_negative_hundred_pair(&sent);
   assert(encode_opening_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_hundred_pair(&got, &sent);
 
@@ -18010,6 +20380,12 @@ static size_t decode_opening_price_negative_thousand_pair(OpeningPriceNegativeTh
   return at;
 }
 
+/* every field of Opening Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_thousand_pair(const OpeningPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_opening_price_negative_thousand_pair(const OpeningPriceNegativeThousandPair *read, const OpeningPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -18025,6 +20401,7 @@ static void check_opening_price_negative_thousand_pair(void) {
 
   any_opening_price_negative_thousand_pair(&sent);
   assert(encode_opening_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_thousand_pair(&got, &sent);
 
@@ -18063,6 +20440,12 @@ static size_t decode_opening_price_negative_ten_thousand_pair(OpeningPriceNegati
   return at;
 }
 
+/* every field of Opening Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_ten_thousand_pair(const OpeningPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_opening_price_negative_ten_thousand_pair(const OpeningPriceNegativeTenThousandPair *read, const OpeningPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -18078,6 +20461,7 @@ static void check_opening_price_negative_ten_thousand_pair(void) {
 
   any_opening_price_negative_ten_thousand_pair(&sent);
   assert(encode_opening_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -18116,6 +20500,12 @@ static size_t decode_opening_price_negative_hundred_thousand_pair(OpeningPriceNe
   return at;
 }
 
+/* every field of Opening Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_hundred_thousand_pair(const OpeningPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_opening_price_negative_hundred_thousand_pair(const OpeningPriceNegativeHundredThousandPair *read, const OpeningPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -18131,6 +20521,7 @@ static void check_opening_price_negative_hundred_thousand_pair(void) {
 
   any_opening_price_negative_hundred_thousand_pair(&sent);
   assert(encode_opening_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -18169,6 +20560,12 @@ static size_t decode_opening_price_negative_million_pair(OpeningPriceNegativeMil
   return at;
 }
 
+/* every field of Opening Price Negative Million Pair lies on the wire at its own offset */
+static void lies_opening_price_negative_million_pair(const OpeningPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Negative Million Pair is what was written, byte for byte */
 static void equal_opening_price_negative_million_pair(const OpeningPriceNegativeMillionPair *read, const OpeningPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_opening_price[i] == written->raw_opening_price[i]); }
@@ -18184,6 +20581,7 @@ static void check_opening_price_negative_million_pair(void) {
 
   any_opening_price_negative_million_pair(&sent);
   assert(encode_opening_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_opening_price_negative_million_pair(&sent, wire, 0);
   assert(decode_opening_price_negative_million_pair(&got, wire, 0) == 8);
   equal_opening_price_negative_million_pair(&got, &sent);
 
@@ -18222,6 +20620,12 @@ static size_t decode_opening_price_numeric_pair(OpeningPriceNumericPair *record,
   return at;
 }
 
+/* every field of Opening Price Numeric Pair lies on the wire at its own offset */
+static void lies_opening_price_numeric_pair(const OpeningPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->opening_price[i]); }
+  assert(wire[at + 7] == record->opening_price_fraction_indicator);
+}
+
 /* what was read of Opening Price Numeric Pair is what was written, byte for byte */
 static void equal_opening_price_numeric_pair(const OpeningPriceNumericPair *read, const OpeningPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->opening_price[i] == written->opening_price[i]); }
@@ -18237,6 +20641,7 @@ static void check_opening_price_numeric_pair(void) {
 
   any_opening_price_numeric_pair(&sent);
   assert(encode_opening_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_opening_price_numeric_pair(&sent, wire, 0);
   assert(decode_opening_price_numeric_pair(&got, wire, 0) == 8);
   equal_opening_price_numeric_pair(&got, &sent);
 
@@ -18275,6 +20680,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_wh
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_whole_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Whole Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_whole_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeWholePair *read, const SettlementPriceFutureOptionsSummaryMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18290,6 +20701,7 @@ static void check_settlement_price_future_options_summary_message_negative_whole
 
   any_settlement_price_future_options_summary_message_negative_whole_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_whole_pair(&got, &sent);
 
@@ -18328,6 +20740,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_te
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_ten_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Ten Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_ten_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeTenPair *read, const SettlementPriceFutureOptionsSummaryMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18343,6 +20761,7 @@ static void check_settlement_price_future_options_summary_message_negative_ten_p
 
   any_settlement_price_future_options_summary_message_negative_ten_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_ten_pair(&got, &sent);
 
@@ -18381,6 +20800,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_hu
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_hundred_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_hundred_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeHundredPair *read, const SettlementPriceFutureOptionsSummaryMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18396,6 +20821,7 @@ static void check_settlement_price_future_options_summary_message_negative_hundr
 
   any_settlement_price_future_options_summary_message_negative_hundred_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_hundred_pair(&got, &sent);
 
@@ -18434,6 +20860,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_th
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_thousand_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_thousand_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeThousandPair *read, const SettlementPriceFutureOptionsSummaryMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18449,6 +20881,7 @@ static void check_settlement_price_future_options_summary_message_negative_thous
 
   any_settlement_price_future_options_summary_message_negative_thousand_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_thousand_pair(&got, &sent);
 
@@ -18487,6 +20920,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_te
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(const SettlementPriceFutureOptionsSummaryMessageNegativeTenThou_4kdujz *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(const SettlementPriceFutureOptionsSummaryMessageNegativeTenThou_4kdujz *read, const SettlementPriceFutureOptionsSummaryMessageNegativeTenThou_4kdujz *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18502,6 +20941,7 @@ static void check_settlement_price_future_options_summary_message_negative_ten_t
 
   any_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_ten_thou_4kdujz(&got, &sent);
 
@@ -18540,6 +20980,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_hu
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_hundred_84tec0(const SettlementPriceFutureOptionsSummaryMessageNegativeHundred_84tec0 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_hundred_84tec0(const SettlementPriceFutureOptionsSummaryMessageNegativeHundred_84tec0 *read, const SettlementPriceFutureOptionsSummaryMessageNegativeHundred_84tec0 *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18555,6 +21001,7 @@ static void check_settlement_price_future_options_summary_message_negative_hundr
 
   any_settlement_price_future_options_summary_message_negative_hundred_84tec0(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_hundred_84tec0(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_hundred_84tec0(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_hundred_84tec0(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_hundred_84tec0(&got, &sent);
 
@@ -18593,6 +21040,12 @@ static size_t decode_settlement_price_future_options_summary_message_negative_mi
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Negative Million Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_negative_million_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_settlement_price_future_options_summary_message[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Negative Million Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_negative_million_pair(const SettlementPriceFutureOptionsSummaryMessageNegativeMillionPair *read, const SettlementPriceFutureOptionsSummaryMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_settlement_price_future_options_summary_message[i] == written->raw_settlement_price_future_options_summary_message[i]); }
@@ -18608,6 +21061,7 @@ static void check_settlement_price_future_options_summary_message_negative_milli
 
   any_settlement_price_future_options_summary_message_negative_million_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_negative_million_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_negative_million_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_negative_million_pair(&got, &sent);
 
@@ -18646,6 +21100,12 @@ static size_t decode_settlement_price_future_options_summary_message_numeric_pai
   return at;
 }
 
+/* every field of Settlement Price Future Options Summary Message Numeric Pair lies on the wire at its own offset */
+static void lies_settlement_price_future_options_summary_message_numeric_pair(const SettlementPriceFutureOptionsSummaryMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->settlement_price[i]); }
+  assert(wire[at + 7] == record->settlement_price_fraction_indicator);
+}
+
 /* what was read of Settlement Price Future Options Summary Message Numeric Pair is what was written, byte for byte */
 static void equal_settlement_price_future_options_summary_message_numeric_pair(const SettlementPriceFutureOptionsSummaryMessageNumericPair *read, const SettlementPriceFutureOptionsSummaryMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->settlement_price[i] == written->settlement_price[i]); }
@@ -18661,6 +21121,7 @@ static void check_settlement_price_future_options_summary_message_numeric_pair(v
 
   any_settlement_price_future_options_summary_message_numeric_pair(&sent);
   assert(encode_settlement_price_future_options_summary_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_settlement_price_future_options_summary_message_numeric_pair(&sent, wire, 0);
   assert(decode_settlement_price_future_options_summary_message_numeric_pair(&got, wire, 0) == 8);
   equal_settlement_price_future_options_summary_message_numeric_pair(&got, &sent);
 
@@ -18699,6 +21160,12 @@ static size_t decode_net_change_futures_summary_message_negative_whole_pair(NetC
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_whole_pair(const NetChangeFuturesSummaryMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_whole_pair(const NetChangeFuturesSummaryMessageNegativeWholePair *read, const NetChangeFuturesSummaryMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18714,6 +21181,7 @@ static void check_net_change_futures_summary_message_negative_whole_pair(void) {
 
   any_net_change_futures_summary_message_negative_whole_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_whole_pair(&got, &sent);
 
@@ -18752,6 +21220,12 @@ static size_t decode_net_change_futures_summary_message_negative_ten_pair(NetCha
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_ten_pair(const NetChangeFuturesSummaryMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_ten_pair(const NetChangeFuturesSummaryMessageNegativeTenPair *read, const NetChangeFuturesSummaryMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18767,6 +21241,7 @@ static void check_net_change_futures_summary_message_negative_ten_pair(void) {
 
   any_net_change_futures_summary_message_negative_ten_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_ten_pair(&got, &sent);
 
@@ -18805,6 +21280,12 @@ static size_t decode_net_change_futures_summary_message_negative_hundred_pair(Ne
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_hundred_pair(const NetChangeFuturesSummaryMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_hundred_pair(const NetChangeFuturesSummaryMessageNegativeHundredPair *read, const NetChangeFuturesSummaryMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18820,6 +21301,7 @@ static void check_net_change_futures_summary_message_negative_hundred_pair(void)
 
   any_net_change_futures_summary_message_negative_hundred_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_hundred_pair(&got, &sent);
 
@@ -18858,6 +21340,12 @@ static size_t decode_net_change_futures_summary_message_negative_thousand_pair(N
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_thousand_pair(const NetChangeFuturesSummaryMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_thousand_pair(const NetChangeFuturesSummaryMessageNegativeThousandPair *read, const NetChangeFuturesSummaryMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18873,6 +21361,7 @@ static void check_net_change_futures_summary_message_negative_thousand_pair(void
 
   any_net_change_futures_summary_message_negative_thousand_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_thousand_pair(&got, &sent);
 
@@ -18911,6 +21400,12 @@ static size_t decode_net_change_futures_summary_message_negative_ten_thousand_pa
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_ten_thousand_pair(const NetChangeFuturesSummaryMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_ten_thousand_pair(const NetChangeFuturesSummaryMessageNegativeTenThousandPair *read, const NetChangeFuturesSummaryMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18926,6 +21421,7 @@ static void check_net_change_futures_summary_message_negative_ten_thousand_pair(
 
   any_net_change_futures_summary_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -18964,6 +21460,12 @@ static size_t decode_net_change_futures_summary_message_negative_hundred_thousan
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_hundred_thousand_pair(const NetChangeFuturesSummaryMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_hundred_thousand_pair(const NetChangeFuturesSummaryMessageNegativeHundredThousandPair *read, const NetChangeFuturesSummaryMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -18979,6 +21481,7 @@ static void check_net_change_futures_summary_message_negative_hundred_thousand_p
 
   any_net_change_futures_summary_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -19017,6 +21520,12 @@ static size_t decode_net_change_futures_summary_message_negative_million_pair(Ne
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_negative_million_pair(const NetChangeFuturesSummaryMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_negative_million_pair(const NetChangeFuturesSummaryMessageNegativeMillionPair *read, const NetChangeFuturesSummaryMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_summary_message[i] == written->raw_net_change_futures_summary_message[i]); }
@@ -19032,6 +21541,7 @@ static void check_net_change_futures_summary_message_negative_million_pair(void)
 
   any_net_change_futures_summary_message_negative_million_pair(&sent);
   assert(encode_net_change_futures_summary_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_negative_million_pair(&got, &sent);
 
@@ -19070,6 +21580,12 @@ static size_t decode_net_change_futures_summary_message_numeric_pair(NetChangeFu
   return at;
 }
 
+/* every field of Net Change Futures Summary Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_futures_summary_message_numeric_pair(const NetChangeFuturesSummaryMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Summary Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_futures_summary_message_numeric_pair(const NetChangeFuturesSummaryMessageNumericPair *read, const NetChangeFuturesSummaryMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -19085,6 +21601,7 @@ static void check_net_change_futures_summary_message_numeric_pair(void) {
 
   any_net_change_futures_summary_message_numeric_pair(&sent);
   assert(encode_net_change_futures_summary_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_summary_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_futures_summary_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_futures_summary_message_numeric_pair(&got, &sent);
 
@@ -19123,6 +21640,12 @@ static size_t decode_previous_settlement_negative_whole_pair(PreviousSettlementN
   return at;
 }
 
+/* every field of Previous Settlement Negative Whole Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_whole_pair(const PreviousSettlementNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Whole Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_whole_pair(const PreviousSettlementNegativeWholePair *read, const PreviousSettlementNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19138,6 +21661,7 @@ static void check_previous_settlement_negative_whole_pair(void) {
 
   any_previous_settlement_negative_whole_pair(&sent);
   assert(encode_previous_settlement_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_whole_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_whole_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_whole_pair(&got, &sent);
 
@@ -19176,6 +21700,12 @@ static size_t decode_previous_settlement_negative_ten_pair(PreviousSettlementNeg
   return at;
 }
 
+/* every field of Previous Settlement Negative Ten Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_ten_pair(const PreviousSettlementNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Ten Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_ten_pair(const PreviousSettlementNegativeTenPair *read, const PreviousSettlementNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19191,6 +21721,7 @@ static void check_previous_settlement_negative_ten_pair(void) {
 
   any_previous_settlement_negative_ten_pair(&sent);
   assert(encode_previous_settlement_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_ten_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_ten_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_ten_pair(&got, &sent);
 
@@ -19229,6 +21760,12 @@ static size_t decode_previous_settlement_negative_hundred_pair(PreviousSettlemen
   return at;
 }
 
+/* every field of Previous Settlement Negative Hundred Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_hundred_pair(const PreviousSettlementNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Hundred Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_hundred_pair(const PreviousSettlementNegativeHundredPair *read, const PreviousSettlementNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19244,6 +21781,7 @@ static void check_previous_settlement_negative_hundred_pair(void) {
 
   any_previous_settlement_negative_hundred_pair(&sent);
   assert(encode_previous_settlement_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_hundred_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_hundred_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_hundred_pair(&got, &sent);
 
@@ -19282,6 +21820,12 @@ static size_t decode_previous_settlement_negative_thousand_pair(PreviousSettleme
   return at;
 }
 
+/* every field of Previous Settlement Negative Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_thousand_pair(const PreviousSettlementNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_thousand_pair(const PreviousSettlementNegativeThousandPair *read, const PreviousSettlementNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19297,6 +21841,7 @@ static void check_previous_settlement_negative_thousand_pair(void) {
 
   any_previous_settlement_negative_thousand_pair(&sent);
   assert(encode_previous_settlement_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_thousand_pair(&got, &sent);
 
@@ -19335,6 +21880,12 @@ static size_t decode_previous_settlement_negative_ten_thousand_pair(PreviousSett
   return at;
 }
 
+/* every field of Previous Settlement Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_ten_thousand_pair(const PreviousSettlementNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_ten_thousand_pair(const PreviousSettlementNegativeTenThousandPair *read, const PreviousSettlementNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19350,6 +21901,7 @@ static void check_previous_settlement_negative_ten_thousand_pair(void) {
 
   any_previous_settlement_negative_ten_thousand_pair(&sent);
   assert(encode_previous_settlement_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_ten_thousand_pair(&got, &sent);
 
@@ -19388,6 +21940,12 @@ static size_t decode_previous_settlement_negative_hundred_thousand_pair(Previous
   return at;
 }
 
+/* every field of Previous Settlement Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_hundred_thousand_pair(const PreviousSettlementNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_hundred_thousand_pair(const PreviousSettlementNegativeHundredThousandPair *read, const PreviousSettlementNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19403,6 +21961,7 @@ static void check_previous_settlement_negative_hundred_thousand_pair(void) {
 
   any_previous_settlement_negative_hundred_thousand_pair(&sent);
   assert(encode_previous_settlement_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_hundred_thousand_pair(&got, &sent);
 
@@ -19441,6 +22000,12 @@ static size_t decode_previous_settlement_negative_million_pair(PreviousSettlemen
   return at;
 }
 
+/* every field of Previous Settlement Negative Million Pair lies on the wire at its own offset */
+static void lies_previous_settlement_negative_million_pair(const PreviousSettlementNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Negative Million Pair is what was written, byte for byte */
 static void equal_previous_settlement_negative_million_pair(const PreviousSettlementNegativeMillionPair *read, const PreviousSettlementNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_previous_settlement[i] == written->raw_previous_settlement[i]); }
@@ -19456,6 +22021,7 @@ static void check_previous_settlement_negative_million_pair(void) {
 
   any_previous_settlement_negative_million_pair(&sent);
   assert(encode_previous_settlement_negative_million_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_negative_million_pair(&sent, wire, 0);
   assert(decode_previous_settlement_negative_million_pair(&got, wire, 0) == 8);
   equal_previous_settlement_negative_million_pair(&got, &sent);
 
@@ -19494,6 +22060,12 @@ static size_t decode_previous_settlement_numeric_pair(PreviousSettlementNumericP
   return at;
 }
 
+/* every field of Previous Settlement Numeric Pair lies on the wire at its own offset */
+static void lies_previous_settlement_numeric_pair(const PreviousSettlementNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->previous_settlement[i]); }
+  assert(wire[at + 7] == record->previous_settlement_fraction_indicator);
+}
+
 /* what was read of Previous Settlement Numeric Pair is what was written, byte for byte */
 static void equal_previous_settlement_numeric_pair(const PreviousSettlementNumericPair *read, const PreviousSettlementNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->previous_settlement[i] == written->previous_settlement[i]); }
@@ -19509,6 +22081,7 @@ static void check_previous_settlement_numeric_pair(void) {
 
   any_previous_settlement_numeric_pair(&sent);
   assert(encode_previous_settlement_numeric_pair(&sent, wire, 0) == 8);
+  lies_previous_settlement_numeric_pair(&sent, wire, 0);
   assert(decode_previous_settlement_numeric_pair(&got, wire, 0) == 8);
   equal_previous_settlement_numeric_pair(&got, &sent);
 
@@ -19547,6 +22120,12 @@ static size_t decode_external_price_at_source_negative_whole_pair(ExternalPriceA
   return at;
 }
 
+/* every field of External Price At Source Negative Whole Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_whole_pair(const ExternalPriceAtSourceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Whole Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_whole_pair(const ExternalPriceAtSourceNegativeWholePair *read, const ExternalPriceAtSourceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19562,6 +22141,7 @@ static void check_external_price_at_source_negative_whole_pair(void) {
 
   any_external_price_at_source_negative_whole_pair(&sent);
   assert(encode_external_price_at_source_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_whole_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_whole_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_whole_pair(&got, &sent);
 
@@ -19600,6 +22180,12 @@ static size_t decode_external_price_at_source_negative_ten_pair(ExternalPriceAtS
   return at;
 }
 
+/* every field of External Price At Source Negative Ten Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_ten_pair(const ExternalPriceAtSourceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Ten Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_ten_pair(const ExternalPriceAtSourceNegativeTenPair *read, const ExternalPriceAtSourceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19615,6 +22201,7 @@ static void check_external_price_at_source_negative_ten_pair(void) {
 
   any_external_price_at_source_negative_ten_pair(&sent);
   assert(encode_external_price_at_source_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_ten_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_ten_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_ten_pair(&got, &sent);
 
@@ -19653,6 +22240,12 @@ static size_t decode_external_price_at_source_negative_hundred_pair(ExternalPric
   return at;
 }
 
+/* every field of External Price At Source Negative Hundred Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_hundred_pair(const ExternalPriceAtSourceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Hundred Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_hundred_pair(const ExternalPriceAtSourceNegativeHundredPair *read, const ExternalPriceAtSourceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19668,6 +22261,7 @@ static void check_external_price_at_source_negative_hundred_pair(void) {
 
   any_external_price_at_source_negative_hundred_pair(&sent);
   assert(encode_external_price_at_source_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_hundred_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_hundred_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_hundred_pair(&got, &sent);
 
@@ -19706,6 +22300,12 @@ static size_t decode_external_price_at_source_negative_thousand_pair(ExternalPri
   return at;
 }
 
+/* every field of External Price At Source Negative Thousand Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_thousand_pair(const ExternalPriceAtSourceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Thousand Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_thousand_pair(const ExternalPriceAtSourceNegativeThousandPair *read, const ExternalPriceAtSourceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19721,6 +22321,7 @@ static void check_external_price_at_source_negative_thousand_pair(void) {
 
   any_external_price_at_source_negative_thousand_pair(&sent);
   assert(encode_external_price_at_source_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_thousand_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_thousand_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_thousand_pair(&got, &sent);
 
@@ -19759,6 +22360,12 @@ static size_t decode_external_price_at_source_negative_ten_thousand_pair(Externa
   return at;
 }
 
+/* every field of External Price At Source Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_ten_thousand_pair(const ExternalPriceAtSourceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_ten_thousand_pair(const ExternalPriceAtSourceNegativeTenThousandPair *read, const ExternalPriceAtSourceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19774,6 +22381,7 @@ static void check_external_price_at_source_negative_ten_thousand_pair(void) {
 
   any_external_price_at_source_negative_ten_thousand_pair(&sent);
   assert(encode_external_price_at_source_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_ten_thousand_pair(&got, &sent);
 
@@ -19812,6 +22420,12 @@ static size_t decode_external_price_at_source_negative_hundred_thousand_pair(Ext
   return at;
 }
 
+/* every field of External Price At Source Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_hundred_thousand_pair(const ExternalPriceAtSourceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_hundred_thousand_pair(const ExternalPriceAtSourceNegativeHundredThousandPair *read, const ExternalPriceAtSourceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19827,6 +22441,7 @@ static void check_external_price_at_source_negative_hundred_thousand_pair(void) 
 
   any_external_price_at_source_negative_hundred_thousand_pair(&sent);
   assert(encode_external_price_at_source_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_hundred_thousand_pair(&got, &sent);
 
@@ -19865,6 +22480,12 @@ static size_t decode_external_price_at_source_negative_million_pair(ExternalPric
   return at;
 }
 
+/* every field of External Price At Source Negative Million Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_negative_million_pair(const ExternalPriceAtSourceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Negative Million Pair is what was written, byte for byte */
 static void equal_external_price_at_source_negative_million_pair(const ExternalPriceAtSourceNegativeMillionPair *read, const ExternalPriceAtSourceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_external_price_at_source[i] == written->raw_external_price_at_source[i]); }
@@ -19880,6 +22501,7 @@ static void check_external_price_at_source_negative_million_pair(void) {
 
   any_external_price_at_source_negative_million_pair(&sent);
   assert(encode_external_price_at_source_negative_million_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_negative_million_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_negative_million_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_negative_million_pair(&got, &sent);
 
@@ -19918,6 +22540,12 @@ static size_t decode_external_price_at_source_numeric_pair(ExternalPriceAtSource
   return at;
 }
 
+/* every field of External Price At Source Numeric Pair lies on the wire at its own offset */
+static void lies_external_price_at_source_numeric_pair(const ExternalPriceAtSourceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->external_price_at_source[i]); }
+  assert(wire[at + 7] == record->external_price_fraction_indicator);
+}
+
 /* what was read of External Price At Source Numeric Pair is what was written, byte for byte */
 static void equal_external_price_at_source_numeric_pair(const ExternalPriceAtSourceNumericPair *read, const ExternalPriceAtSourceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->external_price_at_source[i] == written->external_price_at_source[i]); }
@@ -19933,6 +22561,7 @@ static void check_external_price_at_source_numeric_pair(void) {
 
   any_external_price_at_source_numeric_pair(&sent);
   assert(encode_external_price_at_source_numeric_pair(&sent, wire, 0) == 8);
+  lies_external_price_at_source_numeric_pair(&sent, wire, 0);
   assert(decode_external_price_at_source_numeric_pair(&got, wire, 0) == 8);
   equal_external_price_at_source_numeric_pair(&got, &sent);
 
@@ -19971,6 +22600,12 @@ static size_t decode_net_change_strategy_summary_message_negative_whole_pair(Net
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_whole_pair(const NetChangeStrategySummaryMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_whole_pair(const NetChangeStrategySummaryMessageNegativeWholePair *read, const NetChangeStrategySummaryMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -19986,6 +22621,7 @@ static void check_net_change_strategy_summary_message_negative_whole_pair(void) 
 
   any_net_change_strategy_summary_message_negative_whole_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_whole_pair(&got, &sent);
 
@@ -20024,6 +22660,12 @@ static size_t decode_net_change_strategy_summary_message_negative_ten_pair(NetCh
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_ten_pair(const NetChangeStrategySummaryMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_ten_pair(const NetChangeStrategySummaryMessageNegativeTenPair *read, const NetChangeStrategySummaryMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20039,6 +22681,7 @@ static void check_net_change_strategy_summary_message_negative_ten_pair(void) {
 
   any_net_change_strategy_summary_message_negative_ten_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_ten_pair(&got, &sent);
 
@@ -20077,6 +22720,12 @@ static size_t decode_net_change_strategy_summary_message_negative_hundred_pair(N
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_hundred_pair(const NetChangeStrategySummaryMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_hundred_pair(const NetChangeStrategySummaryMessageNegativeHundredPair *read, const NetChangeStrategySummaryMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20092,6 +22741,7 @@ static void check_net_change_strategy_summary_message_negative_hundred_pair(void
 
   any_net_change_strategy_summary_message_negative_hundred_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_hundred_pair(&got, &sent);
 
@@ -20130,6 +22780,12 @@ static size_t decode_net_change_strategy_summary_message_negative_thousand_pair(
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_thousand_pair(const NetChangeStrategySummaryMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_thousand_pair(const NetChangeStrategySummaryMessageNegativeThousandPair *read, const NetChangeStrategySummaryMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20145,6 +22801,7 @@ static void check_net_change_strategy_summary_message_negative_thousand_pair(voi
 
   any_net_change_strategy_summary_message_negative_thousand_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_thousand_pair(&got, &sent);
 
@@ -20183,6 +22840,12 @@ static size_t decode_net_change_strategy_summary_message_negative_ten_thousand_p
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_ten_thousand_pair(const NetChangeStrategySummaryMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_ten_thousand_pair(const NetChangeStrategySummaryMessageNegativeTenThousandPair *read, const NetChangeStrategySummaryMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20198,6 +22861,7 @@ static void check_net_change_strategy_summary_message_negative_ten_thousand_pair
 
   any_net_change_strategy_summary_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -20236,6 +22900,12 @@ static size_t decode_net_change_strategy_summary_message_negative_hundred_thousa
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_hundred_thousand_pair(const NetChangeStrategySummaryMessageNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_hundred_thousand_pair(const NetChangeStrategySummaryMessageNegativeHundredThousandPair *read, const NetChangeStrategySummaryMessageNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20251,6 +22921,7 @@ static void check_net_change_strategy_summary_message_negative_hundred_thousand_
 
   any_net_change_strategy_summary_message_negative_hundred_thousand_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_hundred_thousand_pair(&got, &sent);
 
@@ -20289,6 +22960,12 @@ static size_t decode_net_change_strategy_summary_message_negative_million_pair(N
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_negative_million_pair(const NetChangeStrategySummaryMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_strategy_summary_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_negative_million_pair(const NetChangeStrategySummaryMessageNegativeMillionPair *read, const NetChangeStrategySummaryMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_strategy_summary_message[i] == written->raw_net_change_strategy_summary_message[i]); }
@@ -20304,6 +22981,7 @@ static void check_net_change_strategy_summary_message_negative_million_pair(void
 
   any_net_change_strategy_summary_message_negative_million_pair(&sent);
   assert(encode_net_change_strategy_summary_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_negative_million_pair(&got, &sent);
 
@@ -20342,6 +23020,12 @@ static size_t decode_net_change_strategy_summary_message_numeric_pair(NetChangeS
   return at;
 }
 
+/* every field of Net Change Strategy Summary Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_strategy_summary_message_numeric_pair(const NetChangeStrategySummaryMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Strategy Summary Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_strategy_summary_message_numeric_pair(const NetChangeStrategySummaryMessageNumericPair *read, const NetChangeStrategySummaryMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -20357,6 +23041,7 @@ static void check_net_change_strategy_summary_message_numeric_pair(void) {
 
   any_net_change_strategy_summary_message_numeric_pair(&sent);
   assert(encode_net_change_strategy_summary_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_strategy_summary_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_strategy_summary_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_strategy_summary_message_numeric_pair(&got, &sent);
 
@@ -20392,6 +23077,11 @@ static size_t decode_beginning_of_options_summary_message(BeginningOfOptionsSumm
   return at;
 }
 
+/* every field of Beginning Of Options Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_options_summary_message(const BeginningOfOptionsSummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Options Summary Message is what was written, byte for byte */
 static void equal_beginning_of_options_summary_message(const BeginningOfOptionsSummaryMessage *read, const BeginningOfOptionsSummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -20406,6 +23096,7 @@ static void check_beginning_of_options_summary_message(void) {
 
   any_beginning_of_options_summary_message(&sent);
   assert(encode_beginning_of_options_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_options_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_options_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_options_summary_message(&got, &sent);
 
@@ -20441,6 +23132,11 @@ static size_t decode_beginning_of_future_options_summary_message(BeginningOfFutu
   return at;
 }
 
+/* every field of Beginning Of Future Options Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_future_options_summary_message(const BeginningOfFutureOptionsSummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Future Options Summary Message is what was written, byte for byte */
 static void equal_beginning_of_future_options_summary_message(const BeginningOfFutureOptionsSummaryMessage *read, const BeginningOfFutureOptionsSummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -20455,6 +23151,7 @@ static void check_beginning_of_future_options_summary_message(void) {
 
   any_beginning_of_future_options_summary_message(&sent);
   assert(encode_beginning_of_future_options_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_future_options_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_future_options_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_future_options_summary_message(&got, &sent);
 
@@ -20490,6 +23187,11 @@ static size_t decode_beginning_of_futures_summary_message(BeginningOfFuturesSumm
   return at;
 }
 
+/* every field of Beginning Of Futures Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_futures_summary_message(const BeginningOfFuturesSummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Futures Summary Message is what was written, byte for byte */
 static void equal_beginning_of_futures_summary_message(const BeginningOfFuturesSummaryMessage *read, const BeginningOfFuturesSummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -20504,6 +23206,7 @@ static void check_beginning_of_futures_summary_message(void) {
 
   any_beginning_of_futures_summary_message(&sent);
   assert(encode_beginning_of_futures_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_futures_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_futures_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_futures_summary_message(&got, &sent);
 
@@ -20539,6 +23242,11 @@ static size_t decode_beginning_of_strategy_summary_message(BeginningOfStrategySu
   return at;
 }
 
+/* every field of Beginning Of Strategy Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_strategy_summary_message(const BeginningOfStrategySummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Strategy Summary Message is what was written, byte for byte */
 static void equal_beginning_of_strategy_summary_message(const BeginningOfStrategySummaryMessage *read, const BeginningOfStrategySummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -20553,6 +23261,7 @@ static void check_beginning_of_strategy_summary_message(void) {
 
   any_beginning_of_strategy_summary_message(&sent);
   assert(encode_beginning_of_strategy_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_strategy_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_strategy_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_strategy_summary_message(&got, &sent);
 
@@ -20591,6 +23300,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_whole_
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Whole Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_whole_pair(const NetChangeFuturesTradeCorrectionMessageNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Whole Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_whole_pair(const NetChangeFuturesTradeCorrectionMessageNegativeWholePair *read, const NetChangeFuturesTradeCorrectionMessageNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20606,6 +23321,7 @@ static void check_net_change_futures_trade_correction_message_negative_whole_pai
 
   any_net_change_futures_trade_correction_message_negative_whole_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_whole_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_whole_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_whole_pair(&got, &sent);
 
@@ -20644,6 +23360,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_ten_pa
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Ten Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_ten_pair(const NetChangeFuturesTradeCorrectionMessageNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Ten Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_ten_pair(const NetChangeFuturesTradeCorrectionMessageNegativeTenPair *read, const NetChangeFuturesTradeCorrectionMessageNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20659,6 +23381,7 @@ static void check_net_change_futures_trade_correction_message_negative_ten_pair(
 
   any_net_change_futures_trade_correction_message_negative_ten_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_ten_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_ten_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_ten_pair(&got, &sent);
 
@@ -20697,6 +23420,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_hundre
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Hundred Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_hundred_pair(const NetChangeFuturesTradeCorrectionMessageNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Hundred Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_hundred_pair(const NetChangeFuturesTradeCorrectionMessageNegativeHundredPair *read, const NetChangeFuturesTradeCorrectionMessageNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20712,6 +23441,7 @@ static void check_net_change_futures_trade_correction_message_negative_hundred_p
 
   any_net_change_futures_trade_correction_message_negative_hundred_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_hundred_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_hundred_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_hundred_pair(&got, &sent);
 
@@ -20750,6 +23480,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_thousa
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_thousand_pair(const NetChangeFuturesTradeCorrectionMessageNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_thousand_pair(const NetChangeFuturesTradeCorrectionMessageNegativeThousandPair *read, const NetChangeFuturesTradeCorrectionMessageNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20765,6 +23501,7 @@ static void check_net_change_futures_trade_correction_message_negative_thousand_
 
   any_net_change_futures_trade_correction_message_negative_thousand_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_thousand_pair(&got, &sent);
 
@@ -20803,6 +23540,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_ten_th
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_ten_thousand_pair(const NetChangeFuturesTradeCorrectionMessageNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_ten_thousand_pair(const NetChangeFuturesTradeCorrectionMessageNegativeTenThousandPair *read, const NetChangeFuturesTradeCorrectionMessageNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20818,6 +23561,7 @@ static void check_net_change_futures_trade_correction_message_negative_ten_thous
 
   any_net_change_futures_trade_correction_message_negative_ten_thousand_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_ten_thousand_pair(&got, &sent);
 
@@ -20856,6 +23600,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_hundre
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(const NetChangeFuturesTradeCorrectionMessageNegativeHundredThou_x64mag *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(const NetChangeFuturesTradeCorrectionMessageNegativeHundredThou_x64mag *read, const NetChangeFuturesTradeCorrectionMessageNegativeHundredThou_x64mag *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20871,6 +23621,7 @@ static void check_net_change_futures_trade_correction_message_negative_hundred_t
 
   any_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_hundred_thou_x64mag(&got, &sent);
 
@@ -20909,6 +23660,12 @@ static size_t decode_net_change_futures_trade_correction_message_negative_millio
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Negative Million Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_negative_million_pair(const NetChangeFuturesTradeCorrectionMessageNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_net_change_futures_trade_correction_message[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Negative Million Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_negative_million_pair(const NetChangeFuturesTradeCorrectionMessageNegativeMillionPair *read, const NetChangeFuturesTradeCorrectionMessageNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_net_change_futures_trade_correction_message[i] == written->raw_net_change_futures_trade_correction_message[i]); }
@@ -20924,6 +23681,7 @@ static void check_net_change_futures_trade_correction_message_negative_million_p
 
   any_net_change_futures_trade_correction_message_negative_million_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_negative_million_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_negative_million_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_negative_million_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_negative_million_pair(&got, &sent);
 
@@ -20962,6 +23720,12 @@ static size_t decode_net_change_futures_trade_correction_message_numeric_pair(Ne
   return at;
 }
 
+/* every field of Net Change Futures Trade Correction Message Numeric Pair lies on the wire at its own offset */
+static void lies_net_change_futures_trade_correction_message_numeric_pair(const NetChangeFuturesTradeCorrectionMessageNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->net_change[i]); }
+  assert(wire[at + 7] == record->net_change_fraction_indicator);
+}
+
 /* what was read of Net Change Futures Trade Correction Message Numeric Pair is what was written, byte for byte */
 static void equal_net_change_futures_trade_correction_message_numeric_pair(const NetChangeFuturesTradeCorrectionMessageNumericPair *read, const NetChangeFuturesTradeCorrectionMessageNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->net_change[i] == written->net_change[i]); }
@@ -20977,6 +23741,7 @@ static void check_net_change_futures_trade_correction_message_numeric_pair(void)
 
   any_net_change_futures_trade_correction_message_numeric_pair(&sent);
   assert(encode_net_change_futures_trade_correction_message_numeric_pair(&sent, wire, 0) == 8);
+  lies_net_change_futures_trade_correction_message_numeric_pair(&sent, wire, 0);
   assert(decode_net_change_futures_trade_correction_message_numeric_pair(&got, wire, 0) == 8);
   equal_net_change_futures_trade_correction_message_numeric_pair(&got, &sent);
 
@@ -21020,6 +23785,13 @@ static size_t decode_group_status_message(GroupStatusMessage *record, const uint
   return at;
 }
 
+/* every field of Group Status Message lies on the wire at its own offset */
+static void lies_group_status_message(const GroupStatusMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->root_symbol_group[i]); }
+  assert(wire[at + 7] == record->group_status);
+}
+
 /* what was read of Group Status Message is what was written, byte for byte */
 static void equal_group_status_message(const GroupStatusMessage *read, const GroupStatusMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -21036,6 +23808,7 @@ static void check_group_status_message(void) {
 
   any_group_status_message(&sent);
   assert(encode_group_status_message(&sent, wire, 0) == 8);
+  lies_group_status_message(&sent, wire, 0);
   assert(decode_group_status_message(&got, wire, 0) == 8);
   equal_group_status_message(&got, &sent);
 
@@ -21079,6 +23852,13 @@ static size_t decode_group_status_strategies_message(GroupStatusStrategiesMessag
   return at;
 }
 
+/* every field of Group Status Strategies Message lies on the wire at its own offset */
+static void lies_group_status_strategies_message(const GroupStatusStrategiesMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->group_instrument[i]); }
+  assert(wire[at + 3] == record->group_status);
+}
+
 /* what was read of Group Status Strategies Message is what was written, byte for byte */
 static void equal_group_status_strategies_message(const GroupStatusStrategiesMessage *read, const GroupStatusStrategiesMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -21095,6 +23875,7 @@ static void check_group_status_strategies_message(void) {
 
   any_group_status_strategies_message(&sent);
   assert(encode_group_status_strategies_message(&sent, wire, 0) == 4);
+  lies_group_status_strategies_message(&sent, wire, 0);
   assert(decode_group_status_strategies_message(&got, wire, 0) == 4);
   equal_group_status_strategies_message(&got, &sent);
 
@@ -21133,6 +23914,12 @@ static size_t decode_coupon_negative_whole_pair(CouponNegativeWholePair *record,
   return at;
 }
 
+/* every field of Coupon Negative Whole Pair lies on the wire at its own offset */
+static void lies_coupon_negative_whole_pair(const CouponNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Whole Pair is what was written, byte for byte */
 static void equal_coupon_negative_whole_pair(const CouponNegativeWholePair *read, const CouponNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21148,6 +23935,7 @@ static void check_coupon_negative_whole_pair(void) {
 
   any_coupon_negative_whole_pair(&sent);
   assert(encode_coupon_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_whole_pair(&sent, wire, 0);
   assert(decode_coupon_negative_whole_pair(&got, wire, 0) == 8);
   equal_coupon_negative_whole_pair(&got, &sent);
 
@@ -21186,6 +23974,12 @@ static size_t decode_coupon_negative_ten_pair(CouponNegativeTenPair *record, con
   return at;
 }
 
+/* every field of Coupon Negative Ten Pair lies on the wire at its own offset */
+static void lies_coupon_negative_ten_pair(const CouponNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Ten Pair is what was written, byte for byte */
 static void equal_coupon_negative_ten_pair(const CouponNegativeTenPair *read, const CouponNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21201,6 +23995,7 @@ static void check_coupon_negative_ten_pair(void) {
 
   any_coupon_negative_ten_pair(&sent);
   assert(encode_coupon_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_ten_pair(&sent, wire, 0);
   assert(decode_coupon_negative_ten_pair(&got, wire, 0) == 8);
   equal_coupon_negative_ten_pair(&got, &sent);
 
@@ -21239,6 +24034,12 @@ static size_t decode_coupon_negative_hundred_pair(CouponNegativeHundredPair *rec
   return at;
 }
 
+/* every field of Coupon Negative Hundred Pair lies on the wire at its own offset */
+static void lies_coupon_negative_hundred_pair(const CouponNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Hundred Pair is what was written, byte for byte */
 static void equal_coupon_negative_hundred_pair(const CouponNegativeHundredPair *read, const CouponNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21254,6 +24055,7 @@ static void check_coupon_negative_hundred_pair(void) {
 
   any_coupon_negative_hundred_pair(&sent);
   assert(encode_coupon_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_hundred_pair(&sent, wire, 0);
   assert(decode_coupon_negative_hundred_pair(&got, wire, 0) == 8);
   equal_coupon_negative_hundred_pair(&got, &sent);
 
@@ -21292,6 +24094,12 @@ static size_t decode_coupon_negative_thousand_pair(CouponNegativeThousandPair *r
   return at;
 }
 
+/* every field of Coupon Negative Thousand Pair lies on the wire at its own offset */
+static void lies_coupon_negative_thousand_pair(const CouponNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Thousand Pair is what was written, byte for byte */
 static void equal_coupon_negative_thousand_pair(const CouponNegativeThousandPair *read, const CouponNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21307,6 +24115,7 @@ static void check_coupon_negative_thousand_pair(void) {
 
   any_coupon_negative_thousand_pair(&sent);
   assert(encode_coupon_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_thousand_pair(&sent, wire, 0);
   assert(decode_coupon_negative_thousand_pair(&got, wire, 0) == 8);
   equal_coupon_negative_thousand_pair(&got, &sent);
 
@@ -21345,6 +24154,12 @@ static size_t decode_coupon_negative_ten_thousand_pair(CouponNegativeTenThousand
   return at;
 }
 
+/* every field of Coupon Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_coupon_negative_ten_thousand_pair(const CouponNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_coupon_negative_ten_thousand_pair(const CouponNegativeTenThousandPair *read, const CouponNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21360,6 +24175,7 @@ static void check_coupon_negative_ten_thousand_pair(void) {
 
   any_coupon_negative_ten_thousand_pair(&sent);
   assert(encode_coupon_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_coupon_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_coupon_negative_ten_thousand_pair(&got, &sent);
 
@@ -21398,6 +24214,12 @@ static size_t decode_coupon_negative_hundred_thousand_pair(CouponNegativeHundred
   return at;
 }
 
+/* every field of Coupon Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_coupon_negative_hundred_thousand_pair(const CouponNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_coupon_negative_hundred_thousand_pair(const CouponNegativeHundredThousandPair *read, const CouponNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21413,6 +24235,7 @@ static void check_coupon_negative_hundred_thousand_pair(void) {
 
   any_coupon_negative_hundred_thousand_pair(&sent);
   assert(encode_coupon_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_coupon_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_coupon_negative_hundred_thousand_pair(&got, &sent);
 
@@ -21451,6 +24274,12 @@ static size_t decode_coupon_negative_million_pair(CouponNegativeMillionPair *rec
   return at;
 }
 
+/* every field of Coupon Negative Million Pair lies on the wire at its own offset */
+static void lies_coupon_negative_million_pair(const CouponNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Negative Million Pair is what was written, byte for byte */
 static void equal_coupon_negative_million_pair(const CouponNegativeMillionPair *read, const CouponNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_coupon[i] == written->raw_coupon[i]); }
@@ -21466,6 +24295,7 @@ static void check_coupon_negative_million_pair(void) {
 
   any_coupon_negative_million_pair(&sent);
   assert(encode_coupon_negative_million_pair(&sent, wire, 0) == 8);
+  lies_coupon_negative_million_pair(&sent, wire, 0);
   assert(decode_coupon_negative_million_pair(&got, wire, 0) == 8);
   equal_coupon_negative_million_pair(&got, &sent);
 
@@ -21504,6 +24334,12 @@ static size_t decode_coupon_numeric_pair(CouponNumericPair *record, const uint8_
   return at;
 }
 
+/* every field of Coupon Numeric Pair lies on the wire at its own offset */
+static void lies_coupon_numeric_pair(const CouponNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->coupon[i]); }
+  assert(wire[at + 7] == record->coupon_fraction_indicator);
+}
+
 /* what was read of Coupon Numeric Pair is what was written, byte for byte */
 static void equal_coupon_numeric_pair(const CouponNumericPair *read, const CouponNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->coupon[i] == written->coupon[i]); }
@@ -21519,6 +24355,7 @@ static void check_coupon_numeric_pair(void) {
 
   any_coupon_numeric_pair(&sent);
   assert(encode_coupon_numeric_pair(&sent, wire, 0) == 8);
+  lies_coupon_numeric_pair(&sent, wire, 0);
   assert(decode_coupon_numeric_pair(&got, wire, 0) == 8);
   equal_coupon_numeric_pair(&got, &sent);
 
@@ -21557,6 +24394,12 @@ static size_t decode_conversion_factor_negative_whole_pair(ConversionFactorNegat
   return at;
 }
 
+/* every field of Conversion Factor Negative Whole Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_whole_pair(const ConversionFactorNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Whole Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_whole_pair(const ConversionFactorNegativeWholePair *read, const ConversionFactorNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21572,6 +24415,7 @@ static void check_conversion_factor_negative_whole_pair(void) {
 
   any_conversion_factor_negative_whole_pair(&sent);
   assert(encode_conversion_factor_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_whole_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_whole_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_whole_pair(&got, &sent);
 
@@ -21610,6 +24454,12 @@ static size_t decode_conversion_factor_negative_ten_pair(ConversionFactorNegativ
   return at;
 }
 
+/* every field of Conversion Factor Negative Ten Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_ten_pair(const ConversionFactorNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Ten Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_ten_pair(const ConversionFactorNegativeTenPair *read, const ConversionFactorNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21625,6 +24475,7 @@ static void check_conversion_factor_negative_ten_pair(void) {
 
   any_conversion_factor_negative_ten_pair(&sent);
   assert(encode_conversion_factor_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_ten_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_ten_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_ten_pair(&got, &sent);
 
@@ -21663,6 +24514,12 @@ static size_t decode_conversion_factor_negative_hundred_pair(ConversionFactorNeg
   return at;
 }
 
+/* every field of Conversion Factor Negative Hundred Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_hundred_pair(const ConversionFactorNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Hundred Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_hundred_pair(const ConversionFactorNegativeHundredPair *read, const ConversionFactorNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21678,6 +24535,7 @@ static void check_conversion_factor_negative_hundred_pair(void) {
 
   any_conversion_factor_negative_hundred_pair(&sent);
   assert(encode_conversion_factor_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_hundred_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_hundred_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_hundred_pair(&got, &sent);
 
@@ -21716,6 +24574,12 @@ static size_t decode_conversion_factor_negative_thousand_pair(ConversionFactorNe
   return at;
 }
 
+/* every field of Conversion Factor Negative Thousand Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_thousand_pair(const ConversionFactorNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Thousand Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_thousand_pair(const ConversionFactorNegativeThousandPair *read, const ConversionFactorNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21731,6 +24595,7 @@ static void check_conversion_factor_negative_thousand_pair(void) {
 
   any_conversion_factor_negative_thousand_pair(&sent);
   assert(encode_conversion_factor_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_thousand_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_thousand_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_thousand_pair(&got, &sent);
 
@@ -21769,6 +24634,12 @@ static size_t decode_conversion_factor_negative_ten_thousand_pair(ConversionFact
   return at;
 }
 
+/* every field of Conversion Factor Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_ten_thousand_pair(const ConversionFactorNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_ten_thousand_pair(const ConversionFactorNegativeTenThousandPair *read, const ConversionFactorNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21784,6 +24655,7 @@ static void check_conversion_factor_negative_ten_thousand_pair(void) {
 
   any_conversion_factor_negative_ten_thousand_pair(&sent);
   assert(encode_conversion_factor_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_ten_thousand_pair(&got, &sent);
 
@@ -21822,6 +24694,12 @@ static size_t decode_conversion_factor_negative_hundred_thousand_pair(Conversion
   return at;
 }
 
+/* every field of Conversion Factor Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_hundred_thousand_pair(const ConversionFactorNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_hundred_thousand_pair(const ConversionFactorNegativeHundredThousandPair *read, const ConversionFactorNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21837,6 +24715,7 @@ static void check_conversion_factor_negative_hundred_thousand_pair(void) {
 
   any_conversion_factor_negative_hundred_thousand_pair(&sent);
   assert(encode_conversion_factor_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_hundred_thousand_pair(&got, &sent);
 
@@ -21875,6 +24754,12 @@ static size_t decode_conversion_factor_negative_million_pair(ConversionFactorNeg
   return at;
 }
 
+/* every field of Conversion Factor Negative Million Pair lies on the wire at its own offset */
+static void lies_conversion_factor_negative_million_pair(const ConversionFactorNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Negative Million Pair is what was written, byte for byte */
 static void equal_conversion_factor_negative_million_pair(const ConversionFactorNegativeMillionPair *read, const ConversionFactorNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_conversion_factor[i] == written->raw_conversion_factor[i]); }
@@ -21890,6 +24775,7 @@ static void check_conversion_factor_negative_million_pair(void) {
 
   any_conversion_factor_negative_million_pair(&sent);
   assert(encode_conversion_factor_negative_million_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_negative_million_pair(&sent, wire, 0);
   assert(decode_conversion_factor_negative_million_pair(&got, wire, 0) == 8);
   equal_conversion_factor_negative_million_pair(&got, &sent);
 
@@ -21928,6 +24814,12 @@ static size_t decode_conversion_factor_numeric_pair(ConversionFactorNumericPair 
   return at;
 }
 
+/* every field of Conversion Factor Numeric Pair lies on the wire at its own offset */
+static void lies_conversion_factor_numeric_pair(const ConversionFactorNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->conversion_factor[i]); }
+  assert(wire[at + 7] == record->conversion_factor_fraction_indicator);
+}
+
 /* what was read of Conversion Factor Numeric Pair is what was written, byte for byte */
 static void equal_conversion_factor_numeric_pair(const ConversionFactorNumericPair *read, const ConversionFactorNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->conversion_factor[i] == written->conversion_factor[i]); }
@@ -21943,6 +24835,7 @@ static void check_conversion_factor_numeric_pair(void) {
 
   any_conversion_factor_numeric_pair(&sent);
   assert(encode_conversion_factor_numeric_pair(&sent, wire, 0) == 8);
+  lies_conversion_factor_numeric_pair(&sent, wire, 0);
   assert(decode_conversion_factor_numeric_pair(&got, wire, 0) == 8);
   equal_conversion_factor_numeric_pair(&got, &sent);
 
@@ -21982,6 +24875,12 @@ static size_t decode_regular_text_bulletin(RegularTextBulletin *record, const ui
   return at;
 }
 
+/* every field of Regular Text Bulletin lies on the wire at its own offset */
+static void lies_regular_text_bulletin(const RegularTextBulletin *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 79; i++) { assert(wire[at + 0 + i] == record->regular_bulletin_contents[i]); }
+  assert(wire[at + 79] == record->continue_marker);
+}
+
 /* what was read of Regular Text Bulletin is what was written, byte for byte */
 static void equal_regular_text_bulletin(const RegularTextBulletin *read, const RegularTextBulletin *written) {
   for (size_t i = 0; i < 79; i++) { assert(read->regular_bulletin_contents[i] == written->regular_bulletin_contents[i]); }
@@ -21997,6 +24896,7 @@ static void check_regular_text_bulletin(void) {
 
   any_regular_text_bulletin(&sent);
   assert(encode_regular_text_bulletin(&sent, wire, 0) == 80);
+  lies_regular_text_bulletin(&sent, wire, 0);
   assert(decode_regular_text_bulletin(&got, wire, 0) == 80);
   equal_regular_text_bulletin(&got, &sent);
 
@@ -22040,6 +24940,13 @@ static size_t decode_special_text_bulletin(SpecialTextBulletin *record, const ui
   return at;
 }
 
+/* every field of Special Text Bulletin lies on the wire at its own offset */
+static void lies_special_text_bulletin(const SpecialTextBulletin *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 0 + i] == record->symbol[i]); }
+  for (size_t i = 0; i < 49; i++) { assert(wire[at + 30 + i] == record->special_bulletin_contents[i]); }
+  assert(wire[at + 79] == record->continue_marker);
+}
+
 /* what was read of Special Text Bulletin is what was written, byte for byte */
 static void equal_special_text_bulletin(const SpecialTextBulletin *read, const SpecialTextBulletin *written) {
   for (size_t i = 0; i < 30; i++) { assert(read->symbol[i] == written->symbol[i]); }
@@ -22056,6 +24963,7 @@ static void check_special_text_bulletin(void) {
 
   any_special_text_bulletin(&sent);
   assert(encode_special_text_bulletin(&sent, wire, 0) == 80);
+  lies_special_text_bulletin(&sent, wire, 0);
   assert(decode_special_text_bulletin(&got, wire, 0) == 80);
   equal_special_text_bulletin(&got, &sent);
 
@@ -22095,6 +25003,12 @@ static size_t decode_end_of_sales_message(EndOfSalesMessage *record, const uint8
   return at;
 }
 
+/* every field of End Of Sales Message lies on the wire at its own offset */
+static void lies_end_of_sales_message(const EndOfSalesMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->reserved);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->time[i]); }
+}
+
 /* what was read of End Of Sales Message is what was written, byte for byte */
 static void equal_end_of_sales_message(const EndOfSalesMessage *read, const EndOfSalesMessage *written) {
   assert(read->reserved == written->reserved);
@@ -22110,6 +25024,7 @@ static void check_end_of_sales_message(void) {
 
   any_end_of_sales_message(&sent);
   assert(encode_end_of_sales_message(&sent, wire, 0) == 7);
+  lies_end_of_sales_message(&sent, wire, 0);
   assert(decode_end_of_sales_message(&got, wire, 0) == 7);
   equal_end_of_sales_message(&got, &sent);
 
@@ -22148,6 +25063,12 @@ static size_t decode_min_price_negative_whole_pair(MinPriceNegativeWholePair *re
   return at;
 }
 
+/* every field of Min Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_min_price_negative_whole_pair(const MinPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Whole Pair is what was written, byte for byte */
 static void equal_min_price_negative_whole_pair(const MinPriceNegativeWholePair *read, const MinPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22163,6 +25084,7 @@ static void check_min_price_negative_whole_pair(void) {
 
   any_min_price_negative_whole_pair(&sent);
   assert(encode_min_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_min_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_min_price_negative_whole_pair(&got, &sent);
 
@@ -22201,6 +25123,12 @@ static size_t decode_min_price_negative_ten_pair(MinPriceNegativeTenPair *record
   return at;
 }
 
+/* every field of Min Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_min_price_negative_ten_pair(const MinPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Ten Pair is what was written, byte for byte */
 static void equal_min_price_negative_ten_pair(const MinPriceNegativeTenPair *read, const MinPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22216,6 +25144,7 @@ static void check_min_price_negative_ten_pair(void) {
 
   any_min_price_negative_ten_pair(&sent);
   assert(encode_min_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_min_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_min_price_negative_ten_pair(&got, &sent);
 
@@ -22254,6 +25183,12 @@ static size_t decode_min_price_negative_hundred_pair(MinPriceNegativeHundredPair
   return at;
 }
 
+/* every field of Min Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_min_price_negative_hundred_pair(const MinPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_min_price_negative_hundred_pair(const MinPriceNegativeHundredPair *read, const MinPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22269,6 +25204,7 @@ static void check_min_price_negative_hundred_pair(void) {
 
   any_min_price_negative_hundred_pair(&sent);
   assert(encode_min_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_min_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_min_price_negative_hundred_pair(&got, &sent);
 
@@ -22307,6 +25243,12 @@ static size_t decode_min_price_negative_thousand_pair(MinPriceNegativeThousandPa
   return at;
 }
 
+/* every field of Min Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_min_price_negative_thousand_pair(const MinPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_min_price_negative_thousand_pair(const MinPriceNegativeThousandPair *read, const MinPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22322,6 +25264,7 @@ static void check_min_price_negative_thousand_pair(void) {
 
   any_min_price_negative_thousand_pair(&sent);
   assert(encode_min_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_min_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_min_price_negative_thousand_pair(&got, &sent);
 
@@ -22360,6 +25303,12 @@ static size_t decode_min_price_negative_ten_thousand_pair(MinPriceNegativeTenTho
   return at;
 }
 
+/* every field of Min Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_min_price_negative_ten_thousand_pair(const MinPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_min_price_negative_ten_thousand_pair(const MinPriceNegativeTenThousandPair *read, const MinPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22375,6 +25324,7 @@ static void check_min_price_negative_ten_thousand_pair(void) {
 
   any_min_price_negative_ten_thousand_pair(&sent);
   assert(encode_min_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_min_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_min_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -22413,6 +25363,12 @@ static size_t decode_min_price_negative_hundred_thousand_pair(MinPriceNegativeHu
   return at;
 }
 
+/* every field of Min Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_min_price_negative_hundred_thousand_pair(const MinPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_min_price_negative_hundred_thousand_pair(const MinPriceNegativeHundredThousandPair *read, const MinPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22428,6 +25384,7 @@ static void check_min_price_negative_hundred_thousand_pair(void) {
 
   any_min_price_negative_hundred_thousand_pair(&sent);
   assert(encode_min_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_min_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_min_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -22466,6 +25423,12 @@ static size_t decode_min_price_negative_million_pair(MinPriceNegativeMillionPair
   return at;
 }
 
+/* every field of Min Price Negative Million Pair lies on the wire at its own offset */
+static void lies_min_price_negative_million_pair(const MinPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Negative Million Pair is what was written, byte for byte */
 static void equal_min_price_negative_million_pair(const MinPriceNegativeMillionPair *read, const MinPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_min_price[i] == written->raw_min_price[i]); }
@@ -22481,6 +25444,7 @@ static void check_min_price_negative_million_pair(void) {
 
   any_min_price_negative_million_pair(&sent);
   assert(encode_min_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_min_price_negative_million_pair(&sent, wire, 0);
   assert(decode_min_price_negative_million_pair(&got, wire, 0) == 8);
   equal_min_price_negative_million_pair(&got, &sent);
 
@@ -22519,6 +25483,12 @@ static size_t decode_min_price_numeric_pair(MinPriceNumericPair *record, const u
   return at;
 }
 
+/* every field of Min Price Numeric Pair lies on the wire at its own offset */
+static void lies_min_price_numeric_pair(const MinPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->min_price[i]); }
+  assert(wire[at + 7] == record->min_price_fraction_indicator);
+}
+
 /* what was read of Min Price Numeric Pair is what was written, byte for byte */
 static void equal_min_price_numeric_pair(const MinPriceNumericPair *read, const MinPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->min_price[i] == written->min_price[i]); }
@@ -22534,6 +25504,7 @@ static void check_min_price_numeric_pair(void) {
 
   any_min_price_numeric_pair(&sent);
   assert(encode_min_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_min_price_numeric_pair(&sent, wire, 0);
   assert(decode_min_price_numeric_pair(&got, wire, 0) == 8);
   equal_min_price_numeric_pair(&got, &sent);
 
@@ -22572,6 +25543,12 @@ static size_t decode_tick_price_negative_whole_pair(TickPriceNegativeWholePair *
   return at;
 }
 
+/* every field of Tick Price Negative Whole Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_whole_pair(const TickPriceNegativeWholePair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Whole Pair is what was written, byte for byte */
 static void equal_tick_price_negative_whole_pair(const TickPriceNegativeWholePair *read, const TickPriceNegativeWholePair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22587,6 +25564,7 @@ static void check_tick_price_negative_whole_pair(void) {
 
   any_tick_price_negative_whole_pair(&sent);
   assert(encode_tick_price_negative_whole_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_whole_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_whole_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_whole_pair(&got, &sent);
 
@@ -22625,6 +25603,12 @@ static size_t decode_tick_price_negative_ten_pair(TickPriceNegativeTenPair *reco
   return at;
 }
 
+/* every field of Tick Price Negative Ten Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_ten_pair(const TickPriceNegativeTenPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Ten Pair is what was written, byte for byte */
 static void equal_tick_price_negative_ten_pair(const TickPriceNegativeTenPair *read, const TickPriceNegativeTenPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22640,6 +25624,7 @@ static void check_tick_price_negative_ten_pair(void) {
 
   any_tick_price_negative_ten_pair(&sent);
   assert(encode_tick_price_negative_ten_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_ten_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_ten_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_ten_pair(&got, &sent);
 
@@ -22678,6 +25663,12 @@ static size_t decode_tick_price_negative_hundred_pair(TickPriceNegativeHundredPa
   return at;
 }
 
+/* every field of Tick Price Negative Hundred Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_hundred_pair(const TickPriceNegativeHundredPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Hundred Pair is what was written, byte for byte */
 static void equal_tick_price_negative_hundred_pair(const TickPriceNegativeHundredPair *read, const TickPriceNegativeHundredPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22693,6 +25684,7 @@ static void check_tick_price_negative_hundred_pair(void) {
 
   any_tick_price_negative_hundred_pair(&sent);
   assert(encode_tick_price_negative_hundred_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_hundred_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_hundred_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_hundred_pair(&got, &sent);
 
@@ -22731,6 +25723,12 @@ static size_t decode_tick_price_negative_thousand_pair(TickPriceNegativeThousand
   return at;
 }
 
+/* every field of Tick Price Negative Thousand Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_thousand_pair(const TickPriceNegativeThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Thousand Pair is what was written, byte for byte */
 static void equal_tick_price_negative_thousand_pair(const TickPriceNegativeThousandPair *read, const TickPriceNegativeThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22746,6 +25744,7 @@ static void check_tick_price_negative_thousand_pair(void) {
 
   any_tick_price_negative_thousand_pair(&sent);
   assert(encode_tick_price_negative_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_thousand_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_thousand_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_thousand_pair(&got, &sent);
 
@@ -22784,6 +25783,12 @@ static size_t decode_tick_price_negative_ten_thousand_pair(TickPriceNegativeTenT
   return at;
 }
 
+/* every field of Tick Price Negative Ten Thousand Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_ten_thousand_pair(const TickPriceNegativeTenThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Ten Thousand Pair is what was written, byte for byte */
 static void equal_tick_price_negative_ten_thousand_pair(const TickPriceNegativeTenThousandPair *read, const TickPriceNegativeTenThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22799,6 +25804,7 @@ static void check_tick_price_negative_ten_thousand_pair(void) {
 
   any_tick_price_negative_ten_thousand_pair(&sent);
   assert(encode_tick_price_negative_ten_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_ten_thousand_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_ten_thousand_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_ten_thousand_pair(&got, &sent);
 
@@ -22837,6 +25843,12 @@ static size_t decode_tick_price_negative_hundred_thousand_pair(TickPriceNegative
   return at;
 }
 
+/* every field of Tick Price Negative Hundred Thousand Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_hundred_thousand_pair(const TickPriceNegativeHundredThousandPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Hundred Thousand Pair is what was written, byte for byte */
 static void equal_tick_price_negative_hundred_thousand_pair(const TickPriceNegativeHundredThousandPair *read, const TickPriceNegativeHundredThousandPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22852,6 +25864,7 @@ static void check_tick_price_negative_hundred_thousand_pair(void) {
 
   any_tick_price_negative_hundred_thousand_pair(&sent);
   assert(encode_tick_price_negative_hundred_thousand_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_hundred_thousand_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_hundred_thousand_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_hundred_thousand_pair(&got, &sent);
 
@@ -22890,6 +25903,12 @@ static size_t decode_tick_price_negative_million_pair(TickPriceNegativeMillionPa
   return at;
 }
 
+/* every field of Tick Price Negative Million Pair lies on the wire at its own offset */
+static void lies_tick_price_negative_million_pair(const TickPriceNegativeMillionPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->raw_tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Negative Million Pair is what was written, byte for byte */
 static void equal_tick_price_negative_million_pair(const TickPriceNegativeMillionPair *read, const TickPriceNegativeMillionPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->raw_tick_price[i] == written->raw_tick_price[i]); }
@@ -22905,6 +25924,7 @@ static void check_tick_price_negative_million_pair(void) {
 
   any_tick_price_negative_million_pair(&sent);
   assert(encode_tick_price_negative_million_pair(&sent, wire, 0) == 8);
+  lies_tick_price_negative_million_pair(&sent, wire, 0);
   assert(decode_tick_price_negative_million_pair(&got, wire, 0) == 8);
   equal_tick_price_negative_million_pair(&got, &sent);
 
@@ -22943,6 +25963,12 @@ static size_t decode_tick_price_numeric_pair(TickPriceNumericPair *record, const
   return at;
 }
 
+/* every field of Tick Price Numeric Pair lies on the wire at its own offset */
+static void lies_tick_price_numeric_pair(const TickPriceNumericPair *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 0 + i] == record->tick_price[i]); }
+  assert(wire[at + 7] == record->tick_price_fraction_indicator);
+}
+
 /* what was read of Tick Price Numeric Pair is what was written, byte for byte */
 static void equal_tick_price_numeric_pair(const TickPriceNumericPair *read, const TickPriceNumericPair *written) {
   for (size_t i = 0; i < 7; i++) { assert(read->tick_price[i] == written->tick_price[i]); }
@@ -22958,6 +25984,7 @@ static void check_tick_price_numeric_pair(void) {
 
   any_tick_price_numeric_pair(&sent);
   assert(encode_tick_price_numeric_pair(&sent, wire, 0) == 8);
+  lies_tick_price_numeric_pair(&sent, wire, 0);
   assert(decode_tick_price_numeric_pair(&got, wire, 0) == 8);
   equal_tick_price_numeric_pair(&got, &sent);
 
@@ -22997,6 +26024,12 @@ static size_t decode_end_of_transmission_message(EndOfTransmissionMessage *recor
   return at;
 }
 
+/* every field of End Of Transmission Message lies on the wire at its own offset */
+static void lies_end_of_transmission_message(const EndOfTransmissionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->time[i]); }
+}
+
 /* what was read of End Of Transmission Message is what was written, byte for byte */
 static void equal_end_of_transmission_message(const EndOfTransmissionMessage *read, const EndOfTransmissionMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -23012,6 +26045,7 @@ static void check_end_of_transmission_message(void) {
 
   any_end_of_transmission_message(&sent);
   assert(encode_end_of_transmission_message(&sent, wire, 0) == 7);
+  lies_end_of_transmission_message(&sent, wire, 0);
   assert(decode_end_of_transmission_message(&got, wire, 0) == 7);
   equal_end_of_transmission_message(&got, &sent);
 
@@ -23047,6 +26081,11 @@ static size_t decode_circuit_assurance_message(CircuitAssuranceMessage *record, 
   return at;
 }
 
+/* every field of Circuit Assurance Message lies on the wire at its own offset */
+static void lies_circuit_assurance_message(const CircuitAssuranceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->time[i]); }
+}
+
 /* what was read of Circuit Assurance Message is what was written, byte for byte */
 static void equal_circuit_assurance_message(const CircuitAssuranceMessage *read, const CircuitAssuranceMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->time[i] == written->time[i]); }
@@ -23061,6 +26100,7 @@ static void check_circuit_assurance_message(void) {
 
   any_circuit_assurance_message(&sent);
   assert(encode_circuit_assurance_message(&sent, wire, 0) == 6);
+  lies_circuit_assurance_message(&sent, wire, 0);
   assert(decode_circuit_assurance_message(&got, wire, 0) == 6);
   equal_circuit_assurance_message(&got, &sent);
 
@@ -23100,6 +26140,12 @@ static size_t decode_start_of_day_message(StartOfDayMessage *record, const uint8
   return at;
 }
 
+/* every field of Start Of Day Message lies on the wire at its own offset */
+static void lies_start_of_day_message(const StartOfDayMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->business_date[i]); }
+}
+
 /* what was read of Start Of Day Message is what was written, byte for byte */
 static void equal_start_of_day_message(const StartOfDayMessage *read, const StartOfDayMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -23115,6 +26161,7 @@ static void check_start_of_day_message(void) {
 
   any_start_of_day_message(&sent);
   assert(encode_start_of_day_message(&sent, wire, 0) == 9);
+  lies_start_of_day_message(&sent, wire, 0);
   assert(decode_start_of_day_message(&got, wire, 0) == 9);
   equal_start_of_day_message(&got, &sent);
 

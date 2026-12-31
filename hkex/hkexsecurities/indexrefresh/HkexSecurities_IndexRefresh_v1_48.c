@@ -2,11 +2,12 @@
 /*
  * Hong Kong Exchanges and Clearing Orion Market Data Cash Index Refresh
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -102,6 +103,15 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->pkt_size[i]); }
+  assert(wire[at + 2] == record->msg_count);
+  assert(wire[at + 3] == record->filler);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->seq_num[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->send_time[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->pkt_size[i] == written->pkt_size[i]); }
@@ -120,6 +130,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 16);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 16);
   equal_packet_header(&got, &sent);
 
@@ -159,6 +170,12 @@ static size_t decode_msg_header(MsgHeader *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Msg Header lies on the wire at its own offset */
+static void lies_msg_header(const MsgHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->msg_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->msg_type[i]); }
+}
+
 /* what was read of Msg Header is what was written, byte for byte */
 static void equal_msg_header(const MsgHeader *read, const MsgHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->msg_size[i] == written->msg_size[i]); }
@@ -174,6 +191,7 @@ static void check_msg_header(void) {
 
   any_msg_header(&sent);
   assert(encode_msg_header(&sent, wire, 0) == 4);
+  lies_msg_header(&sent, wire, 0);
   assert(decode_msg_header(&got, wire, 0) == 4);
   equal_msg_header(&got, &sent);
 
@@ -221,6 +239,14 @@ static size_t decode_index_definition_message(IndexDefinitionMessage *record, co
   return at;
 }
 
+/* every field of Index Definition Message lies on the wire at its own offset */
+static void lies_index_definition_message(const IndexDefinitionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 0 + i] == record->index_code[i]); }
+  assert(wire[at + 11] == record->index_source);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 12 + i] == record->currency_code[i]); }
+  assert(wire[at + 15] == record->filler_1);
+}
+
 /* what was read of Index Definition Message is what was written, byte for byte */
 static void equal_index_definition_message(const IndexDefinitionMessage *read, const IndexDefinitionMessage *written) {
   for (size_t i = 0; i < 11; i++) { assert(read->index_code[i] == written->index_code[i]); }
@@ -238,6 +264,7 @@ static void check_index_definition_message(void) {
 
   any_index_definition_message(&sent);
   assert(encode_index_definition_message(&sent, wire, 0) == 16);
+  lies_index_definition_message(&sent, wire, 0);
   assert(decode_index_definition_message(&got, wire, 0) == 16);
   equal_index_definition_message(&got, &sent);
 
@@ -333,6 +360,26 @@ static size_t decode_index_data_message(IndexDataMessage *record, const uint8_t 
   return at;
 }
 
+/* every field of Index Data Message lies on the wire at its own offset */
+static void lies_index_data_message(const IndexDataMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 0 + i] == record->index_code[i]); }
+  assert(wire[at + 11] == record->index_status);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->index_time[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->index_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 28 + i] == record->net_chg_prev_day[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 36 + i] == record->high_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 44 + i] == record->low_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 52 + i] == record->eas_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 60 + i] == record->index_turnover[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 68 + i] == record->opening_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 76 + i] == record->closing_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 84 + i] == record->previous_ses_close[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 92 + i] == record->index_volume[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 100 + i] == record->net_chg_prev_day_pct[i]); }
+  assert(wire[at + 104] == record->exception);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 105 + i] == record->filler_3[i]); }
+}
+
 /* what was read of Index Data Message is what was written, byte for byte */
 static void equal_index_data_message(const IndexDataMessage *read, const IndexDataMessage *written) {
   for (size_t i = 0; i < 11; i++) { assert(read->index_code[i] == written->index_code[i]); }
@@ -362,6 +409,7 @@ static void check_index_data_message(void) {
 
   any_index_data_message(&sent);
   assert(encode_index_data_message(&sent, wire, 0) == 108);
+  lies_index_data_message(&sent, wire, 0);
   assert(decode_index_data_message(&got, wire, 0) == 108);
   equal_index_data_message(&got, &sent);
 
@@ -397,6 +445,11 @@ static size_t decode_refresh_complete_message(RefreshCompleteMessage *record, co
   return at;
 }
 
+/* every field of Refresh Complete Message lies on the wire at its own offset */
+static void lies_refresh_complete_message(const RefreshCompleteMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->last_seq_num[i]); }
+}
+
 /* what was read of Refresh Complete Message is what was written, byte for byte */
 static void equal_refresh_complete_message(const RefreshCompleteMessage *read, const RefreshCompleteMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->last_seq_num[i] == written->last_seq_num[i]); }
@@ -411,6 +464,7 @@ static void check_refresh_complete_message(void) {
 
   any_refresh_complete_message(&sent);
   assert(encode_refresh_complete_message(&sent, wire, 0) == 4);
+  lies_refresh_complete_message(&sent, wire, 0);
   assert(decode_refresh_complete_message(&got, wire, 0) == 4);
   equal_refresh_complete_message(&got, &sent);
 

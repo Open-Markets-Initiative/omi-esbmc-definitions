@@ -2,11 +2,12 @@
 /*
  * National Association of Securities Dealers Automated Quotations (Nasdaq) Nordic Pre-Trade Risk Management
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -91,6 +92,12 @@ static size_t decode_client_packet_header(ClientPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Client Packet Header lies on the wire at its own offset */
+static void lies_client_packet_header(const ClientPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  assert(wire[at + 2] == record->client_packet_type);
+}
+
 /* what was read of Client Packet Header is what was written, byte for byte */
 static void equal_client_packet_header(const ClientPacketHeader *read, const ClientPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -106,6 +113,7 @@ static void check_client_packet_header(void) {
 
   any_client_packet_header(&sent);
   assert(encode_client_packet_header(&sent, wire, 0) == 3);
+  lies_client_packet_header(&sent, wire, 0);
   assert(decode_client_packet_header(&got, wire, 0) == 3);
   equal_client_packet_header(&got, &sent);
 
@@ -153,6 +161,14 @@ static size_t decode_login_request_packet(LoginRequestPacket *record, const uint
   return at;
 }
 
+/* every field of Login Request Packet lies on the wire at its own offset */
+static void lies_login_request_packet(const LoginRequestPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->username[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 6 + i] == record->password[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 16 + i] == record->requested_session[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 26 + i] == record->requested_sequence_number[i]); }
+}
+
 /* what was read of Login Request Packet is what was written, byte for byte */
 static void equal_login_request_packet(const LoginRequestPacket *read, const LoginRequestPacket *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->username[i] == written->username[i]); }
@@ -170,6 +186,7 @@ static void check_login_request_packet(void) {
 
   any_login_request_packet(&sent);
   assert(encode_login_request_packet(&sent, wire, 0) == 46);
+  lies_login_request_packet(&sent, wire, 0);
   assert(decode_login_request_packet(&got, wire, 0) == 46);
   equal_login_request_packet(&got, &sent);
 
@@ -233,6 +250,18 @@ static size_t decode_modify_account_settings_message(ModifyAccountSettingsMessag
   return at;
 }
 
+/* every field of Modify Account Settings Message lies on the wire at its own offset */
+static void lies_modify_account_settings_message(const ModifyAccountSettingsMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_ref_num[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->prm_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 10 + i] == record->repeated_order_generation[i]); }
+  assert(wire[at + 14] == record->trigger_restrict_symbol_on_repeated_order_generation);
+  assert(wire[at + 15] == record->in_auction_market_order_prevention);
+  assert(wire[at + 16] == record->in_auction_fat_finger_protection);
+  assert(wire[at + 17] == record->in_auction_market_order_protection);
+  assert(wire[at + 18] == record->block_and_cancel);
+}
+
 /* what was read of Modify Account Settings Message is what was written, byte for byte */
 static void equal_modify_account_settings_message(const ModifyAccountSettingsMessage *read, const ModifyAccountSettingsMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_ref_num[i] == written->user_ref_num[i]); }
@@ -254,6 +283,7 @@ static void check_modify_account_settings_message(void) {
 
   any_modify_account_settings_message(&sent);
   assert(encode_modify_account_settings_message(&sent, wire, 0) == 19);
+  lies_modify_account_settings_message(&sent, wire, 0);
   assert(decode_modify_account_settings_message(&got, wire, 0) == 19);
   equal_modify_account_settings_message(&got, &sent);
 
@@ -301,6 +331,14 @@ static size_t decode_modify_order_book_restriction_message(ModifyOrderBookRestri
   return at;
 }
 
+/* every field of Modify Order Book Restriction Message lies on the wire at its own offset */
+static void lies_modify_order_book_restriction_message(const ModifyOrderBookRestrictionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_ref_num[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->prm_account[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 10 + i] == record->order_book[i]); }
+  assert(wire[at + 14] == record->state);
+}
+
 /* what was read of Modify Order Book Restriction Message is what was written, byte for byte */
 static void equal_modify_order_book_restriction_message(const ModifyOrderBookRestrictionMessage *read, const ModifyOrderBookRestrictionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_ref_num[i] == written->user_ref_num[i]); }
@@ -318,6 +356,7 @@ static void check_modify_order_book_restriction_message(void) {
 
   any_modify_order_book_restriction_message(&sent);
   assert(encode_modify_order_book_restriction_message(&sent, wire, 0) == 15);
+  lies_modify_order_book_restriction_message(&sent, wire, 0);
   assert(decode_modify_order_book_restriction_message(&got, wire, 0) == 15);
   equal_modify_order_book_restriction_message(&got, &sent);
 
@@ -365,6 +404,14 @@ static size_t decode_modify_market_segment_restriction_message(ModifyMarketSegme
   return at;
 }
 
+/* every field of Modify Market Segment Restriction Message lies on the wire at its own offset */
+static void lies_modify_market_segment_restriction_message(const ModifyMarketSegmentRestrictionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_ref_num[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->prm_account[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->market_segment[i]); }
+  assert(wire[at + 12] == record->state);
+}
+
 /* what was read of Modify Market Segment Restriction Message is what was written, byte for byte */
 static void equal_modify_market_segment_restriction_message(const ModifyMarketSegmentRestrictionMessage *read, const ModifyMarketSegmentRestrictionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_ref_num[i] == written->user_ref_num[i]); }
@@ -382,6 +429,7 @@ static void check_modify_market_segment_restriction_message(void) {
 
   any_modify_market_segment_restriction_message(&sent);
   assert(encode_modify_market_segment_restriction_message(&sent, wire, 0) == 13);
+  lies_modify_market_segment_restriction_message(&sent, wire, 0);
   assert(decode_modify_market_segment_restriction_message(&got, wire, 0) == 13);
   equal_modify_market_segment_restriction_message(&got, &sent);
 
@@ -473,6 +521,25 @@ static size_t decode_modify_limit_settings_message(ModifyLimitSettingsMessage *r
   return at;
 }
 
+/* every field of Modify Limit Settings Message lies on the wire at its own offset */
+static void lies_modify_limit_settings_message(const ModifyLimitSettingsMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_ref_num[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->prm_account[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 10 + i] == record->currency[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->max_quantity[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 21 + i] == record->max_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->unused[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->total_risk_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->trade_buy_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 53 + i] == record->trade_sell_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 61 + i] == record->trade_net_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 69 + i] == record->open_order_buy_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 77 + i] == record->open_order_sell_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 85 + i] == record->open_order_net_value[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 93 + i] == record->max_quantity_auction[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 101 + i] == record->max_value_auction[i]); }
+}
+
 /* what was read of Modify Limit Settings Message is what was written, byte for byte */
 static void equal_modify_limit_settings_message(const ModifyLimitSettingsMessage *read, const ModifyLimitSettingsMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_ref_num[i] == written->user_ref_num[i]); }
@@ -501,6 +568,7 @@ static void check_modify_limit_settings_message(void) {
 
   any_modify_limit_settings_message(&sent);
   assert(encode_modify_limit_settings_message(&sent, wire, 0) == 109);
+  lies_modify_limit_settings_message(&sent, wire, 0);
   assert(decode_modify_limit_settings_message(&got, wire, 0) == 109);
   equal_modify_limit_settings_message(&got, &sent);
 
@@ -552,6 +620,15 @@ static size_t decode_modify_account_currency_setting_message(ModifyAccountCurren
   return at;
 }
 
+/* every field of Modify Account Currency Setting Message lies on the wire at its own offset */
+static void lies_modify_account_currency_setting_message(const ModifyAccountCurrencySettingMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->user_ref_num[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 4 + i] == record->prm_account[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 10 + i] == record->currency[i]); }
+  assert(wire[at + 13] == record->reject_all_flag);
+  assert(wire[at + 14] == record->blow_through_protection);
+}
+
 /* what was read of Modify Account Currency Setting Message is what was written, byte for byte */
 static void equal_modify_account_currency_setting_message(const ModifyAccountCurrencySettingMessage *read, const ModifyAccountCurrencySettingMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->user_ref_num[i] == written->user_ref_num[i]); }
@@ -570,6 +647,7 @@ static void check_modify_account_currency_setting_message(void) {
 
   any_modify_account_currency_setting_message(&sent);
   assert(encode_modify_account_currency_setting_message(&sent, wire, 0) == 15);
+  lies_modify_account_currency_setting_message(&sent, wire, 0);
   assert(decode_modify_account_currency_setting_message(&got, wire, 0) == 15);
   equal_modify_account_currency_setting_message(&got, &sent);
 

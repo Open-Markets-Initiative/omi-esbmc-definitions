@@ -2,11 +2,12 @@
 /*
  * The Securities Industry Automation Corporation Headers
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_block_timestamp(BlockTimestamp *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Block Timestamp lies on the wire at its own offset */
+static void lies_block_timestamp(const BlockTimestamp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->seconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->nanoseconds[i]); }
+}
+
 /* what was read of Block Timestamp is what was written, byte for byte */
 static void equal_block_timestamp(const BlockTimestamp *read, const BlockTimestamp *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->seconds[i] == written->seconds[i]); }
@@ -107,6 +114,7 @@ static void check_block_timestamp(void) {
 
   any_block_timestamp(&sent);
   assert(encode_block_timestamp(&sent, wire, 0) == 8);
+  lies_block_timestamp(&sent, wire, 0);
   assert(decode_block_timestamp(&got, wire, 0) == 8);
   equal_block_timestamp(&got, &sent);
 
@@ -154,6 +162,14 @@ static size_t decode_control_message(ControlMessage *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Control Message lies on the wire at its own offset */
+static void lies_control_message(const ControlMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->control_message_type);
+  assert(wire[at + 1] == record->message_indicator);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->transaction_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 6 + i] == record->participant_reference_number[i]); }
+}
+
 /* what was read of Control Message is what was written, byte for byte */
 static void equal_control_message(const ControlMessage *read, const ControlMessage *written) {
   assert(read->control_message_type == written->control_message_type);
@@ -171,6 +187,7 @@ static void check_control_message(void) {
 
   any_control_message(&sent);
   assert(encode_control_message(&sent, wire, 0) == 10);
+  lies_control_message(&sent, wire, 0);
   assert(decode_control_message(&got, wire, 0) == 10);
   equal_control_message(&got, &sent);
 

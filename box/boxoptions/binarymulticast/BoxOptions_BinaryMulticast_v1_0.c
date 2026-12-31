@@ -2,11 +2,12 @@
 /*
  * Box Options Market Binary Multicast
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -19,9 +20,9 @@
  * tried without the checker. That run is a test, and the checker's is the claim.
  *
  * What this definition does not state, and the model does:
- *   - a field read in bits
  *   - a run filling what frames it
  *   - a run counted by a field
+ *   - the flags of a bit set, which is kept as the whole bytes they share
  *
  * License: MIT No Attribution
  */
@@ -62,6 +63,97 @@ static uint8_t arbitrary(void) {
 
 #endif
 
+/* ---- Binary Block Header: 32 bytes ------------------------------------------- */
+
+/* Binary Messages Block Header: 32 bytes (2.4.1) */
+typedef struct {
+  uint8_t block_size[2];                   /* bytes 0 to 1 */
+  uint8_t number_of_messages_in_block[2];  /* bytes 2 to 3 */
+  uint8_t block_content_bit_field[4];      /* bytes 4 to 7 */
+  uint8_t line_name;                       /* byte 8 */
+  uint8_t block_header_filler[7];          /* bytes 9 to 15 */
+  uint8_t reference_timestamp[8];          /* bytes 16 to 23 */
+  uint8_t message_sequence_number[8];      /* bytes 24 to 31 */
+} BinaryBlockHeader;
+
+/* any Binary Block Header at all: every byte one the checker chooses */
+static void any_binary_block_header(BinaryBlockHeader *record) {
+  for (size_t i = 0; i < 2; i++) { record->block_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->number_of_messages_in_block[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->block_content_bit_field[i] = arbitrary(); }
+  record->line_name = arbitrary();
+  for (size_t i = 0; i < 7; i++) { record->block_header_filler[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->reference_timestamp[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->message_sequence_number[i] = arbitrary(); }
+}
+
+/* Binary Block Header to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_binary_block_header(const BinaryBlockHeader *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->block_size[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->number_of_messages_in_block[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->block_content_bit_field[i]; }
+  wire[at++] = record->line_name;
+  for (size_t i = 0; i < 7; i++) { wire[at++] = record->block_header_filler[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->reference_timestamp[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->message_sequence_number[i]; }
+
+  return at;
+}
+
+/* Binary Block Header off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_binary_block_header(BinaryBlockHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->block_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->number_of_messages_in_block[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->block_content_bit_field[i] = wire[at++]; }
+  record->line_name = wire[at++];
+  for (size_t i = 0; i < 7; i++) { record->block_header_filler[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->reference_timestamp[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->message_sequence_number[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Binary Block Header lies on the wire at its own offset */
+static void lies_binary_block_header(const BinaryBlockHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->number_of_messages_in_block[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->block_content_bit_field[i]); }
+  assert(wire[at + 8] == record->line_name);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 9 + i] == record->block_header_filler[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->reference_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->message_sequence_number[i]); }
+}
+
+/* what was read of Binary Block Header is what was written, byte for byte */
+static void equal_binary_block_header(const BinaryBlockHeader *read, const BinaryBlockHeader *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->block_size[i] == written->block_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->number_of_messages_in_block[i] == written->number_of_messages_in_block[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->block_content_bit_field[i] == written->block_content_bit_field[i]); }
+  assert(read->line_name == written->line_name);
+  for (size_t i = 0; i < 7; i++) { assert(read->block_header_filler[i] == written->block_header_filler[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->reference_timestamp[i] == written->reference_timestamp[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->message_sequence_number[i] == written->message_sequence_number[i]); }
+}
+
+/* Binary Block Header: written and read back, then read and written back */
+static void check_binary_block_header(void) {
+  BinaryBlockHeader sent;
+  BinaryBlockHeader got;
+  uint8_t wire[32];
+  uint8_t again[32];
+
+  any_binary_block_header(&sent);
+  assert(encode_binary_block_header(&sent, wire, 0) == 32);
+  lies_binary_block_header(&sent, wire, 0);
+  assert(decode_binary_block_header(&got, wire, 0) == 32);
+  equal_binary_block_header(&got, &sent);
+
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_binary_block_header(&got, wire, 0) == 32);
+  assert(encode_binary_block_header(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- Message Header: 8 bytes ------------------------------------------------- */
 
 /* Message Header of every Technical and Business message (3.1.3) */
@@ -100,6 +192,14 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->message_type);
+  assert(wire[at + 3] == record->message_header_filler);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->time_offset_from_reference_time[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -117,6 +217,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 8);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 8);
   equal_message_header(&got, &sent);
 
@@ -156,6 +257,12 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->user[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 16 + i] == record->password[i]); }
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->user[i] == written->user[i]); }
@@ -171,6 +278,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 32);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 32);
   equal_login_message(&got, &sent);
 
@@ -218,6 +326,14 @@ static size_t decode_retransmission_request_message(RetransmissionRequestMessage
   return at;
 }
 
+/* every field of Retransmission Request Message lies on the wire at its own offset */
+static void lies_retransmission_request_message(const RetransmissionRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->line_name);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 1 + i] == record->filler_7[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->start_message_sequence_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->end_message_sequence_number[i]); }
+}
+
 /* what was read of Retransmission Request Message is what was written, byte for byte */
 static void equal_retransmission_request_message(const RetransmissionRequestMessage *read, const RetransmissionRequestMessage *written) {
   assert(read->line_name == written->line_name);
@@ -235,6 +351,7 @@ static void check_retransmission_request_message(void) {
 
   any_retransmission_request_message(&sent);
   assert(encode_retransmission_request_message(&sent, wire, 0) == 24);
+  lies_retransmission_request_message(&sent, wire, 0);
   assert(decode_retransmission_request_message(&got, wire, 0) == 24);
   equal_retransmission_request_message(&got, &sent);
 
@@ -270,6 +387,11 @@ static size_t decode_heartbeat_message(HeartbeatMessage *record, const uint8_t *
   return at;
 }
 
+/* every field of Heartbeat Message lies on the wire at its own offset */
+static void lies_heartbeat_message(const HeartbeatMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->time[i]); }
+}
+
 /* what was read of Heartbeat Message is what was written, byte for byte */
 static void equal_heartbeat_message(const HeartbeatMessage *read, const HeartbeatMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->time[i] == written->time[i]); }
@@ -284,6 +406,7 @@ static void check_heartbeat_message(void) {
 
   any_heartbeat_message(&sent);
   assert(encode_heartbeat_message(&sent, wire, 0) == 8);
+  lies_heartbeat_message(&sent, wire, 0);
   assert(decode_heartbeat_message(&got, wire, 0) == 8);
   equal_heartbeat_message(&got, &sent);
 
@@ -331,6 +454,14 @@ static size_t decode_error_message(ErrorMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Error Message lies on the wire at its own offset */
+static void lies_error_message(const ErrorMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_type_in_error);
+  assert(wire[at + 1] == record->error_code);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 2 + i] == record->filler_6[i]); }
+  for (size_t i = 0; i < 80; i++) { assert(wire[at + 8 + i] == record->error_text[i]); }
+}
+
 /* what was read of Error Message is what was written, byte for byte */
 static void equal_error_message(const ErrorMessage *read, const ErrorMessage *written) {
   assert(read->message_type_in_error == written->message_type_in_error);
@@ -348,6 +479,7 @@ static void check_error_message(void) {
 
   any_error_message(&sent);
   assert(encode_error_message(&sent, wire, 0) == 88);
+  lies_error_message(&sent, wire, 0);
   assert(decode_error_message(&got, wire, 0) == 88);
   equal_error_message(&got, &sent);
 
@@ -439,6 +571,25 @@ static size_t decode_non_flex_option_instrument_message(NonFlexOptionInstrumentM
   return at;
 }
 
+/* every field of Non Flex Option Instrument Message lies on the wire at its own offset */
+static void lies_non_flex_option_instrument_message(const NonFlexOptionInstrumentMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->unique_group_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->group[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->instrument_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->root_symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->expiration_year[i]); }
+  assert(wire[at + 20] == record->expiration_month);
+  assert(wire[at + 21] == record->expiration_day);
+  assert(wire[at + 22] == record->call_put_code);
+  assert(wire[at + 23] == record->option_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->strike_price[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 32 + i] == record->underlying_symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 42 + i] == record->tick_increment_indicator[i]); }
+  assert(wire[at + 44] == record->posting_action);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 45 + i] == record->filler_11[i]); }
+}
+
 /* what was read of Non Flex Option Instrument Message is what was written, byte for byte */
 static void equal_non_flex_option_instrument_message(const NonFlexOptionInstrumentMessage *read, const NonFlexOptionInstrumentMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -467,6 +618,7 @@ static void check_non_flex_option_instrument_message(void) {
 
   any_non_flex_option_instrument_message(&sent);
   assert(encode_non_flex_option_instrument_message(&sent, wire, 0) == 56);
+  lies_non_flex_option_instrument_message(&sent, wire, 0);
   assert(decode_non_flex_option_instrument_message(&got, wire, 0) == 56);
   equal_non_flex_option_instrument_message(&got, &sent);
 
@@ -558,6 +710,25 @@ static size_t decode_flex_option_instrument_message(FlexOptionInstrumentMessage 
   return at;
 }
 
+/* every field of Flex Option Instrument Message lies on the wire at its own offset */
+static void lies_flex_option_instrument_message(const FlexOptionInstrumentMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->unique_group_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->group[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->instrument_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 12 + i] == record->root_symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->expiration_year[i]); }
+  assert(wire[at + 20] == record->expiration_month);
+  assert(wire[at + 21] == record->expiration_day);
+  assert(wire[at + 22] == record->call_put_code);
+  assert(wire[at + 23] == record->option_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->strike_price[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 32 + i] == record->underlying_symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 42 + i] == record->tick_increment_indicator[i]); }
+  assert(wire[at + 44] == record->posting_action);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 45 + i] == record->filler_11[i]); }
+}
+
 /* what was read of Flex Option Instrument Message is what was written, byte for byte */
 static void equal_flex_option_instrument_message(const FlexOptionInstrumentMessage *read, const FlexOptionInstrumentMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -586,6 +757,7 @@ static void check_flex_option_instrument_message(void) {
 
   any_flex_option_instrument_message(&sent);
   assert(encode_flex_option_instrument_message(&sent, wire, 0) == 56);
+  lies_flex_option_instrument_message(&sent, wire, 0);
   assert(decode_flex_option_instrument_message(&got, wire, 0) == 56);
   equal_flex_option_instrument_message(&got, &sent);
 
@@ -593,6 +765,841 @@ static void check_flex_option_instrument_message(void) {
   assert(decode_flex_option_instrument_message(&got, wire, 0) == 56);
   assert(encode_flex_option_instrument_message(&got, again, 0) == 56);
   for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Option Opening Price Message: 48 bytes ---------------------------------- */
+
+/* This message is used to disseminate the Opening Price on an Option instrument. */
+typedef struct {
+  uint8_t product_id[4];                  /* bytes 0 to 3 */
+  uint8_t status;                         /* byte 4 */
+  uint8_t opening_price_bit_field;        /* byte 5 */
+  uint8_t filler_2[2];                    /* bytes 6 to 7 */
+  uint8_t opening_price[8];               /* bytes 8 to 15 */
+  uint8_t bid_size_long[4];               /* bytes 16 to 19 */
+  uint8_t public_customer_bid_size[4];    /* bytes 20 to 23 */
+  uint8_t market_on_opening_bid_size[4];  /* bytes 24 to 27 */
+  uint8_t total_number_of_bid_orders[4];  /* bytes 28 to 31 */
+  uint8_t ask_size_long[4];               /* bytes 32 to 35 */
+  uint8_t public_customer_ask_size[4];    /* bytes 36 to 39 */
+  uint8_t market_on_opening_ask_size[4];  /* bytes 40 to 43 */
+  uint8_t total_number_of_ask_orders[4];  /* bytes 44 to 47 */
+} OptionOpeningPriceMessage;
+
+/* any Option Opening Price Message at all: every byte one the checker chooses */
+static void any_option_opening_price_message(OptionOpeningPriceMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->opening_price_bit_field = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->opening_price[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->public_customer_bid_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->market_on_opening_bid_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->total_number_of_bid_orders[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->public_customer_ask_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->market_on_opening_ask_size[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->total_number_of_ask_orders[i] = arbitrary(); }
+}
+
+/* Option Opening Price Message to the wire: 48 bytes from at, returning where the next byte goes */
+static size_t encode_option_opening_price_message(const OptionOpeningPriceMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->opening_price_bit_field;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->filler_2[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->opening_price[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->public_customer_bid_size[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_on_opening_bid_size[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->total_number_of_bid_orders[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->public_customer_ask_size[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->market_on_opening_ask_size[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->total_number_of_ask_orders[i]; }
+
+  return at;
+}
+
+/* Option Opening Price Message off the wire: 48 bytes from at, returning where the next byte lies */
+static size_t decode_option_opening_price_message(OptionOpeningPriceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->opening_price_bit_field = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->opening_price[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->public_customer_bid_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->market_on_opening_bid_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->total_number_of_bid_orders[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->public_customer_ask_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->market_on_opening_ask_size[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->total_number_of_ask_orders[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Option Opening Price Message lies on the wire at its own offset */
+static void lies_option_opening_price_message(const OptionOpeningPriceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->opening_price_bit_field);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->opening_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->public_customer_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->market_on_opening_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->total_number_of_bid_orders[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->public_customer_ask_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->market_on_opening_ask_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->total_number_of_ask_orders[i]); }
+}
+
+/* what was read of Option Opening Price Message is what was written, byte for byte */
+static void equal_option_opening_price_message(const OptionOpeningPriceMessage *read, const OptionOpeningPriceMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->opening_price_bit_field == written->opening_price_bit_field);
+  for (size_t i = 0; i < 2; i++) { assert(read->filler_2[i] == written->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->opening_price[i] == written->opening_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->bid_size_long[i] == written->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->public_customer_bid_size[i] == written->public_customer_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->market_on_opening_bid_size[i] == written->market_on_opening_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->total_number_of_bid_orders[i] == written->total_number_of_bid_orders[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->ask_size_long[i] == written->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->public_customer_ask_size[i] == written->public_customer_ask_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->market_on_opening_ask_size[i] == written->market_on_opening_ask_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->total_number_of_ask_orders[i] == written->total_number_of_ask_orders[i]); }
+}
+
+/* Option Opening Price Message: written and read back, then read and written back */
+static void check_option_opening_price_message(void) {
+  OptionOpeningPriceMessage sent;
+  OptionOpeningPriceMessage got;
+  uint8_t wire[48];
+  uint8_t again[48];
+
+  any_option_opening_price_message(&sent);
+  assert(encode_option_opening_price_message(&sent, wire, 0) == 48);
+  lies_option_opening_price_message(&sent, wire, 0);
+  assert(decode_option_opening_price_message(&got, wire, 0) == 48);
+  equal_option_opening_price_message(&got, &sent);
+
+  for (size_t i = 0; i < 48; i++) { wire[i] = arbitrary(); }
+  assert(decode_option_opening_price_message(&got, wire, 0) == 48);
+  assert(encode_option_opening_price_message(&got, again, 0) == 48);
+  for (size_t i = 0; i < 48; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Option 2 Sided Quote Long Message: 56 bytes ----------------------------- */
+
+/* Option 2-Sided Quote - Long */
+typedef struct {
+  uint8_t product_id[4];                     /* bytes 0 to 3 */
+  uint8_t status;                            /* byte 4 */
+  uint8_t quote_indicator_bitfield;          /* byte 5 */
+  uint8_t filler_2[2];                       /* bytes 6 to 7 */
+  uint8_t bid_price_long[8];                 /* bytes 8 to 15 */
+  uint8_t bid_size_long[4];                  /* bytes 16 to 19 */
+  uint8_t bid_public_customer_size_long[4];  /* bytes 20 to 23 */
+  uint8_t number_of_bid_orders_long[4];      /* bytes 24 to 27 */
+  uint8_t filler_4[4];                       /* bytes 28 to 31 */
+  uint8_t ask_price_long[8];                 /* bytes 32 to 39 */
+  uint8_t ask_size_long[4];                  /* bytes 40 to 43 */
+  uint8_t ask_public_customer_size_long[4];  /* bytes 44 to 47 */
+  uint8_t number_of_ask_orders_long[4];      /* bytes 48 to 51 */
+  uint8_t second_filler_4[4];                /* bytes 52 to 55 */
+} Option2SidedQuoteLongMessage;
+
+/* any Option 2 Sided Quote Long Message at all: every byte one the checker chooses */
+static void any_option2_sided_quote_long_message(Option2SidedQuoteLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->bid_price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->bid_public_customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_bid_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->ask_price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->ask_public_customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_ask_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->second_filler_4[i] = arbitrary(); }
+}
+
+/* Option 2 Sided Quote Long Message to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_option2_sided_quote_long_message(const Option2SidedQuoteLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->filler_2[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->bid_price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_public_customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_bid_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->filler_4[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->ask_price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_public_customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_ask_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->second_filler_4[i]; }
+
+  return at;
+}
+
+/* Option 2 Sided Quote Long Message off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_option2_sided_quote_long_message(Option2SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->bid_price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->bid_public_customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_bid_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->ask_price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->ask_public_customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_ask_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->second_filler_4[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Option 2 Sided Quote Long Message lies on the wire at its own offset */
+static void lies_option2_sided_quote_long_message(const Option2SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->bid_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->bid_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->number_of_bid_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->ask_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->ask_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->number_of_ask_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 52 + i] == record->second_filler_4[i]); }
+}
+
+/* what was read of Option 2 Sided Quote Long Message is what was written, byte for byte */
+static void equal_option2_sided_quote_long_message(const Option2SidedQuoteLongMessage *read, const Option2SidedQuoteLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(read->filler_2[i] == written->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->bid_price_long[i] == written->bid_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->bid_size_long[i] == written->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->bid_public_customer_size_long[i] == written->bid_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_bid_orders_long[i] == written->number_of_bid_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->ask_price_long[i] == written->ask_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->ask_size_long[i] == written->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->ask_public_customer_size_long[i] == written->ask_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_ask_orders_long[i] == written->number_of_ask_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->second_filler_4[i] == written->second_filler_4[i]); }
+}
+
+/* Option 2 Sided Quote Long Message: written and read back, then read and written back */
+static void check_option2_sided_quote_long_message(void) {
+  Option2SidedQuoteLongMessage sent;
+  Option2SidedQuoteLongMessage got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_option2_sided_quote_long_message(&sent);
+  assert(encode_option2_sided_quote_long_message(&sent, wire, 0) == 56);
+  lies_option2_sided_quote_long_message(&sent, wire, 0);
+  assert(decode_option2_sided_quote_long_message(&got, wire, 0) == 56);
+  equal_option2_sided_quote_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_option2_sided_quote_long_message(&got, wire, 0) == 56);
+  assert(encode_option2_sided_quote_long_message(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Complex 2 Sided Quote Long Message: 56 bytes ---------------------------- */
+
+/* Complex 2-Sided Quote - Long */
+typedef struct {
+  uint8_t product_id[4];                     /* bytes 0 to 3 */
+  uint8_t status;                            /* byte 4 */
+  uint8_t quote_indicator_bitfield;          /* byte 5 */
+  uint8_t filler_2[2];                       /* bytes 6 to 7 */
+  uint8_t bid_price_long[8];                 /* bytes 8 to 15 */
+  uint8_t bid_size_long[4];                  /* bytes 16 to 19 */
+  uint8_t bid_public_customer_size_long[4];  /* bytes 20 to 23 */
+  uint8_t number_of_bid_orders_long[4];      /* bytes 24 to 27 */
+  uint8_t filler_4[4];                       /* bytes 28 to 31 */
+  uint8_t ask_price_long[8];                 /* bytes 32 to 39 */
+  uint8_t ask_size_long[4];                  /* bytes 40 to 43 */
+  uint8_t ask_public_customer_size_long[4];  /* bytes 44 to 47 */
+  uint8_t number_of_ask_orders_long[4];      /* bytes 48 to 51 */
+  uint8_t second_filler_4[4];                /* bytes 52 to 55 */
+} Complex2SidedQuoteLongMessage;
+
+/* any Complex 2 Sided Quote Long Message at all: every byte one the checker chooses */
+static void any_complex2_sided_quote_long_message(Complex2SidedQuoteLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->bid_price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->bid_public_customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_bid_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->ask_price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->ask_public_customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_ask_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->second_filler_4[i] = arbitrary(); }
+}
+
+/* Complex 2 Sided Quote Long Message to the wire: 56 bytes from at, returning where the next byte goes */
+static size_t encode_complex2_sided_quote_long_message(const Complex2SidedQuoteLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->filler_2[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->bid_price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->bid_public_customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_bid_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->filler_4[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->ask_price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->ask_public_customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_ask_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->second_filler_4[i]; }
+
+  return at;
+}
+
+/* Complex 2 Sided Quote Long Message off the wire: 56 bytes from at, returning where the next byte lies */
+static size_t decode_complex2_sided_quote_long_message(Complex2SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->bid_price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->bid_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->bid_public_customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_bid_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->ask_price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->ask_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->ask_public_customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_ask_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->second_filler_4[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Complex 2 Sided Quote Long Message lies on the wire at its own offset */
+static void lies_complex2_sided_quote_long_message(const Complex2SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->bid_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->bid_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->number_of_bid_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->filler_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->ask_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->ask_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 48 + i] == record->number_of_ask_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 52 + i] == record->second_filler_4[i]); }
+}
+
+/* what was read of Complex 2 Sided Quote Long Message is what was written, byte for byte */
+static void equal_complex2_sided_quote_long_message(const Complex2SidedQuoteLongMessage *read, const Complex2SidedQuoteLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(read->filler_2[i] == written->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->bid_price_long[i] == written->bid_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->bid_size_long[i] == written->bid_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->bid_public_customer_size_long[i] == written->bid_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_bid_orders_long[i] == written->number_of_bid_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->ask_price_long[i] == written->ask_price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->ask_size_long[i] == written->ask_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->ask_public_customer_size_long[i] == written->ask_public_customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_ask_orders_long[i] == written->number_of_ask_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->second_filler_4[i] == written->second_filler_4[i]); }
+}
+
+/* Complex 2 Sided Quote Long Message: written and read back, then read and written back */
+static void check_complex2_sided_quote_long_message(void) {
+  Complex2SidedQuoteLongMessage sent;
+  Complex2SidedQuoteLongMessage got;
+  uint8_t wire[56];
+  uint8_t again[56];
+
+  any_complex2_sided_quote_long_message(&sent);
+  assert(encode_complex2_sided_quote_long_message(&sent, wire, 0) == 56);
+  lies_complex2_sided_quote_long_message(&sent, wire, 0);
+  assert(decode_complex2_sided_quote_long_message(&got, wire, 0) == 56);
+  equal_complex2_sided_quote_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 56; i++) { wire[i] = arbitrary(); }
+  assert(decode_complex2_sided_quote_long_message(&got, wire, 0) == 56);
+  assert(encode_complex2_sided_quote_long_message(&got, again, 0) == 56);
+  for (size_t i = 0; i < 56; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Option 2 Sided Quote Short Message: 24 bytes ---------------------------- */
+
+/* Option 2-Sided Quote - Short */
+typedef struct {
+  uint8_t product_id[4];                      /* bytes 0 to 3 */
+  uint8_t status;                             /* byte 4 */
+  uint8_t quote_indicator_bitfield;           /* byte 5 */
+  uint8_t filler_2[2];                        /* bytes 6 to 7 */
+  uint8_t bid_price_short[2];                 /* bytes 8 to 9 */
+  uint8_t bid_size_short[2];                  /* bytes 10 to 11 */
+  uint8_t bid_public_customer_size_short[2];  /* bytes 12 to 13 */
+  uint8_t number_of_bid_orders_short[2];      /* bytes 14 to 15 */
+  uint8_t ask_price_short[2];                 /* bytes 16 to 17 */
+  uint8_t ask_size_short[2];                  /* bytes 18 to 19 */
+  uint8_t ask_public_customer_size_short[2];  /* bytes 20 to 21 */
+  uint8_t number_of_ask_orders_short[2];      /* bytes 22 to 23 */
+} Option2SidedQuoteShortMessage;
+
+/* any Option 2 Sided Quote Short Message at all: every byte one the checker chooses */
+static void any_option2_sided_quote_short_message(Option2SidedQuoteShortMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->bid_price_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->bid_size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->bid_public_customer_size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->number_of_bid_orders_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ask_price_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ask_size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->ask_public_customer_size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->number_of_ask_orders_short[i] = arbitrary(); }
+}
+
+/* Option 2 Sided Quote Short Message to the wire: 24 bytes from at, returning where the next byte goes */
+static size_t encode_option2_sided_quote_short_message(const Option2SidedQuoteShortMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->filler_2[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->bid_price_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->bid_size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->bid_public_customer_size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->number_of_bid_orders_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ask_price_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ask_size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->ask_public_customer_size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->number_of_ask_orders_short[i]; }
+
+  return at;
+}
+
+/* Option 2 Sided Quote Short Message off the wire: 24 bytes from at, returning where the next byte lies */
+static size_t decode_option2_sided_quote_short_message(Option2SidedQuoteShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->filler_2[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->bid_price_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->bid_size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->bid_public_customer_size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->number_of_bid_orders_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ask_price_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ask_size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->ask_public_customer_size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->number_of_ask_orders_short[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Option 2 Sided Quote Short Message lies on the wire at its own offset */
+static void lies_option2_sided_quote_short_message(const Option2SidedQuoteShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 6 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->bid_price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->bid_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->bid_public_customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->number_of_bid_orders_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->ask_price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->ask_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 20 + i] == record->ask_public_customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 22 + i] == record->number_of_ask_orders_short[i]); }
+}
+
+/* what was read of Option 2 Sided Quote Short Message is what was written, byte for byte */
+static void equal_option2_sided_quote_short_message(const Option2SidedQuoteShortMessage *read, const Option2SidedQuoteShortMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  for (size_t i = 0; i < 2; i++) { assert(read->filler_2[i] == written->filler_2[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->bid_price_short[i] == written->bid_price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->bid_size_short[i] == written->bid_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->bid_public_customer_size_short[i] == written->bid_public_customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->number_of_bid_orders_short[i] == written->number_of_bid_orders_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ask_price_short[i] == written->ask_price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ask_size_short[i] == written->ask_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->ask_public_customer_size_short[i] == written->ask_public_customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->number_of_ask_orders_short[i] == written->number_of_ask_orders_short[i]); }
+}
+
+/* Option 2 Sided Quote Short Message: written and read back, then read and written back */
+static void check_option2_sided_quote_short_message(void) {
+  Option2SidedQuoteShortMessage sent;
+  Option2SidedQuoteShortMessage got;
+  uint8_t wire[24];
+  uint8_t again[24];
+
+  any_option2_sided_quote_short_message(&sent);
+  assert(encode_option2_sided_quote_short_message(&sent, wire, 0) == 24);
+  lies_option2_sided_quote_short_message(&sent, wire, 0);
+  assert(decode_option2_sided_quote_short_message(&got, wire, 0) == 24);
+  equal_option2_sided_quote_short_message(&got, &sent);
+
+  for (size_t i = 0; i < 24; i++) { wire[i] = arbitrary(); }
+  assert(decode_option2_sided_quote_short_message(&got, wire, 0) == 24);
+  assert(encode_option2_sided_quote_short_message(&got, again, 0) == 24);
+  for (size_t i = 0; i < 24; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Option 1 Sided Quote Long Message: 32 bytes ----------------------------- */
+
+/* Option 1-Sided Quote Long */
+typedef struct {
+  uint8_t product_id[4];             /* bytes 0 to 3 */
+  uint8_t status;                    /* byte 4 */
+  uint8_t quote_indicator_bitfield;  /* byte 5 */
+  uint8_t filler_1;                  /* byte 6 */
+  uint8_t side;                      /* byte 7 */
+  uint8_t price_long[8];             /* bytes 8 to 15 */
+  uint8_t size_long[4];              /* bytes 16 to 19 */
+  uint8_t customer_size_long[4];     /* bytes 20 to 23 */
+  uint8_t number_of_orders_long[4];  /* bytes 24 to 27 */
+  uint8_t filler_4[4];               /* bytes 28 to 31 */
+} Option1SidedQuoteLongMessage;
+
+/* any Option 1 Sided Quote Long Message at all: every byte one the checker chooses */
+static void any_option1_sided_quote_long_message(Option1SidedQuoteLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  record->filler_1 = arbitrary();
+  record->side = arbitrary();
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = arbitrary(); }
+}
+
+/* Option 1 Sided Quote Long Message to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_option1_sided_quote_long_message(const Option1SidedQuoteLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  wire[at++] = record->filler_1;
+  wire[at++] = record->side;
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->filler_4[i]; }
+
+  return at;
+}
+
+/* Option 1 Sided Quote Long Message off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_option1_sided_quote_long_message(Option1SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  record->filler_1 = wire[at++];
+  record->side = wire[at++];
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Option 1 Sided Quote Long Message lies on the wire at its own offset */
+static void lies_option1_sided_quote_long_message(const Option1SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  assert(wire[at + 6] == record->filler_1);
+  assert(wire[at + 7] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->number_of_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->filler_4[i]); }
+}
+
+/* what was read of Option 1 Sided Quote Long Message is what was written, byte for byte */
+static void equal_option1_sided_quote_long_message(const Option1SidedQuoteLongMessage *read, const Option1SidedQuoteLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  assert(read->filler_1 == written->filler_1);
+  assert(read->side == written->side);
+  for (size_t i = 0; i < 8; i++) { assert(read->price_long[i] == written->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->size_long[i] == written->size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->customer_size_long[i] == written->customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_orders_long[i] == written->number_of_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
+}
+
+/* Option 1 Sided Quote Long Message: written and read back, then read and written back */
+static void check_option1_sided_quote_long_message(void) {
+  Option1SidedQuoteLongMessage sent;
+  Option1SidedQuoteLongMessage got;
+  uint8_t wire[32];
+  uint8_t again[32];
+
+  any_option1_sided_quote_long_message(&sent);
+  assert(encode_option1_sided_quote_long_message(&sent, wire, 0) == 32);
+  lies_option1_sided_quote_long_message(&sent, wire, 0);
+  assert(decode_option1_sided_quote_long_message(&got, wire, 0) == 32);
+  equal_option1_sided_quote_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_option1_sided_quote_long_message(&got, wire, 0) == 32);
+  assert(encode_option1_sided_quote_long_message(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Complex 1 Sided Quote Long Message: 32 bytes ---------------------------- */
+
+/* Complex 1-Sided Quote Long */
+typedef struct {
+  uint8_t product_id[4];             /* bytes 0 to 3 */
+  uint8_t status;                    /* byte 4 */
+  uint8_t quote_indicator_bitfield;  /* byte 5 */
+  uint8_t filler_1;                  /* byte 6 */
+  uint8_t side;                      /* byte 7 */
+  uint8_t price_long[8];             /* bytes 8 to 15 */
+  uint8_t size_long[4];              /* bytes 16 to 19 */
+  uint8_t customer_size_long[4];     /* bytes 20 to 23 */
+  uint8_t number_of_orders_long[4];  /* bytes 24 to 27 */
+  uint8_t filler_4[4];               /* bytes 28 to 31 */
+} Complex1SidedQuoteLongMessage;
+
+/* any Complex 1 Sided Quote Long Message at all: every byte one the checker chooses */
+static void any_complex1_sided_quote_long_message(Complex1SidedQuoteLongMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  record->filler_1 = arbitrary();
+  record->side = arbitrary();
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->customer_size_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->number_of_orders_long[i] = arbitrary(); }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = arbitrary(); }
+}
+
+/* Complex 1 Sided Quote Long Message to the wire: 32 bytes from at, returning where the next byte goes */
+static size_t encode_complex1_sided_quote_long_message(const Complex1SidedQuoteLongMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  wire[at++] = record->filler_1;
+  wire[at++] = record->side;
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->price_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->customer_size_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->number_of_orders_long[i]; }
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->filler_4[i]; }
+
+  return at;
+}
+
+/* Complex 1 Sided Quote Long Message off the wire: 32 bytes from at, returning where the next byte lies */
+static size_t decode_complex1_sided_quote_long_message(Complex1SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  record->filler_1 = wire[at++];
+  record->side = wire[at++];
+  for (size_t i = 0; i < 8; i++) { record->price_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->customer_size_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->number_of_orders_long[i] = wire[at++]; }
+  for (size_t i = 0; i < 4; i++) { record->filler_4[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Complex 1 Sided Quote Long Message lies on the wire at its own offset */
+static void lies_complex1_sided_quote_long_message(const Complex1SidedQuoteLongMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  assert(wire[at + 6] == record->filler_1);
+  assert(wire[at + 7] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->number_of_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 28 + i] == record->filler_4[i]); }
+}
+
+/* what was read of Complex 1 Sided Quote Long Message is what was written, byte for byte */
+static void equal_complex1_sided_quote_long_message(const Complex1SidedQuoteLongMessage *read, const Complex1SidedQuoteLongMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  assert(read->filler_1 == written->filler_1);
+  assert(read->side == written->side);
+  for (size_t i = 0; i < 8; i++) { assert(read->price_long[i] == written->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->size_long[i] == written->size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->customer_size_long[i] == written->customer_size_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->number_of_orders_long[i] == written->number_of_orders_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(read->filler_4[i] == written->filler_4[i]); }
+}
+
+/* Complex 1 Sided Quote Long Message: written and read back, then read and written back */
+static void check_complex1_sided_quote_long_message(void) {
+  Complex1SidedQuoteLongMessage sent;
+  Complex1SidedQuoteLongMessage got;
+  uint8_t wire[32];
+  uint8_t again[32];
+
+  any_complex1_sided_quote_long_message(&sent);
+  assert(encode_complex1_sided_quote_long_message(&sent, wire, 0) == 32);
+  lies_complex1_sided_quote_long_message(&sent, wire, 0);
+  assert(decode_complex1_sided_quote_long_message(&got, wire, 0) == 32);
+  equal_complex1_sided_quote_long_message(&got, &sent);
+
+  for (size_t i = 0; i < 32; i++) { wire[i] = arbitrary(); }
+  assert(decode_complex1_sided_quote_long_message(&got, wire, 0) == 32);
+  assert(encode_complex1_sided_quote_long_message(&got, again, 0) == 32);
+  for (size_t i = 0; i < 32; i++) { assert(again[i] == wire[i]); }
+}
+
+/* ---- Option 1 Sided Quote Short Message: 16 bytes ---------------------------- */
+
+/* Option 1-Sided Quote Short */
+typedef struct {
+  uint8_t product_id[4];              /* bytes 0 to 3 */
+  uint8_t status;                     /* byte 4 */
+  uint8_t quote_indicator_bitfield;   /* byte 5 */
+  uint8_t filler_1;                   /* byte 6 */
+  uint8_t side;                       /* byte 7 */
+  uint8_t price_short[2];             /* bytes 8 to 9 */
+  uint8_t size_short[2];              /* bytes 10 to 11 */
+  uint8_t customer_size_short[2];     /* bytes 12 to 13 */
+  uint8_t number_of_orders_short[2];  /* bytes 14 to 15 */
+} Option1SidedQuoteShortMessage;
+
+/* any Option 1 Sided Quote Short Message at all: every byte one the checker chooses */
+static void any_option1_sided_quote_short_message(Option1SidedQuoteShortMessage *record) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->quote_indicator_bitfield = arbitrary();
+  record->filler_1 = arbitrary();
+  record->side = arbitrary();
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->customer_size_short[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->number_of_orders_short[i] = arbitrary(); }
+}
+
+/* Option 1 Sided Quote Short Message to the wire: 16 bytes from at, returning where the next byte goes */
+static size_t encode_option1_sided_quote_short_message(const Option1SidedQuoteShortMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { wire[at++] = record->product_id[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->quote_indicator_bitfield;
+  wire[at++] = record->filler_1;
+  wire[at++] = record->side;
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->price_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->customer_size_short[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->number_of_orders_short[i]; }
+
+  return at;
+}
+
+/* Option 1 Sided Quote Short Message off the wire: 16 bytes from at, returning where the next byte lies */
+static size_t decode_option1_sided_quote_short_message(Option1SidedQuoteShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { record->product_id[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->quote_indicator_bitfield = wire[at++];
+  record->filler_1 = wire[at++];
+  record->side = wire[at++];
+  for (size_t i = 0; i < 2; i++) { record->price_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->customer_size_short[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->number_of_orders_short[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Option 1 Sided Quote Short Message lies on the wire at its own offset */
+static void lies_option1_sided_quote_short_message(const Option1SidedQuoteShortMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  assert(wire[at + 4] == record->status);
+  assert(wire[at + 5] == record->quote_indicator_bitfield);
+  assert(wire[at + 6] == record->filler_1);
+  assert(wire[at + 7] == record->side);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 10 + i] == record->size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 12 + i] == record->customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 14 + i] == record->number_of_orders_short[i]); }
+}
+
+/* what was read of Option 1 Sided Quote Short Message is what was written, byte for byte */
+static void equal_option1_sided_quote_short_message(const Option1SidedQuoteShortMessage *read, const Option1SidedQuoteShortMessage *written) {
+  for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
+  assert(read->status == written->status);
+  assert(read->quote_indicator_bitfield == written->quote_indicator_bitfield);
+  assert(read->filler_1 == written->filler_1);
+  assert(read->side == written->side);
+  for (size_t i = 0; i < 2; i++) { assert(read->price_short[i] == written->price_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->size_short[i] == written->size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->customer_size_short[i] == written->customer_size_short[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->number_of_orders_short[i] == written->number_of_orders_short[i]); }
+}
+
+/* Option 1 Sided Quote Short Message: written and read back, then read and written back */
+static void check_option1_sided_quote_short_message(void) {
+  Option1SidedQuoteShortMessage sent;
+  Option1SidedQuoteShortMessage got;
+  uint8_t wire[16];
+  uint8_t again[16];
+
+  any_option1_sided_quote_short_message(&sent);
+  assert(encode_option1_sided_quote_short_message(&sent, wire, 0) == 16);
+  lies_option1_sided_quote_short_message(&sent, wire, 0);
+  assert(decode_option1_sided_quote_short_message(&got, wire, 0) == 16);
+  equal_option1_sided_quote_short_message(&got, &sent);
+
+  for (size_t i = 0; i < 16; i++) { wire[i] = arbitrary(); }
+  assert(decode_option1_sided_quote_short_message(&got, wire, 0) == 16);
+  assert(encode_option1_sided_quote_short_message(&got, again, 0) == 16);
+  for (size_t i = 0; i < 16; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- Option Request For Quote Message: 8 bytes ------------------------------- */
@@ -625,6 +1632,12 @@ static size_t decode_option_request_for_quote_message(OptionRequestForQuoteMessa
   return at;
 }
 
+/* every field of Option Request For Quote Message lies on the wire at its own offset */
+static void lies_option_request_for_quote_message(const OptionRequestForQuoteMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->size_long[i]); }
+}
+
 /* what was read of Option Request For Quote Message is what was written, byte for byte */
 static void equal_option_request_for_quote_message(const OptionRequestForQuoteMessage *read, const OptionRequestForQuoteMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -640,6 +1653,7 @@ static void check_option_request_for_quote_message(void) {
 
   any_option_request_for_quote_message(&sent);
   assert(encode_option_request_for_quote_message(&sent, wire, 0) == 8);
+  lies_option_request_for_quote_message(&sent, wire, 0);
   assert(decode_option_request_for_quote_message(&got, wire, 0) == 8);
   equal_option_request_for_quote_message(&got, &sent);
 
@@ -711,6 +1725,20 @@ static size_t decode_option_trade_message(OptionTradeMessage *record, const uint
   return at;
 }
 
+/* every field of Option Trade Message lies on the wire at its own offset */
+static void lies_option_trade_message(const OptionTradeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->trade_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trade_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->trade_volume[i]); }
+  assert(wire[at + 20] == record->trade_indicator_opra_code);
+  assert(wire[at + 21] == record->customer_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 22 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->match_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 36 + i] == record->filler_12[i]); }
+}
+
 /* what was read of Option Trade Message is what was written, byte for byte */
 static void equal_option_trade_message(const OptionTradeMessage *read, const OptionTradeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -734,6 +1762,7 @@ static void check_option_trade_message(void) {
 
   any_option_trade_message(&sent);
   assert(encode_option_trade_message(&sent, wire, 0) == 48);
+  lies_option_trade_message(&sent, wire, 0);
   assert(decode_option_trade_message(&got, wire, 0) == 48);
   equal_option_trade_message(&got, &sent);
 
@@ -805,6 +1834,20 @@ static size_t decode_option_trade_cancel_message(OptionTradeCancelMessage *recor
   return at;
 }
 
+/* every field of Option Trade Cancel Message lies on the wire at its own offset */
+static void lies_option_trade_cancel_message(const OptionTradeCancelMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->trade_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trade_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->trade_volume[i]); }
+  assert(wire[at + 20] == record->trade_indicator_opra_code);
+  assert(wire[at + 21] == record->customer_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 22 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->match_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 36 + i] == record->filler_12[i]); }
+}
+
 /* what was read of Option Trade Cancel Message is what was written, byte for byte */
 static void equal_option_trade_cancel_message(const OptionTradeCancelMessage *read, const OptionTradeCancelMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -828,6 +1871,7 @@ static void check_option_trade_cancel_message(void) {
 
   any_option_trade_cancel_message(&sent);
   assert(encode_option_trade_cancel_message(&sent, wire, 0) == 48);
+  lies_option_trade_cancel_message(&sent, wire, 0);
   assert(decode_option_trade_cancel_message(&got, wire, 0) == 48);
   equal_option_trade_cancel_message(&got, &sent);
 
@@ -899,6 +1943,20 @@ static size_t decode_complex_order_trade_message(ComplexOrderTradeMessage *recor
   return at;
 }
 
+/* every field of Complex Order Trade Message lies on the wire at its own offset */
+static void lies_complex_order_trade_message(const ComplexOrderTradeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->trade_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trade_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->trade_volume[i]); }
+  assert(wire[at + 20] == record->trade_indicator_opra_code);
+  assert(wire[at + 21] == record->customer_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 22 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->match_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 36 + i] == record->filler_12[i]); }
+}
+
 /* what was read of Complex Order Trade Message is what was written, byte for byte */
 static void equal_complex_order_trade_message(const ComplexOrderTradeMessage *read, const ComplexOrderTradeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -922,6 +1980,7 @@ static void check_complex_order_trade_message(void) {
 
   any_complex_order_trade_message(&sent);
   assert(encode_complex_order_trade_message(&sent, wire, 0) == 48);
+  lies_complex_order_trade_message(&sent, wire, 0);
   assert(decode_complex_order_trade_message(&got, wire, 0) == 48);
   equal_complex_order_trade_message(&got, &sent);
 
@@ -993,6 +2052,20 @@ static size_t decode_complex_order_trade_cancel_message(ComplexOrderTradeCancelM
   return at;
 }
 
+/* every field of Complex Order Trade Cancel Message lies on the wire at its own offset */
+static void lies_complex_order_trade_cancel_message(const ComplexOrderTradeCancelMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->trade_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->trade_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->trade_volume[i]); }
+  assert(wire[at + 20] == record->trade_indicator_opra_code);
+  assert(wire[at + 21] == record->customer_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 22 + i] == record->filler_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->match_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 12; i++) { assert(wire[at + 36 + i] == record->filler_12[i]); }
+}
+
 /* what was read of Complex Order Trade Cancel Message is what was written, byte for byte */
 static void equal_complex_order_trade_cancel_message(const ComplexOrderTradeCancelMessage *read, const ComplexOrderTradeCancelMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -1016,6 +2089,7 @@ static void check_complex_order_trade_cancel_message(void) {
 
   any_complex_order_trade_cancel_message(&sent);
   assert(encode_complex_order_trade_cancel_message(&sent, wire, 0) == 48);
+  lies_complex_order_trade_cancel_message(&sent, wire, 0);
   assert(decode_complex_order_trade_cancel_message(&got, wire, 0) == 48);
   equal_complex_order_trade_cancel_message(&got, &sent);
 
@@ -1095,6 +2169,22 @@ static size_t decode_option_auction_message(OptionAuctionMessage *record, const 
   return at;
 }
 
+/* every field of Option Auction Message lies on the wire at its own offset */
+static void lies_option_auction_message(const OptionAuctionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->auction_id_or_order_id[i]); }
+  assert(wire[at + 8] == record->type);
+  assert(wire[at + 9] == record->auction_status);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 10 + i] == record->filler_5[i]); }
+  assert(wire[at + 15] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->size_long[i]); }
+  assert(wire[at + 28] == record->customer_indicator);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 29 + i] == record->filler_9[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 38 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->end_time[i]); }
+}
+
 /* what was read of Option Auction Message is what was written, byte for byte */
 static void equal_option_auction_message(const OptionAuctionMessage *read, const OptionAuctionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -1120,6 +2210,7 @@ static void check_option_auction_message(void) {
 
   any_option_auction_message(&sent);
   assert(encode_option_auction_message(&sent, wire, 0) == 48);
+  lies_option_auction_message(&sent, wire, 0);
   assert(decode_option_auction_message(&got, wire, 0) == 48);
   equal_option_auction_message(&got, &sent);
 
@@ -1199,6 +2290,22 @@ static size_t decode_option_exposition_message(OptionExpositionMessage *record, 
   return at;
 }
 
+/* every field of Option Exposition Message lies on the wire at its own offset */
+static void lies_option_exposition_message(const OptionExpositionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->auction_id_or_order_id[i]); }
+  assert(wire[at + 8] == record->type);
+  assert(wire[at + 9] == record->auction_status);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 10 + i] == record->filler_5[i]); }
+  assert(wire[at + 15] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->size_long[i]); }
+  assert(wire[at + 28] == record->customer_indicator);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 29 + i] == record->filler_9[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 38 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->end_time[i]); }
+}
+
 /* what was read of Option Exposition Message is what was written, byte for byte */
 static void equal_option_exposition_message(const OptionExpositionMessage *read, const OptionExpositionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -1224,6 +2331,7 @@ static void check_option_exposition_message(void) {
 
   any_option_exposition_message(&sent);
   assert(encode_option_exposition_message(&sent, wire, 0) == 48);
+  lies_option_exposition_message(&sent, wire, 0);
   assert(decode_option_exposition_message(&got, wire, 0) == 48);
   equal_option_exposition_message(&got, &sent);
 
@@ -1303,6 +2411,22 @@ static size_t decode_complex_order_auction_message(ComplexOrderAuctionMessage *r
   return at;
 }
 
+/* every field of Complex Order Auction Message lies on the wire at its own offset */
+static void lies_complex_order_auction_message(const ComplexOrderAuctionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->auction_id_or_order_id[i]); }
+  assert(wire[at + 8] == record->type);
+  assert(wire[at + 9] == record->auction_status);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 10 + i] == record->filler_5[i]); }
+  assert(wire[at + 15] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->size_long[i]); }
+  assert(wire[at + 28] == record->customer_indicator);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 29 + i] == record->filler_9[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 38 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->end_time[i]); }
+}
+
 /* what was read of Complex Order Auction Message is what was written, byte for byte */
 static void equal_complex_order_auction_message(const ComplexOrderAuctionMessage *read, const ComplexOrderAuctionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -1328,6 +2452,7 @@ static void check_complex_order_auction_message(void) {
 
   any_complex_order_auction_message(&sent);
   assert(encode_complex_order_auction_message(&sent, wire, 0) == 48);
+  lies_complex_order_auction_message(&sent, wire, 0);
   assert(decode_complex_order_auction_message(&got, wire, 0) == 48);
   equal_complex_order_auction_message(&got, &sent);
 
@@ -1407,6 +2532,22 @@ static size_t decode_complex_order_exposition_message(ComplexOrderExpositionMess
   return at;
 }
 
+/* every field of Complex Order Exposition Message lies on the wire at its own offset */
+static void lies_complex_order_exposition_message(const ComplexOrderExpositionMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->product_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->auction_id_or_order_id[i]); }
+  assert(wire[at + 8] == record->type);
+  assert(wire[at + 9] == record->auction_status);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 10 + i] == record->filler_5[i]); }
+  assert(wire[at + 15] == record->side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 16 + i] == record->price_long[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 24 + i] == record->size_long[i]); }
+  assert(wire[at + 28] == record->customer_indicator);
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 29 + i] == record->filler_9[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 38 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 40 + i] == record->end_time[i]); }
+}
+
 /* what was read of Complex Order Exposition Message is what was written, byte for byte */
 static void equal_complex_order_exposition_message(const ComplexOrderExpositionMessage *read, const ComplexOrderExpositionMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->product_id[i] == written->product_id[i]); }
@@ -1432,6 +2573,7 @@ static void check_complex_order_exposition_message(void) {
 
   any_complex_order_exposition_message(&sent);
   assert(encode_complex_order_exposition_message(&sent, wire, 0) == 48);
+  lies_complex_order_exposition_message(&sent, wire, 0);
   assert(decode_complex_order_exposition_message(&got, wire, 0) == 48);
   equal_complex_order_exposition_message(&got, &sent);
 
@@ -1441,10 +2583,132 @@ static void check_complex_order_exposition_message(void) {
   for (size_t i = 0; i < 48; i++) { assert(again[i] == wire[i]); }
 }
 
+/* ---- Trading Status Message: 40 bytes ---------------------------------------- */
+
+/* The trading status of Options on a given Underlying. */
+typedef struct {
+  uint8_t group[2];                   /* bytes 0 to 1 */
+  uint8_t unique_group_id[2];         /* bytes 2 to 3 */
+  uint8_t underlying_symbol[10];      /* bytes 4 to 13 */
+  uint8_t status;                     /* byte 14 */
+  uint8_t opening_type;               /* byte 15 */
+  uint8_t group_trading_eligibility;  /* byte 16 */
+  uint8_t current_trading_session;    /* byte 17 */
+  uint8_t filler_6[6];                /* bytes 18 to 23 */
+  uint8_t scheduled_opening_time[8];  /* bytes 24 to 31 */
+  uint8_t quoting_width[2];           /* bytes 32 to 33 */
+  uint8_t quoting_width_type;         /* byte 34 */
+  uint8_t filler_5[5];                /* bytes 35 to 39 */
+} TradingStatusMessage;
+
+/* any Trading Status Message at all: every byte one the checker chooses */
+static void any_trading_status_message(TradingStatusMessage *record) {
+  for (size_t i = 0; i < 2; i++) { record->group[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->unique_group_id[i] = arbitrary(); }
+  for (size_t i = 0; i < 10; i++) { record->underlying_symbol[i] = arbitrary(); }
+  record->status = arbitrary();
+  record->opening_type = arbitrary();
+  record->group_trading_eligibility = arbitrary();
+  record->current_trading_session = arbitrary();
+  for (size_t i = 0; i < 6; i++) { record->filler_6[i] = arbitrary(); }
+  for (size_t i = 0; i < 8; i++) { record->scheduled_opening_time[i] = arbitrary(); }
+  for (size_t i = 0; i < 2; i++) { record->quoting_width[i] = arbitrary(); }
+  record->quoting_width_type = arbitrary();
+  for (size_t i = 0; i < 5; i++) { record->filler_5[i] = arbitrary(); }
+}
+
+/* Trading Status Message to the wire: 40 bytes from at, returning where the next byte goes */
+static size_t encode_trading_status_message(const TradingStatusMessage *record, uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->group[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->unique_group_id[i]; }
+  for (size_t i = 0; i < 10; i++) { wire[at++] = record->underlying_symbol[i]; }
+  wire[at++] = record->status;
+  wire[at++] = record->opening_type;
+  wire[at++] = record->group_trading_eligibility;
+  wire[at++] = record->current_trading_session;
+  for (size_t i = 0; i < 6; i++) { wire[at++] = record->filler_6[i]; }
+  for (size_t i = 0; i < 8; i++) { wire[at++] = record->scheduled_opening_time[i]; }
+  for (size_t i = 0; i < 2; i++) { wire[at++] = record->quoting_width[i]; }
+  wire[at++] = record->quoting_width_type;
+  for (size_t i = 0; i < 5; i++) { wire[at++] = record->filler_5[i]; }
+
+  return at;
+}
+
+/* Trading Status Message off the wire: 40 bytes from at, returning where the next byte lies */
+static size_t decode_trading_status_message(TradingStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { record->group[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->unique_group_id[i] = wire[at++]; }
+  for (size_t i = 0; i < 10; i++) { record->underlying_symbol[i] = wire[at++]; }
+  record->status = wire[at++];
+  record->opening_type = wire[at++];
+  record->group_trading_eligibility = wire[at++];
+  record->current_trading_session = wire[at++];
+  for (size_t i = 0; i < 6; i++) { record->filler_6[i] = wire[at++]; }
+  for (size_t i = 0; i < 8; i++) { record->scheduled_opening_time[i] = wire[at++]; }
+  for (size_t i = 0; i < 2; i++) { record->quoting_width[i] = wire[at++]; }
+  record->quoting_width_type = wire[at++];
+  for (size_t i = 0; i < 5; i++) { record->filler_5[i] = wire[at++]; }
+
+  return at;
+}
+
+/* every field of Trading Status Message lies on the wire at its own offset */
+static void lies_trading_status_message(const TradingStatusMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->group[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->unique_group_id[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 4 + i] == record->underlying_symbol[i]); }
+  assert(wire[at + 14] == record->status);
+  assert(wire[at + 15] == record->opening_type);
+  assert(wire[at + 16] == record->group_trading_eligibility);
+  assert(wire[at + 17] == record->current_trading_session);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 18 + i] == record->filler_6[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->scheduled_opening_time[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 32 + i] == record->quoting_width[i]); }
+  assert(wire[at + 34] == record->quoting_width_type);
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 35 + i] == record->filler_5[i]); }
+}
+
+/* what was read of Trading Status Message is what was written, byte for byte */
+static void equal_trading_status_message(const TradingStatusMessage *read, const TradingStatusMessage *written) {
+  for (size_t i = 0; i < 2; i++) { assert(read->group[i] == written->group[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->unique_group_id[i] == written->unique_group_id[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(read->underlying_symbol[i] == written->underlying_symbol[i]); }
+  assert(read->status == written->status);
+  assert(read->opening_type == written->opening_type);
+  assert(read->group_trading_eligibility == written->group_trading_eligibility);
+  assert(read->current_trading_session == written->current_trading_session);
+  for (size_t i = 0; i < 6; i++) { assert(read->filler_6[i] == written->filler_6[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(read->scheduled_opening_time[i] == written->scheduled_opening_time[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(read->quoting_width[i] == written->quoting_width[i]); }
+  assert(read->quoting_width_type == written->quoting_width_type);
+  for (size_t i = 0; i < 5; i++) { assert(read->filler_5[i] == written->filler_5[i]); }
+}
+
+/* Trading Status Message: written and read back, then read and written back */
+static void check_trading_status_message(void) {
+  TradingStatusMessage sent;
+  TradingStatusMessage got;
+  uint8_t wire[40];
+  uint8_t again[40];
+
+  any_trading_status_message(&sent);
+  assert(encode_trading_status_message(&sent, wire, 0) == 40);
+  lies_trading_status_message(&sent, wire, 0);
+  assert(decode_trading_status_message(&got, wire, 0) == 40);
+  equal_trading_status_message(&got, &sent);
+
+  for (size_t i = 0; i < 40; i++) { wire[i] = arbitrary(); }
+  assert(decode_trading_status_message(&got, wire, 0) == 40);
+  assert(encode_trading_status_message(&got, again, 0) == 40);
+  for (size_t i = 0; i < 40; i++) { assert(again[i] == wire[i]); }
+}
+
 /* ---- What esbmc checks ------------------------------------------------------- */
 
 /* every record of the protocol, each on its own buffers */
 static void checks(void) {
+  check_binary_block_header();
   check_message_header();
   check_login_message();
   check_retransmission_request_message();
@@ -1452,6 +2716,13 @@ static void checks(void) {
   check_error_message();
   check_non_flex_option_instrument_message();
   check_flex_option_instrument_message();
+  check_option_opening_price_message();
+  check_option2_sided_quote_long_message();
+  check_complex2_sided_quote_long_message();
+  check_option2_sided_quote_short_message();
+  check_option1_sided_quote_long_message();
+  check_complex1_sided_quote_long_message();
+  check_option1_sided_quote_short_message();
   check_option_request_for_quote_message();
   check_option_trade_message();
   check_option_trade_cancel_message();
@@ -1461,6 +2732,7 @@ static void checks(void) {
   check_option_exposition_message();
   check_complex_order_auction_message();
   check_complex_order_exposition_message();
+  check_trading_status_message();
 }
 
 int main(void) {

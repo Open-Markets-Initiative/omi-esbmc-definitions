@@ -2,11 +2,12 @@
 /*
  * National Stock Exchange of India Ltd Drop Copy
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -94,6 +95,13 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->packet_sequence_number[i]); }
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 6 + i] == record->checksum[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -110,6 +118,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 22);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 22);
   equal_packet_header(&got, &sent);
 
@@ -169,6 +178,17 @@ static size_t decode_request_message_header(RequestMessageHeader *record, const 
   return at;
 }
 
+/* every field of Request Message Header lies on the wire at its own offset */
+static void lies_request_message_header(const RequestMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->transaction_code[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->trader_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 6 + i] == record->request_sequence_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 14 + i] == record->partition_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 20 + i] == record->concurrent_login_id[i]); }
+  assert(wire[at + 22] == record->func_indc);
+  assert(wire[at + 23] == record->reserve);
+}
+
 /* what was read of Request Message Header is what was written, byte for byte */
 static void equal_request_message_header(const RequestMessageHeader *read, const RequestMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->transaction_code[i] == written->transaction_code[i]); }
@@ -189,6 +209,7 @@ static void check_request_message_header(void) {
 
   any_request_message_header(&sent);
   assert(encode_request_message_header(&sent, wire, 0) == 24);
+  lies_request_message_header(&sent, wire, 0);
   assert(decode_request_message_header(&got, wire, 0) == 24);
   equal_request_message_header(&got, &sent);
 
@@ -228,6 +249,12 @@ static size_t decode_dc_signon_in_message(DcSignonInMessage *record, const uint8
   return at;
 }
 
+/* every field of Dc Signon In Message lies on the wire at its own offset */
+static void lies_dc_signon_in_message(const DcSignonInMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->password[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->session_key[i]); }
+}
+
 /* what was read of Dc Signon In Message is what was written, byte for byte */
 static void equal_dc_signon_in_message(const DcSignonInMessage *read, const DcSignonInMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->password[i] == written->password[i]); }
@@ -243,6 +270,7 @@ static void check_dc_signon_in_message(void) {
 
   any_dc_signon_in_message(&sent);
   assert(encode_dc_signon_in_message(&sent, wire, 0) == 16);
+  lies_dc_signon_in_message(&sent, wire, 0);
   assert(decode_dc_signon_in_message(&got, wire, 0) == 16);
   equal_dc_signon_in_message(&got, &sent);
 
@@ -278,6 +306,11 @@ static size_t decode_dc_trd_subscription_request_message(DcTrdSubscriptionReques
   return at;
 }
 
+/* every field of Dc Trd Subscription Request Message lies on the wire at its own offset */
+static void lies_dc_trd_subscription_request_message(const DcTrdSubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Dc Trd Subscription Request Message is what was written, byte for byte */
 static void equal_dc_trd_subscription_request_message(const DcTrdSubscriptionRequestMessage *read, const DcTrdSubscriptionRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -292,6 +325,7 @@ static void check_dc_trd_subscription_request_message(void) {
 
   any_dc_trd_subscription_request_message(&sent);
   assert(encode_dc_trd_subscription_request_message(&sent, wire, 0) == 8);
+  lies_dc_trd_subscription_request_message(&sent, wire, 0);
   assert(decode_dc_trd_subscription_request_message(&got, wire, 0) == 8);
   equal_dc_trd_subscription_request_message(&got, &sent);
 
@@ -327,6 +361,11 @@ static size_t decode_dc_ont_subscription_request_message(DcOntSubscriptionReques
   return at;
 }
 
+/* every field of Dc Ont Subscription Request Message lies on the wire at its own offset */
+static void lies_dc_ont_subscription_request_message(const DcOntSubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Dc Ont Subscription Request Message is what was written, byte for byte */
 static void equal_dc_ont_subscription_request_message(const DcOntSubscriptionRequestMessage *read, const DcOntSubscriptionRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -341,6 +380,7 @@ static void check_dc_ont_subscription_request_message(void) {
 
   any_dc_ont_subscription_request_message(&sent);
   assert(encode_dc_ont_subscription_request_message(&sent, wire, 0) == 8);
+  lies_dc_ont_subscription_request_message(&sent, wire, 0);
   assert(decode_dc_ont_subscription_request_message(&got, wire, 0) == 8);
   equal_dc_ont_subscription_request_message(&got, &sent);
 

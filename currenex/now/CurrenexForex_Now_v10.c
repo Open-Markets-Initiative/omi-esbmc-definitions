@@ -2,11 +2,12 @@
 /*
  * Currenex Now Forex Market Data
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -95,6 +96,13 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->timestamp[i]); }
+  assert(wire[at + 8] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -111,6 +119,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 9);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 9);
   equal_message_header(&got, &sent);
 
@@ -154,6 +163,13 @@ static size_t decode_logon_message(LogonMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Logon Message lies on the wire at its own offset */
+static void lies_logon_message(const LogonMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->user_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 20 + i] == record->password[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->session_id[i]); }
+}
+
 /* what was read of Logon Message is what was written, byte for byte */
 static void equal_logon_message(const LogonMessage *read, const LogonMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->user_id[i] == written->user_id[i]); }
@@ -170,6 +186,7 @@ static void check_logon_message(void) {
 
   any_logon_message(&sent);
   assert(encode_logon_message(&sent, wire, 0) == 44);
+  lies_logon_message(&sent, wire, 0);
   assert(decode_logon_message(&got, wire, 0) == 44);
   equal_logon_message(&got, &sent);
 
@@ -213,6 +230,13 @@ static size_t decode_logout_message(LogoutMessage *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Logout Message lies on the wire at its own offset */
+static void lies_logout_message(const LogoutMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->user_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 24 + i] == record->reason_alpha_3[i]); }
+}
+
 /* what was read of Logout Message is what was written, byte for byte */
 static void equal_logout_message(const LogoutMessage *read, const LogoutMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->user_id[i] == written->user_id[i]); }
@@ -229,6 +253,7 @@ static void check_logout_message(void) {
 
   any_logout_message(&sent);
   assert(encode_logout_message(&sent, wire, 0) == 27);
+  lies_logout_message(&sent, wire, 0);
   assert(decode_logout_message(&got, wire, 0) == 27);
   equal_logout_message(&got, &sent);
 
@@ -264,6 +289,11 @@ static size_t decode_heart_beat_message(HeartBeatMessage *record, const uint8_t 
   return at;
 }
 
+/* every field of Heart Beat Message lies on the wire at its own offset */
+static void lies_heart_beat_message(const HeartBeatMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+}
+
 /* what was read of Heart Beat Message is what was written, byte for byte */
 static void equal_heart_beat_message(const HeartBeatMessage *read, const HeartBeatMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -278,6 +308,7 @@ static void check_heart_beat_message(void) {
 
   any_heart_beat_message(&sent);
   assert(encode_heart_beat_message(&sent, wire, 0) == 4);
+  lies_heart_beat_message(&sent, wire, 0);
   assert(decode_heart_beat_message(&got, wire, 0) == 4);
   equal_heart_beat_message(&got, &sent);
 
@@ -329,6 +360,15 @@ static size_t decode_instrument_info(InstrumentInfo *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Instrument Info lies on the wire at its own offset */
+static void lies_instrument_info(const InstrumentInfo *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->instrument_index[i]); }
+  assert(wire[at + 6] == record->instrument_type);
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 7 + i] == record->instrument_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 27 + i] == record->settlement_date[i]); }
+}
+
 /* what was read of Instrument Info is what was written, byte for byte */
 static void equal_instrument_info(const InstrumentInfo *read, const InstrumentInfo *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -347,6 +387,7 @@ static void check_instrument_info(void) {
 
   any_instrument_info(&sent);
   assert(encode_instrument_info(&sent, wire, 0) == 35);
+  lies_instrument_info(&sent, wire, 0);
   assert(decode_instrument_info(&got, wire, 0) == 35);
   equal_instrument_info(&got, &sent);
 
@@ -386,6 +427,12 @@ static size_t decode_instrument_info_ack_message(InstrumentInfoAckMessage *recor
   return at;
 }
 
+/* every field of Instrument Info Ack Message lies on the wire at its own offset */
+static void lies_instrument_info_ack_message(const InstrumentInfoAckMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->instrument_index[i]); }
+}
+
 /* what was read of Instrument Info Ack Message is what was written, byte for byte */
 static void equal_instrument_info_ack_message(const InstrumentInfoAckMessage *read, const InstrumentInfoAckMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -401,6 +448,7 @@ static void check_instrument_info_ack_message(void) {
 
   any_instrument_info_ack_message(&sent);
   assert(encode_instrument_info_ack_message(&sent, wire, 0) == 6);
+  lies_instrument_info_ack_message(&sent, wire, 0);
   assert(decode_instrument_info_ack_message(&got, wire, 0) == 6);
   equal_instrument_info_ack_message(&got, &sent);
 
@@ -460,6 +508,17 @@ static size_t decode_subscription_request_message(SubscriptionRequestMessage *re
   return at;
 }
 
+/* every field of Subscription Request Message lies on the wire at its own offset */
+static void lies_subscription_request_message(const SubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  assert(wire[at + 4] == record->subscription_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->instrument_index[i]); }
+  assert(wire[at + 7] == record->subscribe_to_now_depth_of_book);
+  assert(wire[at + 8] == record->subscribe_to_now_paid_given_with_bucketed_size);
+  assert(wire[at + 9] == record->subscribe_to_now_wamr_with_confidence_factor);
+  assert(wire[at + 10] == record->subscribe_to_now_mid_activity_indicator);
+}
+
 /* what was read of Subscription Request Message is what was written, byte for byte */
 static void equal_subscription_request_message(const SubscriptionRequestMessage *read, const SubscriptionRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -480,6 +539,7 @@ static void check_subscription_request_message(void) {
 
   any_subscription_request_message(&sent);
   assert(encode_subscription_request_message(&sent, wire, 0) == 11);
+  lies_subscription_request_message(&sent, wire, 0);
   assert(decode_subscription_request_message(&got, wire, 0) == 11);
   equal_subscription_request_message(&got, &sent);
 
@@ -535,6 +595,16 @@ static size_t decode_mass_subscription_request_message(MassSubscriptionRequestMe
   return at;
 }
 
+/* every field of Mass Subscription Request Message lies on the wire at its own offset */
+static void lies_mass_subscription_request_message(const MassSubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  assert(wire[at + 4] == record->subscription_type);
+  assert(wire[at + 5] == record->subscribe_to_now_depth_of_book);
+  assert(wire[at + 6] == record->subscribe_to_now_paid_given_with_bucketed_size);
+  assert(wire[at + 7] == record->subscribe_to_now_wamr_with_confidence_factor);
+  assert(wire[at + 8] == record->subscribe_to_now_mid_activity_indicator);
+}
+
 /* what was read of Mass Subscription Request Message is what was written, byte for byte */
 static void equal_mass_subscription_request_message(const MassSubscriptionRequestMessage *read, const MassSubscriptionRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -554,6 +624,7 @@ static void check_mass_subscription_request_message(void) {
 
   any_mass_subscription_request_message(&sent);
   assert(encode_mass_subscription_request_message(&sent, wire, 0) == 9);
+  lies_mass_subscription_request_message(&sent, wire, 0);
   assert(decode_mass_subscription_request_message(&got, wire, 0) == 9);
   equal_mass_subscription_request_message(&got, &sent);
 
@@ -601,6 +672,14 @@ static size_t decode_subscription_reply_message(SubscriptionReplyMessage *record
   return at;
 }
 
+/* every field of Subscription Reply Message lies on the wire at its own offset */
+static void lies_subscription_reply_message(const SubscriptionReplyMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->instrument_index[i]); }
+  assert(wire[at + 6] == record->type);
+  for (size_t i = 0; i < 50; i++) { assert(wire[at + 7 + i] == record->reason_alpha_50[i]); }
+}
+
 /* what was read of Subscription Reply Message is what was written, byte for byte */
 static void equal_subscription_reply_message(const SubscriptionReplyMessage *read, const SubscriptionReplyMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -618,6 +697,7 @@ static void check_subscription_reply_message(void) {
 
   any_subscription_reply_message(&sent);
   assert(encode_subscription_reply_message(&sent, wire, 0) == 57);
+  lies_subscription_reply_message(&sent, wire, 0);
   assert(decode_subscription_reply_message(&got, wire, 0) == 57);
   equal_subscription_reply_message(&got, &sent);
 
@@ -661,6 +741,13 @@ static size_t decode_mass_subscription_reply_message(MassSubscriptionReplyMessag
   return at;
 }
 
+/* every field of Mass Subscription Reply Message lies on the wire at its own offset */
+static void lies_mass_subscription_reply_message(const MassSubscriptionReplyMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  assert(wire[at + 4] == record->type);
+  for (size_t i = 0; i < 50; i++) { assert(wire[at + 5 + i] == record->reason_alpha_50[i]); }
+}
+
 /* what was read of Mass Subscription Reply Message is what was written, byte for byte */
 static void equal_mass_subscription_reply_message(const MassSubscriptionReplyMessage *read, const MassSubscriptionReplyMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -677,6 +764,7 @@ static void check_mass_subscription_reply_message(void) {
 
   any_mass_subscription_reply_message(&sent);
   assert(encode_mass_subscription_reply_message(&sent, wire, 0) == 55);
+  lies_mass_subscription_reply_message(&sent, wire, 0);
   assert(decode_mass_subscription_reply_message(&got, wire, 0) == 55);
   equal_mass_subscription_reply_message(&got, &sent);
 
@@ -716,6 +804,12 @@ static size_t decode_bid(Bid *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Bid lies on the wire at its own offset */
+static void lies_bid(const Bid *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->rate[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->amount[i]); }
+}
+
 /* what was read of Bid is what was written, byte for byte */
 static void equal_bid(const Bid *read, const Bid *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->rate[i] == written->rate[i]); }
@@ -731,6 +825,7 @@ static void check_bid(void) {
 
   any_bid(&sent);
   assert(encode_bid(&sent, wire, 0) == 12);
+  lies_bid(&sent, wire, 0);
   assert(decode_bid(&got, wire, 0) == 12);
   equal_bid(&got, &sent);
 
@@ -770,6 +865,12 @@ static size_t decode_offer(Offer *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Offer lies on the wire at its own offset */
+static void lies_offer(const Offer *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->rate[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->amount[i]); }
+}
+
 /* what was read of Offer is what was written, byte for byte */
 static void equal_offer(const Offer *read, const Offer *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->rate[i] == written->rate[i]); }
@@ -785,6 +886,7 @@ static void check_offer(void) {
 
   any_offer(&sent);
   assert(encode_offer(&sent, wire, 0) == 12);
+  lies_offer(&sent, wire, 0);
   assert(decode_offer(&got, wire, 0) == 12);
   equal_offer(&got, &sent);
 
@@ -836,6 +938,15 @@ static size_t decode_paid_given_message(PaidGivenMessage *record, const uint8_t 
   return at;
 }
 
+/* every field of Paid Given Message lies on the wire at its own offset */
+static void lies_paid_given_message(const PaidGivenMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->instrument_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->rate[i]); }
+  assert(wire[at + 6] == record->size_indicator);
+  assert(wire[at + 7] == record->paid_given_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->transact_time[i]); }
+}
+
 /* what was read of Paid Given Message is what was written, byte for byte */
 static void equal_paid_given_message(const PaidGivenMessage *read, const PaidGivenMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->instrument_index[i] == written->instrument_index[i]); }
@@ -854,6 +965,7 @@ static void check_paid_given_message(void) {
 
   any_paid_given_message(&sent);
   assert(encode_paid_given_message(&sent, wire, 0) == 16);
+  lies_paid_given_message(&sent, wire, 0);
   assert(decode_paid_given_message(&got, wire, 0) == 16);
   equal_paid_given_message(&got, &sent);
 
@@ -893,6 +1005,12 @@ static size_t decode_conf_factor75(ConfFactor75 *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Conf Factor 75 lies on the wire at its own offset */
+static void lies_conf_factor75(const ConfFactor75 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->offer_price[i]); }
+}
+
 /* what was read of Conf Factor 75 is what was written, byte for byte */
 static void equal_conf_factor75(const ConfFactor75 *read, const ConfFactor75 *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->bid_price[i] == written->bid_price[i]); }
@@ -908,6 +1026,7 @@ static void check_conf_factor75(void) {
 
   any_conf_factor75(&sent);
   assert(encode_conf_factor75(&sent, wire, 0) == 8);
+  lies_conf_factor75(&sent, wire, 0);
   assert(decode_conf_factor75(&got, wire, 0) == 8);
   equal_conf_factor75(&got, &sent);
 
@@ -947,6 +1066,12 @@ static size_t decode_conf_factor50(ConfFactor50 *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Conf Factor 50 lies on the wire at its own offset */
+static void lies_conf_factor50(const ConfFactor50 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->offer_price[i]); }
+}
+
 /* what was read of Conf Factor 50 is what was written, byte for byte */
 static void equal_conf_factor50(const ConfFactor50 *read, const ConfFactor50 *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->bid_price[i] == written->bid_price[i]); }
@@ -962,6 +1087,7 @@ static void check_conf_factor50(void) {
 
   any_conf_factor50(&sent);
   assert(encode_conf_factor50(&sent, wire, 0) == 8);
+  lies_conf_factor50(&sent, wire, 0);
   assert(decode_conf_factor50(&got, wire, 0) == 8);
   equal_conf_factor50(&got, &sent);
 
@@ -1001,6 +1127,12 @@ static size_t decode_conf_factor25(ConfFactor25 *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Conf Factor 25 lies on the wire at its own offset */
+static void lies_conf_factor25(const ConfFactor25 *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->offer_price[i]); }
+}
+
 /* what was read of Conf Factor 25 is what was written, byte for byte */
 static void equal_conf_factor25(const ConfFactor25 *read, const ConfFactor25 *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->bid_price[i] == written->bid_price[i]); }
@@ -1016,6 +1148,7 @@ static void check_conf_factor25(void) {
 
   any_conf_factor25(&sent);
   assert(encode_conf_factor25(&sent, wire, 0) == 8);
+  lies_conf_factor25(&sent, wire, 0);
   assert(decode_conf_factor25(&got, wire, 0) == 8);
   equal_conf_factor25(&got, &sent);
 
@@ -1071,6 +1204,16 @@ static size_t decode_wamr_with_confidence_factor_message(WamrWithConfidenceFacto
   return at;
 }
 
+/* every field of Wamr With Confidence Factor Message lies on the wire at its own offset */
+static void lies_wamr_with_confidence_factor_message(const WamrWithConfidenceFactorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->instrument_index[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 2 + i] == record->price[i]); }
+  lies_conf_factor75(&record->conf_factor_75, wire, at + 6);
+  lies_conf_factor50(&record->conf_factor_50, wire, at + 14);
+  lies_conf_factor25(&record->conf_factor_25, wire, at + 22);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 30 + i] == record->calculation_timestamp[i]); }
+}
+
 /* what was read of Wamr With Confidence Factor Message is what was written, byte for byte */
 static void equal_wamr_with_confidence_factor_message(const WamrWithConfidenceFactorMessage *read, const WamrWithConfidenceFactorMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->instrument_index[i] == written->instrument_index[i]); }
@@ -1090,6 +1233,7 @@ static void check_wamr_with_confidence_factor_message(void) {
 
   any_wamr_with_confidence_factor_message(&sent);
   assert(encode_wamr_with_confidence_factor_message(&sent, wire, 0) == 38);
+  lies_wamr_with_confidence_factor_message(&sent, wire, 0);
   assert(decode_wamr_with_confidence_factor_message(&got, wire, 0) == 38);
   equal_wamr_with_confidence_factor_message(&got, &sent);
 
@@ -1129,6 +1273,12 @@ static size_t decode_mid_activity_indicator_message(MidActivityIndicatorMessage 
   return at;
 }
 
+/* every field of Mid Activity Indicator Message lies on the wire at its own offset */
+static void lies_mid_activity_indicator_message(const MidActivityIndicatorMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->instrument_index[i]); }
+  assert(wire[at + 2] == record->activity_indicator);
+}
+
 /* what was read of Mid Activity Indicator Message is what was written, byte for byte */
 static void equal_mid_activity_indicator_message(const MidActivityIndicatorMessage *read, const MidActivityIndicatorMessage *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->instrument_index[i] == written->instrument_index[i]); }
@@ -1144,6 +1294,7 @@ static void check_mid_activity_indicator_message(void) {
 
   any_mid_activity_indicator_message(&sent);
   assert(encode_mid_activity_indicator_message(&sent, wire, 0) == 3);
+  lies_mid_activity_indicator_message(&sent, wire, 0);
   assert(decode_mid_activity_indicator_message(&got, wire, 0) == 3);
   equal_mid_activity_indicator_message(&got, &sent);
 
@@ -1187,6 +1338,13 @@ static size_t decode_reject_message(RejectMessage *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Reject Message lies on the wire at its own offset */
+static void lies_reject_message(const RejectMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  assert(wire[at + 4] == record->reject_msg_type);
+  for (size_t i = 0; i < 50; i++) { assert(wire[at + 5 + i] == record->reason_alpha_50[i]); }
+}
+
 /* what was read of Reject Message is what was written, byte for byte */
 static void equal_reject_message(const RejectMessage *read, const RejectMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -1203,6 +1361,7 @@ static void check_reject_message(void) {
 
   any_reject_message(&sent);
   assert(encode_reject_message(&sent, wire, 0) == 55);
+  lies_reject_message(&sent, wire, 0);
   assert(decode_reject_message(&got, wire, 0) == 55);
   equal_reject_message(&got, &sent);
 

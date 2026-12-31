@@ -2,11 +2,12 @@
 /*
  * National Association of Securities Dealers Automated Quotations (Nasdaq) Specialized Quote Interface
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_client_packet_header(ClientPacketHeader *record, const uint
   return at;
 }
 
+/* every field of Client Packet Header lies on the wire at its own offset */
+static void lies_client_packet_header(const ClientPacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_length[i]); }
+  assert(wire[at + 2] == record->client_packet_type);
+}
+
 /* what was read of Client Packet Header is what was written, byte for byte */
 static void equal_client_packet_header(const ClientPacketHeader *read, const ClientPacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_length[i] == written->packet_length[i]); }
@@ -107,6 +114,7 @@ static void check_client_packet_header(void) {
 
   any_client_packet_header(&sent);
   assert(encode_client_packet_header(&sent, wire, 0) == 3);
+  lies_client_packet_header(&sent, wire, 0);
   assert(decode_client_packet_header(&got, wire, 0) == 3);
   equal_client_packet_header(&got, &sent);
 
@@ -158,6 +166,15 @@ static size_t decode_login_request_packet(LoginRequestPacket *record, const uint
   return at;
 }
 
+/* every field of Login Request Packet lies on the wire at its own offset */
+static void lies_login_request_packet(const LoginRequestPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->username[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 6 + i] == record->password[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 16 + i] == record->requested_session[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 26 + i] == record->requested_sequence_number[i]); }
+  for (size_t i = 0; i < 5; i++) { assert(wire[at + 46 + i] == record->heartbeat_timeout[i]); }
+}
+
 /* what was read of Login Request Packet is what was written, byte for byte */
 static void equal_login_request_packet(const LoginRequestPacket *read, const LoginRequestPacket *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->username[i] == written->username[i]); }
@@ -176,6 +193,7 @@ static void check_login_request_packet(void) {
 
   any_login_request_packet(&sent);
   assert(encode_login_request_packet(&sent, wire, 0) == 51);
+  lies_login_request_packet(&sent, wire, 0);
   assert(decode_login_request_packet(&got, wire, 0) == 51);
   equal_login_request_packet(&got, &sent);
 
@@ -219,6 +237,13 @@ static size_t decode_notification_subscription_request_message(NotificationSubsc
   return at;
 }
 
+/* every field of Notification Subscription Request Message lies on the wire at its own offset */
+static void lies_notification_subscription_request_message(const NotificationSubscriptionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 24; i++) { assert(wire[at + 12 + i] == record->subscription[i]); }
+}
+
 /* what was read of Notification Subscription Request Message is what was written, byte for byte */
 static void equal_notification_subscription_request_message(const NotificationSubscriptionRequestMessage *read, const NotificationSubscriptionRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -235,6 +260,7 @@ static void check_notification_subscription_request_message(void) {
 
   any_notification_subscription_request_message(&sent);
   assert(encode_notification_subscription_request_message(&sent, wire, 0) == 36);
+  lies_notification_subscription_request_message(&sent, wire, 0);
   assert(decode_notification_subscription_request_message(&got, wire, 0) == 36);
   equal_notification_subscription_request_message(&got, &sent);
 
@@ -306,6 +332,20 @@ static size_t decode_mm_parameter_definition_request_message(MmParameterDefiniti
   return at;
 }
 
+/* every field of Mm Parameter Definition Request Message lies on the wire at its own offset */
+static void lies_mm_parameter_definition_request_message(const MmParameterDefinitionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  assert(wire[at + 12] == record->instrument_type);
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 13 + i] == record->underlying[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 26 + i] == record->interval[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 28 + i] == record->percentage[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->cum_qty[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 34 + i] == record->delta[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 38 + i] == record->vega[i]); }
+  for (size_t i = 0; i < 32; i++) { assert(wire[at + 42 + i] == record->reserved_32[i]); }
+}
+
 /* what was read of Mm Parameter Definition Request Message is what was written, byte for byte */
 static void equal_mm_parameter_definition_request_message(const MmParameterDefinitionRequestMessage *read, const MmParameterDefinitionRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -329,6 +369,7 @@ static void check_mm_parameter_definition_request_message(void) {
 
   any_mm_parameter_definition_request_message(&sent);
   assert(encode_mm_parameter_definition_request_message(&sent, wire, 0) == 74);
+  lies_mm_parameter_definition_request_message(&sent, wire, 0);
   assert(decode_mm_parameter_definition_request_message(&got, wire, 0) == 74);
   equal_mm_parameter_definition_request_message(&got, &sent);
 
@@ -376,6 +417,14 @@ static size_t decode_active_qp_self_replenishment_set_limit_message(ActiveQpSelf
   return at;
 }
 
+/* every field of Active Qp Self Replenishment Set Limit Message lies on the wire at its own offset */
+static void lies_active_qp_self_replenishment_set_limit_message(const ActiveQpSelfReplenishmentSetLimitMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 12 + i] == record->underlying_symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->set_value[i]); }
+}
+
 /* what was read of Active Qp Self Replenishment Set Limit Message is what was written, byte for byte */
 static void equal_active_qp_self_replenishment_set_limit_message(const ActiveQpSelfReplenishmentSetLimitMessage *read, const ActiveQpSelfReplenishmentSetLimitMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -393,6 +442,7 @@ static void check_active_qp_self_replenishment_set_limit_message(void) {
 
   any_active_qp_self_replenishment_set_limit_message(&sent);
   assert(encode_active_qp_self_replenishment_set_limit_message(&sent, wire, 0) == 29);
+  lies_active_qp_self_replenishment_set_limit_message(&sent, wire, 0);
   assert(decode_active_qp_self_replenishment_set_limit_message(&got, wire, 0) == 29);
   equal_active_qp_self_replenishment_set_limit_message(&got, &sent);
 
@@ -444,6 +494,15 @@ static size_t decode_rapid_fire_config_request_message(RapidFireConfigRequestMes
   return at;
 }
 
+/* every field of Rapid Fire Config Request Message lies on the wire at its own offset */
+static void lies_rapid_fire_config_request_message(const RapidFireConfigRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 4 + i] == record->underlying_symbol[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 17 + i] == record->percentage[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 19 + i] == record->interval[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->cum_qty[i]); }
+}
+
 /* what was read of Rapid Fire Config Request Message is what was written, byte for byte */
 static void equal_rapid_fire_config_request_message(const RapidFireConfigRequestMessage *read, const RapidFireConfigRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -462,6 +521,7 @@ static void check_rapid_fire_config_request_message(void) {
 
   any_rapid_fire_config_request_message(&sent);
   assert(encode_rapid_fire_config_request_message(&sent, wire, 0) == 25);
+  lies_rapid_fire_config_request_message(&sent, wire, 0);
   assert(decode_rapid_fire_config_request_message(&got, wire, 0) == 25);
   equal_rapid_fire_config_request_message(&got, &sent);
 
@@ -513,6 +573,15 @@ static size_t decode_underlying_purge_request_message(UnderlyingPurgeRequestMess
   return at;
 }
 
+/* every field of Underlying Purge Request Message lies on the wire at its own offset */
+static void lies_underlying_purge_request_message(const UnderlyingPurgeRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 12 + i] == record->sent_timestamp[i]); }
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 20 + i] == record->underlying_symbol[i]); }
+  assert(wire[at + 33] == record->instrument_type);
+}
+
 /* what was read of Underlying Purge Request Message is what was written, byte for byte */
 static void equal_underlying_purge_request_message(const UnderlyingPurgeRequestMessage *read, const UnderlyingPurgeRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -531,6 +600,7 @@ static void check_underlying_purge_request_message(void) {
 
   any_underlying_purge_request_message(&sent);
   assert(encode_underlying_purge_request_message(&sent, wire, 0) == 34);
+  lies_underlying_purge_request_message(&sent, wire, 0);
   assert(decode_underlying_purge_request_message(&got, wire, 0) == 34);
   equal_underlying_purge_request_message(&got, &sent);
 
@@ -578,6 +648,14 @@ static size_t decode_market_reentry_request_message(MarketReentryRequestMessage 
   return at;
 }
 
+/* every field of Market Reentry Request Message lies on the wire at its own offset */
+static void lies_market_reentry_request_message(const MarketReentryRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 12 + i] == record->underlying_symbol[i]); }
+  assert(wire[at + 25] == record->instrument_type);
+}
+
 /* what was read of Market Reentry Request Message is what was written, byte for byte */
 static void equal_market_reentry_request_message(const MarketReentryRequestMessage *read, const MarketReentryRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -595,6 +673,7 @@ static void check_market_reentry_request_message(void) {
 
   any_market_reentry_request_message(&sent);
   assert(encode_market_reentry_request_message(&sent, wire, 0) == 26);
+  lies_market_reentry_request_message(&sent, wire, 0);
   assert(decode_market_reentry_request_message(&got, wire, 0) == 26);
   equal_market_reentry_request_message(&got, &sent);
 
@@ -642,6 +721,14 @@ static size_t decode_active_qp_self_replenishment_request_reentry_message(Active
   return at;
 }
 
+/* every field of Active Qp Self Replenishment Request Reentry Message lies on the wire at its own offset */
+static void lies_active_qp_self_replenishment_request_reentry_message(const ActiveQpSelfReplenishmentRequestReentryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 13; i++) { assert(wire[at + 12 + i] == record->underlying_symbol[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->replenishment_value[i]); }
+}
+
 /* what was read of Active Qp Self Replenishment Request Reentry Message is what was written, byte for byte */
 static void equal_active_qp_self_replenishment_request_reentry_message(const ActiveQpSelfReplenishmentRequestReentryMessage *read, const ActiveQpSelfReplenishmentRequestReentryMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -659,6 +746,7 @@ static void check_active_qp_self_replenishment_request_reentry_message(void) {
 
   any_active_qp_self_replenishment_request_reentry_message(&sent);
   assert(encode_active_qp_self_replenishment_request_reentry_message(&sent, wire, 0) == 29);
+  lies_active_qp_self_replenishment_request_reentry_message(&sent, wire, 0);
   assert(decode_active_qp_self_replenishment_request_reentry_message(&got, wire, 0) == 29);
   equal_active_qp_self_replenishment_request_reentry_message(&got, &sent);
 
@@ -722,6 +810,18 @@ static size_t decode_simple_msar_request_message(SimpleMsarRequestMessage *recor
   return at;
 }
 
+/* every field of Simple Msar Request Message lies on the wire at its own offset */
+static void lies_simple_msar_request_message(const SimpleMsarRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->instrument_id[i]); }
+  assert(wire[at + 16] == record->msar_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 17 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->price[i]); }
+  assert(wire[at + 25] == record->side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->contracts[i]); }
+}
+
 /* what was read of Simple Msar Request Message is what was written, byte for byte */
 static void equal_simple_msar_request_message(const SimpleMsarRequestMessage *read, const SimpleMsarRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -743,6 +843,7 @@ static void check_simple_msar_request_message(void) {
 
   any_simple_msar_request_message(&sent);
   assert(encode_simple_msar_request_message(&sent, wire, 0) == 30);
+  lies_simple_msar_request_message(&sent, wire, 0);
   assert(decode_simple_msar_request_message(&got, wire, 0) == 30);
   equal_simple_msar_request_message(&got, &sent);
 
@@ -818,6 +919,21 @@ static size_t decode_complex_msar_request_message(ComplexMsarRequestMessage *rec
   return at;
 }
 
+/* every field of Complex Msar Request Message lies on the wire at its own offset */
+static void lies_complex_msar_request_message(const ComplexMsarRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->badge[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 4 + i] == record->message_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->instrument_id[i]); }
+  assert(wire[at + 16] == record->msar_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 17 + i] == record->auction_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->price[i]); }
+  assert(wire[at + 25] == record->side);
+  assert(wire[at + 26] == record->debit_credit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 27 + i] == record->contracts[i]); }
+  assert(wire[at + 31] == record->price_protection);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->reserved_4[i]); }
+}
+
 /* what was read of Complex Msar Request Message is what was written, byte for byte */
 static void equal_complex_msar_request_message(const ComplexMsarRequestMessage *read, const ComplexMsarRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->badge[i] == written->badge[i]); }
@@ -842,6 +958,7 @@ static void check_complex_msar_request_message(void) {
 
   any_complex_msar_request_message(&sent);
   assert(encode_complex_msar_request_message(&sent, wire, 0) == 36);
+  lies_complex_msar_request_message(&sent, wire, 0);
   assert(decode_complex_msar_request_message(&got, wire, 0) == 36);
   equal_complex_msar_request_message(&got, &sent);
 

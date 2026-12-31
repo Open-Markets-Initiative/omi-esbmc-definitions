@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Futures Binary Order Entry
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -21,6 +22,7 @@
  * What this definition does not state, and the model does:
  *   - a Reassemble rule
  *   - a run counted by a field
+ *   - a run of a stated number of entries
  *
  * License: MIT No Attribution
  */
@@ -107,6 +109,16 @@ static size_t decode_firm_message_header(FirmMessageHeader *record, const uint8_
   return at;
 }
 
+/* every field of Firm Message Header lies on the wire at its own offset */
+static void lies_firm_message_header(const FirmMessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->start_of_message[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->firm_message_type[i]); }
+  assert(wire[at + 6] == record->matching_unit);
+  assert(wire[at + 7] == record->reserved_field);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->sequence_number[i]); }
+}
+
 /* what was read of Firm Message Header is what was written, byte for byte */
 static void equal_firm_message_header(const FirmMessageHeader *read, const FirmMessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->start_of_message[i] == written->start_of_message[i]); }
@@ -126,6 +138,7 @@ static void check_firm_message_header(void) {
 
   any_firm_message_header(&sent);
   assert(encode_firm_message_header(&sent, wire, 0) == 12);
+  lies_firm_message_header(&sent, wire, 0);
   assert(decode_firm_message_header(&got, wire, 0) == 12);
   equal_firm_message_header(&got, &sent);
 
@@ -168,6 +181,13 @@ static size_t decode_prevent_match(PreventMatch *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Prevent Match lies on the wire at its own offset */
+static void lies_prevent_match(const PreventMatch *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->mtp_modifier);
+  assert(wire[at + 1] == record->unique_id_level);
+  assert(wire[at + 2] == record->trading_group_id);
+}
+
 /* what was read of Prevent Match is what was written, byte for byte */
 static void equal_prevent_match(const PreventMatch *read, const PreventMatch *written) {
   assert(read->mtp_modifier == written->mtp_modifier);
@@ -184,6 +204,7 @@ static void check_prevent_match(void) {
 
   any_prevent_match(&sent);
   assert(encode_prevent_match(&sent, wire, 0) == 3);
+  lies_prevent_match(&sent, wire, 0);
   assert(decode_prevent_match(&got, wire, 0) == 3);
   equal_prevent_match(&got, &sent);
 
@@ -311,6 +332,34 @@ static size_t decode_new_order(NewOrder *record, const uint8_t *wire, size_t at)
   return at;
 }
 
+/* every field of New Order lies on the wire at its own offset */
+static void lies_new_order(const NewOrder *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  assert(wire[at + 20] == record->side);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->order_qty[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 29 + i] == record->clearing_account[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 33 + i] == record->price[i]); }
+  assert(wire[at + 41] == record->ord_type);
+  assert(wire[at + 42] == record->time_in_force);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 43 + i] == record->min_qty[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 47 + i] == record->symbol[i]); }
+  assert(wire[at + 55] == record->capacity);
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 56 + i] == record->account[i]); }
+  lies_prevent_match(&record->prevent_match, wire, at + 72);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 75 + i] == record->expire_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 83 + i] == record->maturity_date[i]); }
+  assert(wire[at + 87] == record->open_close);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 88 + i] == record->cmta_number[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 92 + i] == record->stop_px[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 100 + i] == record->custom_group_id[i]); }
+  assert(wire[at + 102] == record->cti_code);
+  assert(wire[at + 103] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 104 + i] == record->oeo_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 122 + i] == record->frequent_trader_id[i]); }
+  assert(wire[at + 128] == record->cust_order_handling_inst);
+}
+
 /* what was read of New Order is what was written, byte for byte */
 static void equal_new_order(const NewOrder *read, const NewOrder *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -348,6 +397,7 @@ static void check_new_order(void) {
 
   any_new_order(&sent);
   assert(encode_new_order(&sent, wire, 0) == 129);
+  lies_new_order(&sent, wire, 0);
   assert(decode_new_order(&got, wire, 0) == 129);
   equal_new_order(&got, &sent);
 
@@ -427,6 +477,22 @@ static size_t decode_modify_order(ModifyOrder *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Modify Order lies on the wire at its own offset */
+static void lies_modify_order(const ModifyOrder *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 20 + i] == record->orig_cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->order_qty[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 48 + i] == record->price[i]); }
+  assert(wire[at + 56] == record->ord_type);
+  assert(wire[at + 57] == record->cancel_orig_on_reject);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 58 + i] == record->stop_px[i]); }
+  assert(wire[at + 66] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 67 + i] == record->oeo_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 85 + i] == record->frequent_trader_id[i]); }
+  assert(wire[at + 91] == record->cust_order_handling_inst);
+}
+
 /* what was read of Modify Order is what was written, byte for byte */
 static void equal_modify_order(const ModifyOrder *read, const ModifyOrder *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -452,6 +518,7 @@ static void check_modify_order(void) {
 
   any_modify_order(&sent);
   assert(encode_modify_order(&sent, wire, 0) == 92);
+  lies_modify_order(&sent, wire, 0);
   assert(decode_modify_order(&got, wire, 0) == 92);
   equal_modify_order(&got, &sent);
 
@@ -499,6 +566,14 @@ static size_t decode_cancel_order(CancelOrder *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Cancel Order lies on the wire at its own offset */
+static void lies_cancel_order(const CancelOrder *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->orig_cl_ord_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->clearing_firm[i]); }
+  assert(wire[at + 24] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 25 + i] == record->oeo_id[i]); }
+}
+
 /* what was read of Cancel Order is what was written, byte for byte */
 static void equal_cancel_order(const CancelOrder *read, const CancelOrder *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->orig_cl_ord_id[i] == written->orig_cl_ord_id[i]); }
@@ -516,6 +591,7 @@ static void check_cancel_order(void) {
 
   any_cancel_order(&sent);
   assert(encode_cancel_order(&sent, wire, 0) == 43);
+  lies_cancel_order(&sent, wire, 0);
   assert(decode_cancel_order(&got, wire, 0) == 43);
   equal_cancel_order(&got, &sent);
 
@@ -570,6 +646,16 @@ static size_t decode_mass_cancel_inst(MassCancelInst *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Mass Cancel Inst lies on the wire at its own offset */
+static void lies_mass_cancel_inst(const MassCancelInst *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->clearing_firm_filter);
+  assert(wire[at + 1] == record->acknowledgement_style);
+  assert(wire[at + 2] == record->lockout_instruction);
+  assert(wire[at + 3] == record->instrument_type_filter);
+  assert(wire[at + 4] == record->gtc_order_filter);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 5 + i] == record->instruction_details[i]); }
+}
+
 /* what was read of Mass Cancel Inst is what was written, byte for byte */
 static void equal_mass_cancel_inst(const MassCancelInst *read, const MassCancelInst *written) {
   assert(read->clearing_firm_filter == written->clearing_firm_filter);
@@ -589,6 +675,7 @@ static void check_mass_cancel_inst(void) {
 
   any_mass_cancel_inst(&sent);
   assert(encode_mass_cancel_inst(&sent, wire, 0) == 16);
+  lies_mass_cancel_inst(&sent, wire, 0);
   assert(decode_mass_cancel_inst(&got, wire, 0) == 16);
   equal_mass_cancel_inst(&got, &sent);
 
@@ -644,6 +731,16 @@ static size_t decode_mass_cancel_order(MassCancelOrder *record, const uint8_t *w
   return at;
 }
 
+/* every field of Mass Cancel Order lies on the wire at its own offset */
+static void lies_mass_cancel_order(const MassCancelOrder *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->mass_cancel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 24 + i] == record->product_name[i]); }
+  lies_mass_cancel_inst(&record->mass_cancel_inst, wire, at + 30);
+  assert(wire[at + 46] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 47 + i] == record->oeo_id[i]); }
+}
+
 /* what was read of Mass Cancel Order is what was written, byte for byte */
 static void equal_mass_cancel_order(const MassCancelOrder *read, const MassCancelOrder *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->mass_cancel_id[i] == written->mass_cancel_id[i]); }
@@ -663,6 +760,7 @@ static void check_mass_cancel_order(void) {
 
   any_mass_cancel_order(&sent);
   assert(encode_mass_cancel_order(&sent, wire, 0) == 65);
+  lies_mass_cancel_order(&sent, wire, 0);
   assert(decode_mass_cancel_order(&got, wire, 0) == 65);
   equal_mass_cancel_order(&got, &sent);
 
@@ -726,6 +824,18 @@ static size_t decode_purge_orders(PurgeOrders *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Purge Orders lies on the wire at its own offset */
+static void lies_purge_orders(const PurgeOrders *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->mass_cancel_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->clearing_firm[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 24 + i] == record->product_name[i]); }
+  lies_mass_cancel_inst(&record->mass_cancel_inst, wire, at + 30);
+  assert(wire[at + 46] == record->manual_order_indicator);
+  for (size_t i = 0; i < 18; i++) { assert(wire[at + 47 + i] == record->oeo_id[i]); }
+  assert(wire[at + 65] == record->custom_group_id_cnt);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 66 + i] == record->custom_group_id[i]); }
+}
+
 /* what was read of Purge Orders is what was written, byte for byte */
 static void equal_purge_orders(const PurgeOrders *read, const PurgeOrders *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->mass_cancel_id[i] == written->mass_cancel_id[i]); }
@@ -747,6 +857,7 @@ static void check_purge_orders(void) {
 
   any_purge_orders(&sent);
   assert(encode_purge_orders(&sent, wire, 0) == 68);
+  lies_purge_orders(&sent, wire, 0);
   assert(decode_purge_orders(&got, wire, 0) == 68);
   equal_purge_orders(&got, &sent);
 
@@ -754,75 +865,6 @@ static void check_purge_orders(void) {
   assert(decode_purge_orders(&got, wire, 0) == 68);
   assert(encode_purge_orders(&got, again, 0) == 68);
   for (size_t i = 0; i < 68; i++) { assert(again[i] == wire[i]); }
-}
-
-/* ---- Reset Risk: 36 bytes ---------------------------------------------------- */
-
-/* Reset or release Firm/EFID, Product, or Custom Group Id level lockout conditions resulting from risk profile trips or self-imposed lockouts issued viaMass Cancel Order or Purge Orders messages */
-typedef struct {
-  uint8_t risk_status_id[16];  /* bytes 0 to 15 */
-  uint8_t risk_reset[8];       /* bytes 16 to 23 */
-  uint8_t clearing_firm[4];    /* bytes 24 to 27 */
-  uint8_t product_name[6];     /* bytes 28 to 33 */
-  uint8_t custom_group_id[2];  /* bytes 34 to 35 */
-} ResetRisk;
-
-/* any Reset Risk at all: every byte one the checker chooses */
-static void any_reset_risk(ResetRisk *record) {
-  for (size_t i = 0; i < 16; i++) { record->risk_status_id[i] = arbitrary(); }
-  for (size_t i = 0; i < 8; i++) { record->risk_reset[i] = arbitrary(); }
-  for (size_t i = 0; i < 4; i++) { record->clearing_firm[i] = arbitrary(); }
-  for (size_t i = 0; i < 6; i++) { record->product_name[i] = arbitrary(); }
-  for (size_t i = 0; i < 2; i++) { record->custom_group_id[i] = arbitrary(); }
-}
-
-/* Reset Risk to the wire: 36 bytes from at, returning where the next byte goes */
-static size_t encode_reset_risk(const ResetRisk *record, uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 16; i++) { wire[at++] = record->risk_status_id[i]; }
-  for (size_t i = 0; i < 8; i++) { wire[at++] = record->risk_reset[i]; }
-  for (size_t i = 0; i < 4; i++) { wire[at++] = record->clearing_firm[i]; }
-  for (size_t i = 0; i < 6; i++) { wire[at++] = record->product_name[i]; }
-  for (size_t i = 0; i < 2; i++) { wire[at++] = record->custom_group_id[i]; }
-
-  return at;
-}
-
-/* Reset Risk off the wire: 36 bytes from at, returning where the next byte lies */
-static size_t decode_reset_risk(ResetRisk *record, const uint8_t *wire, size_t at) {
-  for (size_t i = 0; i < 16; i++) { record->risk_status_id[i] = wire[at++]; }
-  for (size_t i = 0; i < 8; i++) { record->risk_reset[i] = wire[at++]; }
-  for (size_t i = 0; i < 4; i++) { record->clearing_firm[i] = wire[at++]; }
-  for (size_t i = 0; i < 6; i++) { record->product_name[i] = wire[at++]; }
-  for (size_t i = 0; i < 2; i++) { record->custom_group_id[i] = wire[at++]; }
-
-  return at;
-}
-
-/* what was read of Reset Risk is what was written, byte for byte */
-static void equal_reset_risk(const ResetRisk *read, const ResetRisk *written) {
-  for (size_t i = 0; i < 16; i++) { assert(read->risk_status_id[i] == written->risk_status_id[i]); }
-  for (size_t i = 0; i < 8; i++) { assert(read->risk_reset[i] == written->risk_reset[i]); }
-  for (size_t i = 0; i < 4; i++) { assert(read->clearing_firm[i] == written->clearing_firm[i]); }
-  for (size_t i = 0; i < 6; i++) { assert(read->product_name[i] == written->product_name[i]); }
-  for (size_t i = 0; i < 2; i++) { assert(read->custom_group_id[i] == written->custom_group_id[i]); }
-}
-
-/* Reset Risk: written and read back, then read and written back */
-static void check_reset_risk(void) {
-  ResetRisk sent;
-  ResetRisk got;
-  uint8_t wire[36];
-  uint8_t again[36];
-
-  any_reset_risk(&sent);
-  assert(encode_reset_risk(&sent, wire, 0) == 36);
-  assert(decode_reset_risk(&got, wire, 0) == 36);
-  equal_reset_risk(&got, &sent);
-
-  for (size_t i = 0; i < 36; i++) { wire[i] = arbitrary(); }
-  assert(decode_reset_risk(&got, wire, 0) == 36);
-  assert(encode_reset_risk(&got, again, 0) == 36);
-  for (size_t i = 0; i < 36; i++) { assert(again[i] == wire[i]); }
 }
 
 /* ---- What esbmc checks ------------------------------------------------------- */
@@ -837,7 +879,6 @@ static void checks(void) {
   check_mass_cancel_inst();
   check_mass_cancel_order();
   check_purge_orders();
-  check_reset_risk();
 }
 
 int main(void) {

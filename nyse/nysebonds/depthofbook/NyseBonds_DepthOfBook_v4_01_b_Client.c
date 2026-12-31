@@ -2,11 +2,12 @@
 /*
  * New York Stock Exchange DepthOfBook
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -86,6 +87,11 @@ static size_t decode_client_message_header(ClientMessageHeader *record, const ui
   return at;
 }
 
+/* every field of Client Message Header lies on the wire at its own offset */
+static void lies_client_message_header(const ClientMessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->client_message_type);
+}
+
 /* what was read of Client Message Header is what was written, byte for byte */
 static void equal_client_message_header(const ClientMessageHeader *read, const ClientMessageHeader *written) {
   assert(read->client_message_type == written->client_message_type);
@@ -100,6 +106,7 @@ static void check_client_message_header(void) {
 
   any_client_message_header(&sent);
   assert(encode_client_message_header(&sent, wire, 0) == 1);
+  lies_client_message_header(&sent, wire, 0);
   assert(decode_client_message_header(&got, wire, 0) == 1);
   equal_client_message_header(&got, &sent);
 
@@ -167,6 +174,19 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->username[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 8 + i] == record->password[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 18 + i] == record->login_sequence_number[i]); }
+  assert(wire[at + 28] == record->listed_subscription);
+  assert(wire[at + 29] == record->etf_subscription);
+  assert(wire[at + 30] == record->otc_subscription);
+  assert(wire[at + 31] == record->global_otc_subscription);
+  assert(wire[at + 32] == record->bond_subscription);
+  assert(wire[at + 33] == record->etx);
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->username[i] == written->username[i]); }
@@ -189,6 +209,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 34);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 34);
   equal_login_message(&got, &sent);
 
@@ -224,6 +245,11 @@ static size_t decode_logoff_message(LogoffMessage *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Logoff Message lies on the wire at its own offset */
+static void lies_logoff_message(const LogoffMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->etx);
+}
+
 /* what was read of Logoff Message is what was written, byte for byte */
 static void equal_logoff_message(const LogoffMessage *read, const LogoffMessage *written) {
   assert(read->etx == written->etx);
@@ -238,6 +264,7 @@ static void check_logoff_message(void) {
 
   any_logoff_message(&sent);
   assert(encode_logoff_message(&sent, wire, 0) == 1);
+  lies_logoff_message(&sent, wire, 0);
   assert(decode_logoff_message(&got, wire, 0) == 1);
   equal_logoff_message(&got, &sent);
 
@@ -273,6 +300,11 @@ static size_t decode_heartbeat_response_message(HeartbeatResponseMessage *record
   return at;
 }
 
+/* every field of Heartbeat Response Message lies on the wire at its own offset */
+static void lies_heartbeat_response_message(const HeartbeatResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->etx);
+}
+
 /* what was read of Heartbeat Response Message is what was written, byte for byte */
 static void equal_heartbeat_response_message(const HeartbeatResponseMessage *read, const HeartbeatResponseMessage *written) {
   assert(read->etx == written->etx);
@@ -287,6 +319,7 @@ static void check_heartbeat_response_message(void) {
 
   any_heartbeat_response_message(&sent);
   assert(encode_heartbeat_response_message(&sent, wire, 0) == 1);
+  lies_heartbeat_response_message(&sent, wire, 0);
   assert(decode_heartbeat_response_message(&got, wire, 0) == 1);
   equal_heartbeat_response_message(&got, &sent);
 
@@ -326,6 +359,12 @@ static size_t decode_test_request_message(TestRequestMessage *record, const uint
   return at;
 }
 
+/* every field of Test Request Message lies on the wire at its own offset */
+static void lies_test_request_message(const TestRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->test_request_text[i]); }
+  assert(wire[at + 20] == record->etx);
+}
+
 /* what was read of Test Request Message is what was written, byte for byte */
 static void equal_test_request_message(const TestRequestMessage *read, const TestRequestMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->test_request_text[i] == written->test_request_text[i]); }
@@ -341,6 +380,7 @@ static void check_test_request_message(void) {
 
   any_test_request_message(&sent);
   assert(encode_test_request_message(&sent, wire, 0) == 21);
+  lies_test_request_message(&sent, wire, 0);
   assert(decode_test_request_message(&got, wire, 0) == 21);
   equal_test_request_message(&got, &sent);
 

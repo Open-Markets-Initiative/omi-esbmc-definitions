@@ -2,11 +2,12 @@
 /*
  * Imperative Execution Intelligent Cross Udp Rerequest
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -95,6 +96,14 @@ static size_t decode_rerequest_packet(RerequestPacket *record, const uint8_t *wi
   return at;
 }
 
+/* every field of Rerequest Packet lies on the wire at its own offset */
+static void lies_rerequest_packet(const RerequestPacket *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 0 + i] == record->market_day_identifier[i]); }
+  assert(wire[at + 9] == record->feed_identifier);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 10 + i] == record->sequence[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->count[i]); }
+}
+
 /* what was read of Rerequest Packet is what was written, byte for byte */
 static void equal_rerequest_packet(const RerequestPacket *read, const RerequestPacket *written) {
   for (size_t i = 0; i < 9; i++) { assert(read->market_day_identifier[i] == written->market_day_identifier[i]); }
@@ -112,6 +121,7 @@ static void check_rerequest_packet(void) {
 
   any_rerequest_packet(&sent);
   assert(encode_rerequest_packet(&sent, wire, 0) == 20);
+  lies_rerequest_packet(&sent, wire, 0);
   assert(decode_rerequest_packet(&got, wire, 0) == 20);
   equal_rerequest_packet(&got, &sent);
 

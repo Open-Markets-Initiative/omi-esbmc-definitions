@@ -2,11 +2,12 @@
 /*
  * Box Options Market Sola Multicast
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 0 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 9 + i] == record->message_type[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 9; i++) { assert(read->sequence_number[i] == written->sequence_number[i]); }
@@ -107,6 +114,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 11);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 11);
   equal_message_header(&got, &sent);
 
@@ -146,6 +154,12 @@ static size_t decode_end_of_transmission_message(EndOfTransmissionMessage *recor
   return at;
 }
 
+/* every field of End Of Transmission Message lies on the wire at its own offset */
+static void lies_end_of_transmission_message(const EndOfTransmissionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->time[i]); }
+}
+
 /* what was read of End Of Transmission Message is what was written, byte for byte */
 static void equal_end_of_transmission_message(const EndOfTransmissionMessage *read, const EndOfTransmissionMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -161,6 +175,7 @@ static void check_end_of_transmission_message(void) {
 
   any_end_of_transmission_message(&sent);
   assert(encode_end_of_transmission_message(&sent, wire, 0) == 7);
+  lies_end_of_transmission_message(&sent, wire, 0);
   assert(decode_end_of_transmission_message(&got, wire, 0) == 7);
   equal_end_of_transmission_message(&got, &sent);
 
@@ -196,6 +211,11 @@ static size_t decode_circuit_assurance_message(CircuitAssuranceMessage *record, 
   return at;
 }
 
+/* every field of Circuit Assurance Message lies on the wire at its own offset */
+static void lies_circuit_assurance_message(const CircuitAssuranceMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->time[i]); }
+}
+
 /* what was read of Circuit Assurance Message is what was written, byte for byte */
 static void equal_circuit_assurance_message(const CircuitAssuranceMessage *read, const CircuitAssuranceMessage *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->time[i] == written->time[i]); }
@@ -210,6 +230,7 @@ static void check_circuit_assurance_message(void) {
 
   any_circuit_assurance_message(&sent);
   assert(encode_circuit_assurance_message(&sent, wire, 0) == 6);
+  lies_circuit_assurance_message(&sent, wire, 0);
   assert(decode_circuit_assurance_message(&got, wire, 0) == 6);
   equal_circuit_assurance_message(&got, &sent);
 
@@ -245,6 +266,11 @@ static size_t decode_system_timestamp_message(SystemTimestampMessage *record, co
   return at;
 }
 
+/* every field of System Timestamp Message lies on the wire at its own offset */
+static void lies_system_timestamp_message(const SystemTimestampMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 9; i++) { assert(wire[at + 0 + i] == record->trading_engine_timestamp[i]); }
+}
+
 /* what was read of System Timestamp Message is what was written, byte for byte */
 static void equal_system_timestamp_message(const SystemTimestampMessage *read, const SystemTimestampMessage *written) {
   for (size_t i = 0; i < 9; i++) { assert(read->trading_engine_timestamp[i] == written->trading_engine_timestamp[i]); }
@@ -259,6 +285,7 @@ static void check_system_timestamp_message(void) {
 
   any_system_timestamp_message(&sent);
   assert(encode_system_timestamp_message(&sent, wire, 0) == 9);
+  lies_system_timestamp_message(&sent, wire, 0);
   assert(decode_system_timestamp_message(&got, wire, 0) == 9);
   equal_system_timestamp_message(&got, &sent);
 
@@ -317,6 +344,17 @@ static size_t decode_instrument_description(InstrumentDescription *record, const
   return at;
 }
 
+/* every field of Instrument Description lies on the wire at its own offset */
+static void lies_instrument_description(const InstrumentDescription *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 0 + i] == record->root_symbol[i]); }
+  assert(wire[at + 6] == record->expiry_month_code);
+  assert(wire[at + 7] == record->filler_1);
+  for (size_t i = 0; i < 7; i++) { assert(wire[at + 8 + i] == record->strike_price[i]); }
+  assert(wire[at + 15] == record->strike_price_fraction_indicator);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 16 + i] == record->expiry_year[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 18 + i] == record->expiry_day[i]); }
+}
+
 /* what was read of Instrument Description is what was written, byte for byte */
 static void equal_instrument_description(const InstrumentDescription *read, const InstrumentDescription *written) {
   for (size_t i = 0; i < 6; i++) { assert(read->root_symbol[i] == written->root_symbol[i]); }
@@ -337,6 +375,7 @@ static void check_instrument_description(void) {
 
   any_instrument_description(&sent);
   assert(encode_instrument_description(&sent, wire, 0) == 20);
+  lies_instrument_description(&sent, wire, 0);
   assert(decode_instrument_description(&got, wire, 0) == 20);
   equal_instrument_description(&got, &sent);
 
@@ -384,6 +423,14 @@ static size_t decode_group_opening_time_message(GroupOpeningTimeMessage *record,
   return at;
 }
 
+/* every field of Group Opening Time Message lies on the wire at its own offset */
+static void lies_group_opening_time_message(const GroupOpeningTimeMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->root_symbol[i]); }
+  assert(wire[at + 7] == record->group_status);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 8 + i] == record->scheduled_time[i]); }
+}
+
 /* what was read of Group Opening Time Message is what was written, byte for byte */
 static void equal_group_opening_time_message(const GroupOpeningTimeMessage *read, const GroupOpeningTimeMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -401,6 +448,7 @@ static void check_group_opening_time_message(void) {
 
   any_group_opening_time_message(&sent);
   assert(encode_group_opening_time_message(&sent, wire, 0) == 14);
+  lies_group_opening_time_message(&sent, wire, 0);
   assert(decode_group_opening_time_message(&got, wire, 0) == 14);
   equal_group_opening_time_message(&got, &sent);
 
@@ -444,6 +492,13 @@ static size_t decode_group_status_message(GroupStatusMessage *record, const uint
   return at;
 }
 
+/* every field of Group Status Message lies on the wire at its own offset */
+static void lies_group_status_message(const GroupStatusMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->root_symbol[i]); }
+  assert(wire[at + 7] == record->group_status);
+}
+
 /* what was read of Group Status Message is what was written, byte for byte */
 static void equal_group_status_message(const GroupStatusMessage *read, const GroupStatusMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -460,6 +515,7 @@ static void check_group_status_message(void) {
 
   any_group_status_message(&sent);
   assert(encode_group_status_message(&sent, wire, 0) == 8);
+  lies_group_status_message(&sent, wire, 0);
   assert(decode_group_status_message(&got, wire, 0) == 8);
   equal_group_status_message(&got, &sent);
 
@@ -503,6 +559,13 @@ static size_t decode_strategies_group_status_message(StrategiesGroupStatusMessag
   return at;
 }
 
+/* every field of Strategies Group Status Message lies on the wire at its own offset */
+static void lies_strategies_group_status_message(const StrategiesGroupStatusMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->group_of_the_complex_order_instrument[i]); }
+  assert(wire[at + 3] == record->group_status);
+}
+
 /* what was read of Strategies Group Status Message is what was written, byte for byte */
 static void equal_strategies_group_status_message(const StrategiesGroupStatusMessage *read, const StrategiesGroupStatusMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -519,6 +582,7 @@ static void check_strategies_group_status_message(void) {
 
   any_strategies_group_status_message(&sent);
   assert(encode_strategies_group_status_message(&sent, wire, 0) == 4);
+  lies_strategies_group_status_message(&sent, wire, 0);
   assert(decode_strategies_group_status_message(&got, wire, 0) == 4);
   equal_strategies_group_status_message(&got, &sent);
 
@@ -557,6 +621,12 @@ static size_t decode_market_flow_indicator(MarketFlowIndicator *record, const ui
   return at;
 }
 
+/* every field of Market Flow Indicator lies on the wire at its own offset */
+static void lies_market_flow_indicator(const MarketFlowIndicator *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->type_of_instrument);
+  assert(wire[at + 1] == record->type_of_underlying);
+}
+
 /* what was read of Market Flow Indicator is what was written, byte for byte */
 static void equal_market_flow_indicator(const MarketFlowIndicator *read, const MarketFlowIndicator *written) {
   assert(read->type_of_instrument == written->type_of_instrument);
@@ -572,6 +642,7 @@ static void check_market_flow_indicator(void) {
 
   any_market_flow_indicator(&sent);
   assert(encode_market_flow_indicator(&sent, wire, 0) == 2);
+  lies_market_flow_indicator(&sent, wire, 0);
   assert(decode_market_flow_indicator(&got, wire, 0) == 2);
   equal_market_flow_indicator(&got, &sent);
 
@@ -610,6 +681,12 @@ static size_t decode_option_marker(OptionMarker *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Option Marker lies on the wire at its own offset */
+static void lies_option_marker(const OptionMarker *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->type_of_market);
+  assert(wire[at + 1] == record->type_of_options);
+}
+
 /* what was read of Option Marker is what was written, byte for byte */
 static void equal_option_marker(const OptionMarker *read, const OptionMarker *written) {
   assert(read->type_of_market == written->type_of_market);
@@ -625,6 +702,7 @@ static void check_option_marker(void) {
 
   any_option_marker(&sent);
   assert(encode_option_marker(&sent, wire, 0) == 2);
+  lies_option_marker(&sent, wire, 0);
   assert(decode_option_marker(&got, wire, 0) == 2);
   equal_option_marker(&got, &sent);
 
@@ -728,6 +806,28 @@ static size_t decode_option_instrument_keys_message(OptionInstrumentKeysMessage 
   return at;
 }
 
+/* every field of Option Instrument Keys Message lies on the wire at its own offset */
+static void lies_option_instrument_keys_message(const OptionInstrumentKeysMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  lies_instrument_description(&record->instrument_description, wire, at + 1);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 21 + i] == record->strike_price_currency[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 24 + i] == record->maximum_number_of_contracts_per_order[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 30 + i] == record->minimum_number_of_contracts_per_order[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 36 + i] == record->maximum_threshold_price[i]); }
+  assert(wire[at + 42] == record->maximum_threshold_price_fraction_indicator);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 43 + i] == record->minimum_threshold_price[i]); }
+  assert(wire[at + 49] == record->minimum_threshold_price_fraction_indicator);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 50 + i] == record->tick_increment[i]); }
+  assert(wire[at + 56] == record->tick_increment_fraction_indicator);
+  assert(wire[at + 57] == record->option_type);
+  lies_market_flow_indicator(&record->market_flow_indicator, wire, at + 58);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 60 + i] == record->group_instrument[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 62 + i] == record->instrument[i]); }
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 66 + i] == record->instrument_external_code[i]); }
+  lies_option_marker(&record->option_marker, wire, at + 96);
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 98 + i] == record->underlying_symbol_root[i]); }
+}
+
 /* what was read of Option Instrument Keys Message is what was written, byte for byte */
 static void equal_option_instrument_keys_message(const OptionInstrumentKeysMessage *read, const OptionInstrumentKeysMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -759,6 +859,7 @@ static void check_option_instrument_keys_message(void) {
 
   any_option_instrument_keys_message(&sent);
   assert(encode_option_instrument_keys_message(&sent, wire, 0) == 108);
+  lies_option_instrument_keys_message(&sent, wire, 0);
   assert(decode_option_instrument_keys_message(&got, wire, 0) == 108);
   equal_option_instrument_keys_message(&got, &sent);
 
@@ -794,6 +895,11 @@ static size_t decode_beginning_of_options_summary_message(BeginningOfOptionsSumm
   return at;
 }
 
+/* every field of Beginning Of Options Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_options_summary_message(const BeginningOfOptionsSummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Options Summary Message is what was written, byte for byte */
 static void equal_beginning_of_options_summary_message(const BeginningOfOptionsSummaryMessage *read, const BeginningOfOptionsSummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -808,6 +914,7 @@ static void check_beginning_of_options_summary_message(void) {
 
   any_beginning_of_options_summary_message(&sent);
   assert(encode_beginning_of_options_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_options_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_options_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_options_summary_message(&got, &sent);
 
@@ -843,6 +950,11 @@ static size_t decode_beginning_of_complex_order_summary_message(BeginningOfCompl
   return at;
 }
 
+/* every field of Beginning Of Complex Order Summary Message lies on the wire at its own offset */
+static void lies_beginning_of_complex_order_summary_message(const BeginningOfComplexOrderSummaryMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+}
+
 /* what was read of Beginning Of Complex Order Summary Message is what was written, byte for byte */
 static void equal_beginning_of_complex_order_summary_message(const BeginningOfComplexOrderSummaryMessage *read, const BeginningOfComplexOrderSummaryMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -857,6 +969,7 @@ static void check_beginning_of_complex_order_summary_message(void) {
 
   any_beginning_of_complex_order_summary_message(&sent);
   assert(encode_beginning_of_complex_order_summary_message(&sent, wire, 0) == 1);
+  lies_beginning_of_complex_order_summary_message(&sent, wire, 0);
   assert(decode_beginning_of_complex_order_summary_message(&got, wire, 0) == 1);
   equal_beginning_of_complex_order_summary_message(&got, &sent);
 
@@ -896,6 +1009,12 @@ static size_t decode_end_of_sales_message(EndOfSalesMessage *record, const uint8
   return at;
 }
 
+/* every field of End Of Sales Message lies on the wire at its own offset */
+static void lies_end_of_sales_message(const EndOfSalesMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->reserved);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 1 + i] == record->time[i]); }
+}
+
 /* what was read of End Of Sales Message is what was written, byte for byte */
 static void equal_end_of_sales_message(const EndOfSalesMessage *read, const EndOfSalesMessage *written) {
   assert(read->reserved == written->reserved);
@@ -911,6 +1030,7 @@ static void check_end_of_sales_message(void) {
 
   any_end_of_sales_message(&sent);
   assert(encode_end_of_sales_message(&sent, wire, 0) == 7);
+  lies_end_of_sales_message(&sent, wire, 0);
   assert(decode_end_of_sales_message(&got, wire, 0) == 7);
   equal_end_of_sales_message(&got, &sent);
 
@@ -994,6 +1114,23 @@ static size_t decode_start_of_auction_on_option_message(StartOfAuctionOnOptionMe
   return at;
 }
 
+/* every field of Start Of Auction On Option Message lies on the wire at its own offset */
+static void lies_start_of_auction_on_option_message(const StartOfAuctionOnOptionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  lies_instrument_description(&record->instrument_description, wire, at + 1);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 21 + i] == record->improvement_phase_sequential_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 27 + i] == record->initial_order_price[i]); }
+  assert(wire[at + 33] == record->initial_order_price_fraction_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 34 + i] == record->initial_order_quantity[i]); }
+  assert(wire[at + 42] == record->initial_order_side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 43 + i] == record->improvement_phase_expiry_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 51 + i] == record->improvement_process_expiry_duration[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 55 + i] == record->minimum_quantity_for_improvement_order[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 63 + i] == record->percentage_assured_to_initial_order[i]); }
+  assert(wire[at + 71] == record->auction_type);
+  assert(wire[at + 72] == record->filler_1);
+}
+
 /* what was read of Start Of Auction On Option Message is what was written, byte for byte */
 static void equal_start_of_auction_on_option_message(const StartOfAuctionOnOptionMessage *read, const StartOfAuctionOnOptionMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1020,6 +1157,7 @@ static void check_start_of_auction_on_option_message(void) {
 
   any_start_of_auction_on_option_message(&sent);
   assert(encode_start_of_auction_on_option_message(&sent, wire, 0) == 73);
+  lies_start_of_auction_on_option_message(&sent, wire, 0);
   assert(decode_start_of_auction_on_option_message(&got, wire, 0) == 73);
   equal_start_of_auction_on_option_message(&got, &sent);
 
@@ -1103,6 +1241,23 @@ static size_t decode_start_of_auction_on_complex_order_message(StartOfAuctionOnC
   return at;
 }
 
+/* every field of Start Of Auction On Complex Order Message lies on the wire at its own offset */
+static void lies_start_of_auction_on_complex_order_message(const StartOfAuctionOnComplexOrderMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 1 + i] == record->complex_order_instrument_symbol[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 31 + i] == record->improvement_phase_sequential_number[i]); }
+  assert(wire[at + 37] == record->initial_order_price_sign);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 38 + i] == record->initial_order_price[i]); }
+  assert(wire[at + 44] == record->initial_order_price_fraction_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->initial_order_quantity[i]); }
+  assert(wire[at + 53] == record->initial_order_side);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 54 + i] == record->improvement_phase_expiry_time[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 62 + i] == record->improvement_process_expiry_duration[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 66 + i] == record->minimum_quantity_for_improvement_order[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->percentage_assured_to_initial_order[i]); }
+  assert(wire[at + 82] == record->auction_type);
+}
+
 /* what was read of Start Of Auction On Complex Order Message is what was written, byte for byte */
 static void equal_start_of_auction_on_complex_order_message(const StartOfAuctionOnComplexOrderMessage *read, const StartOfAuctionOnComplexOrderMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1129,6 +1284,7 @@ static void check_start_of_auction_on_complex_order_message(void) {
 
   any_start_of_auction_on_complex_order_message(&sent);
   assert(encode_start_of_auction_on_complex_order_message(&sent, wire, 0) == 83);
+  lies_start_of_auction_on_complex_order_message(&sent, wire, 0);
   assert(decode_start_of_auction_on_complex_order_message(&got, wire, 0) == 83);
   equal_start_of_auction_on_complex_order_message(&got, &sent);
 
@@ -1220,6 +1376,25 @@ static size_t decode_start_of_exposition_on_option_message(StartOfExpositionOnOp
   return at;
 }
 
+/* every field of Start Of Exposition On Option Message lies on the wire at its own offset */
+static void lies_start_of_exposition_on_option_message(const StartOfExpositionOnOptionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  lies_instrument_description(&record->instrument_description, wire, at + 1);
+  assert(wire[at + 21] == record->order_side);
+  assert(wire[at + 22] == record->type_of_order);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 23 + i] == record->limit_entered_for_an_order[i]); }
+  assert(wire[at + 29] == record->limit_fraction_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 30 + i] == record->order_quantity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 38 + i] == record->order_sequence_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 44 + i] == record->filler_6[i]); }
+  assert(wire[at + 50] == record->type_of_clearing_account);
+  assert(wire[at + 51] == record->filler_1);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 52 + i] == record->end_of_the_exposition[i]); }
+  assert(wire[at + 60] == record->auction_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 61 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 65 + i] == record->cmta[i]); }
+}
+
 /* what was read of Start Of Exposition On Option Message is what was written, byte for byte */
 static void equal_start_of_exposition_on_option_message(const StartOfExpositionOnOptionMessage *read, const StartOfExpositionOnOptionMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1248,6 +1423,7 @@ static void check_start_of_exposition_on_option_message(void) {
 
   any_start_of_exposition_on_option_message(&sent);
   assert(encode_start_of_exposition_on_option_message(&sent, wire, 0) == 69);
+  lies_start_of_exposition_on_option_message(&sent, wire, 0);
   assert(decode_start_of_exposition_on_option_message(&got, wire, 0) == 69);
   equal_start_of_exposition_on_option_message(&got, &sent);
 
@@ -1343,6 +1519,26 @@ static size_t decode_start_of_exposition_on_complex_order_message(StartOfExposit
   return at;
 }
 
+/* every field of Start Of Exposition On Complex Order Message lies on the wire at its own offset */
+static void lies_start_of_exposition_on_complex_order_message(const StartOfExpositionOnComplexOrderMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 1 + i] == record->complex_order_instrument_symbol[i]); }
+  assert(wire[at + 31] == record->order_side);
+  assert(wire[at + 32] == record->type_of_order);
+  assert(wire[at + 33] == record->limit_entered_for_an_order_sign);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 34 + i] == record->limit_entered_for_an_order[i]); }
+  assert(wire[at + 40] == record->limit_fraction_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 41 + i] == record->order_quantity[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 49 + i] == record->order_sequence_number[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 55 + i] == record->filler_6[i]); }
+  assert(wire[at + 61] == record->type_of_clearing_account);
+  assert(wire[at + 62] == record->filler_1);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 63 + i] == record->end_of_the_exposition[i]); }
+  assert(wire[at + 71] == record->auction_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 72 + i] == record->firm_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 76 + i] == record->cmta[i]); }
+}
+
 /* what was read of Start Of Exposition On Complex Order Message is what was written, byte for byte */
 static void equal_start_of_exposition_on_complex_order_message(const StartOfExpositionOnComplexOrderMessage *read, const StartOfExpositionOnComplexOrderMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1372,6 +1568,7 @@ static void check_start_of_exposition_on_complex_order_message(void) {
 
   any_start_of_exposition_on_complex_order_message(&sent);
   assert(encode_start_of_exposition_on_complex_order_message(&sent, wire, 0) == 80);
+  lies_start_of_exposition_on_complex_order_message(&sent, wire, 0);
   assert(decode_start_of_exposition_on_complex_order_message(&got, wire, 0) == 80);
   equal_start_of_exposition_on_complex_order_message(&got, &sent);
 
@@ -1431,6 +1628,17 @@ static size_t decode_end_of_auction_or_exposition_on_option_message(EndOfAuction
   return at;
 }
 
+/* every field of End Of Auction Or Exposition On Option Message lies on the wire at its own offset */
+static void lies_end_of_auction_or_exposition_on_option_message(const EndOfAuctionOrExpositionOnOptionMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  lies_instrument_description(&record->instrument_description, wire, at + 1);
+  assert(wire[at + 21] == record->deletion_type);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 22 + i] == record->order_sequence_number[i]); }
+  assert(wire[at + 28] == record->improvement_order_side);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 29 + i] == record->improvement_phase_sequential_number[i]); }
+  assert(wire[at + 35] == record->auction_type);
+}
+
 /* what was read of End Of Auction Or Exposition On Option Message is what was written, byte for byte */
 static void equal_end_of_auction_or_exposition_on_option_message(const EndOfAuctionOrExpositionOnOptionMessage *read, const EndOfAuctionOrExpositionOnOptionMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1451,6 +1659,7 @@ static void check_end_of_auction_or_exposition_on_option_message(void) {
 
   any_end_of_auction_or_exposition_on_option_message(&sent);
   assert(encode_end_of_auction_or_exposition_on_option_message(&sent, wire, 0) == 36);
+  lies_end_of_auction_or_exposition_on_option_message(&sent, wire, 0);
   assert(decode_end_of_auction_or_exposition_on_option_message(&got, wire, 0) == 36);
   equal_end_of_auction_or_exposition_on_option_message(&got, &sent);
 
@@ -1510,6 +1719,17 @@ static size_t decode_end_of_auction_or_exposition_on_complex_instruments_message
   return at;
 }
 
+/* every field of End Of Auction Or Exposition On Complex Instruments Message lies on the wire at its own offset */
+static void lies_end_of_auction_or_exposition_on_complex_instruments_message(const EndOfAuctionOrExpositionOnComplexInstrumentsMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->exchange_id);
+  for (size_t i = 0; i < 30; i++) { assert(wire[at + 1 + i] == record->complex_order_instrument_symbol[i]); }
+  assert(wire[at + 31] == record->deletion_type);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 32 + i] == record->order_sequence_number[i]); }
+  assert(wire[at + 38] == record->order_side);
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 39 + i] == record->improvement_phase_sequential_number[i]); }
+  assert(wire[at + 45] == record->auction_type);
+}
+
 /* what was read of End Of Auction Or Exposition On Complex Instruments Message is what was written, byte for byte */
 static void equal_end_of_auction_or_exposition_on_complex_instruments_message(const EndOfAuctionOrExpositionOnComplexInstrumentsMessage *read, const EndOfAuctionOrExpositionOnComplexInstrumentsMessage *written) {
   assert(read->exchange_id == written->exchange_id);
@@ -1530,6 +1750,7 @@ static void check_end_of_auction_or_exposition_on_complex_instruments_message(vo
 
   any_end_of_auction_or_exposition_on_complex_instruments_message(&sent);
   assert(encode_end_of_auction_or_exposition_on_complex_instruments_message(&sent, wire, 0) == 46);
+  lies_end_of_auction_or_exposition_on_complex_instruments_message(&sent, wire, 0);
   assert(decode_end_of_auction_or_exposition_on_complex_instruments_message(&got, wire, 0) == 46);
   equal_end_of_auction_or_exposition_on_complex_instruments_message(&got, &sent);
 

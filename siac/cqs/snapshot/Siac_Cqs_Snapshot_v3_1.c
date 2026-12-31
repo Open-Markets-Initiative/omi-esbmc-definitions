@@ -2,11 +2,12 @@
 /*
  * The Securities Industry Automation Corporation
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -92,6 +93,12 @@ static size_t decode_sip_block_timestamp(SipBlockTimestamp *record, const uint8_
   return at;
 }
 
+/* every field of Sip Block Timestamp lies on the wire at its own offset */
+static void lies_sip_block_timestamp(const SipBlockTimestamp *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->seconds[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->nanoseconds[i]); }
+}
+
 /* what was read of Sip Block Timestamp is what was written, byte for byte */
 static void equal_sip_block_timestamp(const SipBlockTimestamp *read, const SipBlockTimestamp *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->seconds[i] == written->seconds[i]); }
@@ -107,6 +114,7 @@ static void check_sip_block_timestamp(void) {
 
   any_sip_block_timestamp(&sent);
   assert(encode_sip_block_timestamp(&sent, wire, 0) == 8);
+  lies_sip_block_timestamp(&sent, wire, 0);
   assert(decode_sip_block_timestamp(&got, wire, 0) == 8);
   equal_sip_block_timestamp(&got, &sent);
 
@@ -142,6 +150,11 @@ static size_t decode_line_integrity_message(LineIntegrityMessage *record, const 
   return at;
 }
 
+/* every field of Line Integrity Message lies on the wire at its own offset */
+static void lies_line_integrity_message(const LineIntegrityMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+}
+
 /* what was read of Line Integrity Message is what was written, byte for byte */
 static void equal_line_integrity_message(const LineIntegrityMessage *read, const LineIntegrityMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -156,6 +169,7 @@ static void check_line_integrity_message(void) {
 
   any_line_integrity_message(&sent);
   assert(encode_line_integrity_message(&sent, wire, 0) == 1);
+  lies_line_integrity_message(&sent, wire, 0);
   assert(decode_line_integrity_message(&got, wire, 0) == 1);
   equal_line_integrity_message(&got, &sent);
 
@@ -263,6 +277,29 @@ static size_t decode_symbol_reference_data_message(SymbolReferenceDataMessage *r
   return at;
 }
 
+/* every field of Symbol Reference Data Message lies on the wire at its own offset */
+static void lies_symbol_reference_data_message(const SymbolReferenceDataMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 12 + i] == record->prior_security_symbol[i]); }
+  assert(wire[at + 23] == record->primary_listing_market_participant_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 24 + i] == record->primary_listing_market_previous_closing_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->consolidated_closing_price[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 40 + i] == record->round_lot_size[i]); }
+  assert(wire[at + 42] == record->minimum_price_increment_indicator);
+  assert(wire[at + 43] == record->luld_tier);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 44 + i] == record->luld_leverage_ratio[i]); }
+  assert(wire[at + 48] == record->test);
+  assert(wire[at + 49] == record->ipo);
+  assert(wire[at + 50] == record->financial_status_indicator);
+  assert(wire[at + 51] == record->short_sale_restriction_indicator);
+  assert(wire[at + 52] == record->halt_reason);
+  assert(wire[at + 53] == record->instrument_type);
+  assert(wire[at + 54] == record->reserved);
+  assert(wire[at + 55] == record->second_reserved);
+  for (size_t i = 0; i < 128; i++) { assert(wire[at + 56 + i] == record->reserved_128[i]); }
+}
+
 /* what was read of Symbol Reference Data Message is what was written, byte for byte */
 static void equal_symbol_reference_data_message(const SymbolReferenceDataMessage *read, const SymbolReferenceDataMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -295,6 +332,7 @@ static void check_symbol_reference_data_message(void) {
 
   any_symbol_reference_data_message(&sent);
   assert(encode_symbol_reference_data_message(&sent, wire, 0) == 184);
+  lies_symbol_reference_data_message(&sent, wire, 0);
   assert(decode_symbol_reference_data_message(&got, wire, 0) == 184);
   equal_symbol_reference_data_message(&got, &sent);
 
@@ -346,6 +384,15 @@ static size_t decode_market_wide_circuit_breaker_decline_level_status_snapshot_m
   return at;
 }
 
+/* every field of Market Wide Circuit Breaker Decline Level Status Snapshot Message lies on the wire at its own offset */
+static void lies_market_wide_circuit_breaker_decline_level_status_snapshot_message(const MarketWideCircuitBreakerDeclineLevelStatusSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 1 + i] == record->mwcb_level_1[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 9 + i] == record->mwcb_level_2[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 17 + i] == record->mwcb_level_3[i]); }
+  assert(wire[at + 25] == record->reserved);
+}
+
 /* what was read of Market Wide Circuit Breaker Decline Level Status Snapshot Message is what was written, byte for byte */
 static void equal_market_wide_circuit_breaker_decline_level_status_snapshot_message(const MarketWideCircuitBreakerDeclineLevelStatusSnapshotMessage *read, const MarketWideCircuitBreakerDeclineLevelStatusSnapshotMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -364,6 +411,7 @@ static void check_market_wide_circuit_breaker_decline_level_status_snapshot_mess
 
   any_market_wide_circuit_breaker_decline_level_status_snapshot_message(&sent);
   assert(encode_market_wide_circuit_breaker_decline_level_status_snapshot_message(&sent, wire, 0) == 26);
+  lies_market_wide_circuit_breaker_decline_level_status_snapshot_message(&sent, wire, 0);
   assert(decode_market_wide_circuit_breaker_decline_level_status_snapshot_message(&got, wire, 0) == 26);
   equal_market_wide_circuit_breaker_decline_level_status_snapshot_message(&got, &sent);
 
@@ -495,6 +543,35 @@ static size_t decode_consolidated_snapshot_message_c(ConsolidatedSnapshotMessage
   return at;
 }
 
+/* every field of Consolidated Snapshot Message C lies on the wire at its own offset */
+static void lies_consolidated_snapshot_message_c(const ConsolidatedSnapshotMessageC *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  assert(wire[at + 12] == record->instrument_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->lower_limit_price_band[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 21 + i] == record->upper_limit_price_band[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->auction_collar_reference_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->auction_collar_upper_threshold_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->auction_collar_lower_threshold_price[i]); }
+  assert(wire[at + 53] == record->number_of_extensions);
+  assert(wire[at + 54] == record->national_best_bid_participant_id);
+  assert(wire[at + 55] == record->national_best_bid_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->national_best_bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 64 + i] == record->national_best_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 68 + i] == record->finra_best_bid_market_maker_id[i]); }
+  assert(wire[at + 72] == record->national_best_offer_participant_id);
+  assert(wire[at + 73] == record->national_best_offer_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->national_best_offer_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 82 + i] == record->national_best_offer_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 86 + i] == record->finra_best_offer_market_maker_id[i]); }
+  assert(wire[at + 90] == record->national_bbo_luld_indicator);
+  assert(wire[at + 91] == record->primary_listing_market_participant_id);
+  assert(wire[at + 92] == record->financial_status_indicator);
+  assert(wire[at + 93] == record->short_sale_restriction_indicator);
+  assert(wire[at + 94] == record->halt_reason);
+  for (size_t i = 0; i < 3; i++) { assert(wire[at + 95 + i] == record->reserved_3[i]); }
+}
+
 /* what was read of Consolidated Snapshot Message C is what was written, byte for byte */
 static void equal_consolidated_snapshot_message_c(const ConsolidatedSnapshotMessageC *read, const ConsolidatedSnapshotMessageC *written) {
   assert(read->participant_id == written->participant_id);
@@ -533,6 +610,7 @@ static void check_consolidated_snapshot_message_c(void) {
 
   any_consolidated_snapshot_message_c(&sent);
   assert(encode_consolidated_snapshot_message_c(&sent, wire, 0) == 98);
+  lies_consolidated_snapshot_message_c(&sent, wire, 0);
   assert(decode_consolidated_snapshot_message_c(&got, wire, 0) == 98);
   equal_consolidated_snapshot_message_c(&got, &sent);
 
@@ -692,6 +770,42 @@ static size_t decode_consolidated_snapshot_message_a(ConsolidatedSnapshotMessage
   return at;
 }
 
+/* every field of Consolidated Snapshot Message A lies on the wire at its own offset */
+static void lies_consolidated_snapshot_message_a(const ConsolidatedSnapshotMessageA *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  assert(wire[at + 12] == record->instrument_type);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->lower_limit_price_band[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 21 + i] == record->upper_limit_price_band[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 29 + i] == record->auction_collar_reference_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 37 + i] == record->auction_collar_upper_threshold_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 45 + i] == record->auction_collar_lower_threshold_price[i]); }
+  assert(wire[at + 53] == record->number_of_extensions);
+  assert(wire[at + 54] == record->national_best_bid_participant_id);
+  assert(wire[at + 55] == record->national_best_bid_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 56 + i] == record->national_best_bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 64 + i] == record->national_best_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 68 + i] == record->finra_best_bid_market_maker_id[i]); }
+  assert(wire[at + 72] == record->national_best_offer_participant_id);
+  assert(wire[at + 73] == record->national_best_offer_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 74 + i] == record->national_best_offer_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 82 + i] == record->national_best_offer_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 86 + i] == record->finra_best_offer_market_maker_id[i]); }
+  assert(wire[at + 90] == record->national_bbo_luld_indicator);
+  assert(wire[at + 91] == record->primary_listing_market_participant_id);
+  assert(wire[at + 92] == record->financial_status_indicator);
+  assert(wire[at + 93] == record->short_sale_restriction_indicator);
+  assert(wire[at + 94] == record->halt_reason);
+  assert(wire[at + 95] == record->odd_lot_best_bid_participant_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 96 + i] == record->odd_lot_best_bid_quote_price[i]); }
+  assert(wire[at + 104] == record->odd_lot_best_bid_quote_size);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 105 + i] == record->odd_lot_finra_best_bid_market_maker_id[i]); }
+  assert(wire[at + 109] == record->odd_lot_best_offer_participant_id);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 110 + i] == record->odd_lot_best_offer_quote_price[i]); }
+  assert(wire[at + 118] == record->odd_lot_best_offer_quote_size);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 119 + i] == record->odd_lot_finra_best_offer_market_maker_id[i]); }
+}
+
 /* what was read of Consolidated Snapshot Message A is what was written, byte for byte */
 static void equal_consolidated_snapshot_message_a(const ConsolidatedSnapshotMessageA *read, const ConsolidatedSnapshotMessageA *written) {
   assert(read->participant_id == written->participant_id);
@@ -737,6 +851,7 @@ static void check_consolidated_snapshot_message_a(void) {
 
   any_consolidated_snapshot_message_a(&sent);
   assert(encode_consolidated_snapshot_message_a(&sent, wire, 0) == 123);
+  lies_consolidated_snapshot_message_a(&sent, wire, 0);
   assert(decode_consolidated_snapshot_message_a(&got, wire, 0) == 123);
   equal_consolidated_snapshot_message_a(&got, &sent);
 
@@ -824,6 +939,24 @@ static size_t decode_participant_snapshot_message(ParticipantSnapshotMessage *re
   return at;
 }
 
+/* every field of Participant Snapshot Message lies on the wire at its own offset */
+static void lies_participant_snapshot_message(const ParticipantSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  assert(wire[at + 12] == record->quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->round_lot_bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->round_lot_bid_size[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 25 + i] == record->round_lot_offer_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 33 + i] == record->round_lot_offer_size[i]); }
+  assert(wire[at + 37] == record->retail_interest_indicator);
+  assert(wire[at + 38] == record->settlement_condition);
+  assert(wire[at + 39] == record->market_condition);
+  assert(wire[at + 40] == record->limit_up_limit_down_luld_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 41 + i] == record->high_indication_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 49 + i] == record->low_indication_price[i]); }
+  assert(wire[at + 57] == record->halt_reason);
+}
+
 /* what was read of Participant Snapshot Message is what was written, byte for byte */
 static void equal_participant_snapshot_message(const ParticipantSnapshotMessage *read, const ParticipantSnapshotMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -851,6 +984,7 @@ static void check_participant_snapshot_message(void) {
 
   any_participant_snapshot_message(&sent);
   assert(encode_participant_snapshot_message(&sent, wire, 0) == 58);
+  lies_participant_snapshot_message(&sent, wire, 0);
   assert(decode_participant_snapshot_message(&got, wire, 0) == 58);
   equal_participant_snapshot_message(&got, &sent);
 
@@ -938,6 +1072,24 @@ static size_t decode_finra_snapshot_message(FinraSnapshotMessage *record, const 
   return at;
 }
 
+/* every field of Finra Snapshot Message lies on the wire at its own offset */
+static void lies_finra_snapshot_message(const FinraSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  assert(wire[at + 12] == record->finra_best_bid_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 13 + i] == record->finra_best_bid_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 21 + i] == record->finra_best_bid_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 25 + i] == record->finra_best_bid_market_maker_id[i]); }
+  assert(wire[at + 29] == record->finra_best_offer_quote_condition);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 30 + i] == record->finra_best_offer_price[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 38 + i] == record->finra_best_offer_size[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 42 + i] == record->finra_best_offer_market_maker_id[i]); }
+  assert(wire[at + 46] == record->finra_bbo_luld_indicator);
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 47 + i] == record->high_indication_price[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 55 + i] == record->low_indication_price[i]); }
+  assert(wire[at + 63] == record->halt_reason);
+}
+
 /* what was read of Finra Snapshot Message is what was written, byte for byte */
 static void equal_finra_snapshot_message(const FinraSnapshotMessage *read, const FinraSnapshotMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -965,6 +1117,7 @@ static void check_finra_snapshot_message(void) {
 
   any_finra_snapshot_message(&sent);
   assert(encode_finra_snapshot_message(&sent, wire, 0) == 64);
+  lies_finra_snapshot_message(&sent, wire, 0);
   assert(decode_finra_snapshot_message(&got, wire, 0) == 64);
   equal_finra_snapshot_message(&got, &sent);
 
@@ -1012,6 +1165,14 @@ static size_t decode_odd_lot_quote_snapshot_message(OddLotQuoteSnapshotMessage *
   return at;
 }
 
+/* every field of Odd Lot Quote Snapshot Message lies on the wire at its own offset */
+static void lies_odd_lot_quote_snapshot_message(const OddLotQuoteSnapshotMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->participant_id);
+  for (size_t i = 0; i < 11; i++) { assert(wire[at + 1 + i] == record->security_symbol[i]); }
+  assert(wire[at + 12] == record->count_of_odd_lot_bid_appendages);
+  assert(wire[at + 13] == record->count_of_odd_lot_offer_appendages);
+}
+
 /* what was read of Odd Lot Quote Snapshot Message is what was written, byte for byte */
 static void equal_odd_lot_quote_snapshot_message(const OddLotQuoteSnapshotMessage *read, const OddLotQuoteSnapshotMessage *written) {
   assert(read->participant_id == written->participant_id);
@@ -1029,6 +1190,7 @@ static void check_odd_lot_quote_snapshot_message(void) {
 
   any_odd_lot_quote_snapshot_message(&sent);
   assert(encode_odd_lot_quote_snapshot_message(&sent, wire, 0) == 14);
+  lies_odd_lot_quote_snapshot_message(&sent, wire, 0);
   assert(decode_odd_lot_quote_snapshot_message(&got, wire, 0) == 14);
   equal_odd_lot_quote_snapshot_message(&got, &sent);
 

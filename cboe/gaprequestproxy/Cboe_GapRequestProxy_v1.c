@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -98,6 +99,14 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->length[i]); }
+  assert(wire[at + 2] == record->message_count);
+  assert(wire[at + 3] == record->unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->length[i] == written->length[i]); }
@@ -115,6 +124,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 8);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 8);
   equal_packet_header(&got, &sent);
 
@@ -153,6 +163,12 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_length);
+  assert(wire[at + 1] == record->message_type);
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   assert(read->message_length == written->message_length);
@@ -168,6 +184,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 2);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 2);
   equal_message_header(&got, &sent);
 
@@ -215,6 +232,14 @@ static size_t decode_login_message(LoginMessage *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Login Message lies on the wire at its own offset */
+static void lies_login_message(const LoginMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->session_sub_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->username[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 8 + i] == record->filler[i]); }
+  for (size_t i = 0; i < 10; i++) { assert(wire[at + 10 + i] == record->password[i]); }
+}
+
 /* what was read of Login Message is what was written, byte for byte */
 static void equal_login_message(const LoginMessage *read, const LoginMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->session_sub_id[i] == written->session_sub_id[i]); }
@@ -232,6 +257,7 @@ static void check_login_message(void) {
 
   any_login_message(&sent);
   assert(encode_login_message(&sent, wire, 0) == 20);
+  lies_login_message(&sent, wire, 0);
   assert(decode_login_message(&got, wire, 0) == 20);
   equal_login_message(&got, &sent);
 
@@ -267,6 +293,11 @@ static size_t decode_login_response_message(LoginResponseMessage *record, const 
   return at;
 }
 
+/* every field of Login Response Message lies on the wire at its own offset */
+static void lies_login_response_message(const LoginResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->login_response_status);
+}
+
 /* what was read of Login Response Message is what was written, byte for byte */
 static void equal_login_response_message(const LoginResponseMessage *read, const LoginResponseMessage *written) {
   assert(read->login_response_status == written->login_response_status);
@@ -281,6 +312,7 @@ static void check_login_response_message(void) {
 
   any_login_response_message(&sent);
   assert(encode_login_response_message(&sent, wire, 0) == 1);
+  lies_login_response_message(&sent, wire, 0);
   assert(decode_login_response_message(&got, wire, 0) == 1);
   equal_login_response_message(&got, &sent);
 
@@ -324,6 +356,13 @@ static size_t decode_gap_request_message(GapRequestMessage *record, const uint8_
   return at;
 }
 
+/* every field of Gap Request Message lies on the wire at its own offset */
+static void lies_gap_request_message(const GapRequestMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->gap_unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->gap_sequence[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->count[i]); }
+}
+
 /* what was read of Gap Request Message is what was written, byte for byte */
 static void equal_gap_request_message(const GapRequestMessage *read, const GapRequestMessage *written) {
   assert(read->gap_unit == written->gap_unit);
@@ -340,6 +379,7 @@ static void check_gap_request_message(void) {
 
   any_gap_request_message(&sent);
   assert(encode_gap_request_message(&sent, wire, 0) == 7);
+  lies_gap_request_message(&sent, wire, 0);
   assert(decode_gap_request_message(&got, wire, 0) == 7);
   equal_gap_request_message(&got, &sent);
 
@@ -387,6 +427,14 @@ static size_t decode_gap_response_message(GapResponseMessage *record, const uint
   return at;
 }
 
+/* every field of Gap Response Message lies on the wire at its own offset */
+static void lies_gap_response_message(const GapResponseMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->gap_unit);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->gap_sequence[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 5 + i] == record->count[i]); }
+  assert(wire[at + 7] == record->gap_response_status);
+}
+
 /* what was read of Gap Response Message is what was written, byte for byte */
 static void equal_gap_response_message(const GapResponseMessage *read, const GapResponseMessage *written) {
   assert(read->gap_unit == written->gap_unit);
@@ -404,6 +452,7 @@ static void check_gap_response_message(void) {
 
   any_gap_response_message(&sent);
   assert(encode_gap_response_message(&sent, wire, 0) == 8);
+  lies_gap_response_message(&sent, wire, 0);
   assert(decode_gap_response_message(&got, wire, 0) == 8);
   equal_gap_response_message(&got, &sent);
 

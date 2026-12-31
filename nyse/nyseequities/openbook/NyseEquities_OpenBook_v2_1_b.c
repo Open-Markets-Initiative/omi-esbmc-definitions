@@ -2,11 +2,12 @@
 /*
  * New York Stock Exchange Open Book
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -115,6 +116,18 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->packet_size[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 2 + i] == record->message_type[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 8 + i] == record->timestamp[i]); }
+  assert(wire[at + 12] == record->product_id);
+  assert(wire[at + 13] == record->retransmission_flag);
+  assert(wire[at + 14] == record->message_count);
+  assert(wire[at + 15] == record->link_flag);
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->packet_size[i] == written->packet_size[i]); }
@@ -136,6 +149,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 16);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 16);
   equal_packet_header(&got, &sent);
 
@@ -171,6 +185,11 @@ static size_t decode_sequence_number_reset_message(SequenceNumberResetMessage *r
   return at;
 }
 
+/* every field of Sequence Number Reset Message lies on the wire at its own offset */
+static void lies_sequence_number_reset_message(const SequenceNumberResetMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of Sequence Number Reset Message is what was written, byte for byte */
 static void equal_sequence_number_reset_message(const SequenceNumberResetMessage *read, const SequenceNumberResetMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->next_sequence_number[i] == written->next_sequence_number[i]); }
@@ -185,6 +204,7 @@ static void check_sequence_number_reset_message(void) {
 
   any_sequence_number_reset_message(&sent);
   assert(encode_sequence_number_reset_message(&sent, wire, 0) == 4);
+  lies_sequence_number_reset_message(&sent, wire, 0);
   assert(decode_sequence_number_reset_message(&got, wire, 0) == 4);
   equal_sequence_number_reset_message(&got, &sent);
 
@@ -224,6 +244,12 @@ static size_t decode_unavailable_message(UnavailableMessage *record, const uint8
   return at;
 }
 
+/* every field of Unavailable Message lies on the wire at its own offset */
+static void lies_unavailable_message(const UnavailableMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->begin_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->end_seq_num[i]); }
+}
+
 /* what was read of Unavailable Message is what was written, byte for byte */
 static void equal_unavailable_message(const UnavailableMessage *read, const UnavailableMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->begin_seq_num[i] == written->begin_seq_num[i]); }
@@ -239,6 +265,7 @@ static void check_unavailable_message(void) {
 
   any_unavailable_message(&sent);
   assert(encode_unavailable_message(&sent, wire, 0) == 8);
+  lies_unavailable_message(&sent, wire, 0);
   assert(decode_unavailable_message(&got, wire, 0) == 8);
   equal_unavailable_message(&got, &sent);
 
@@ -290,6 +317,15 @@ static size_t decode_request_response_message(RequestResponseMessage *record, co
   return at;
 }
 
+/* every field of Request Response Message lies on the wire at its own offset */
+static void lies_request_response_message(const RequestResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->source_seq_num[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 4 + i] == record->source_id[i]); }
+  assert(wire[at + 24] == record->status);
+  assert(wire[at + 25] == record->reject_reason);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 26 + i] == record->filler_2[i]); }
+}
+
 /* what was read of Request Response Message is what was written, byte for byte */
 static void equal_request_response_message(const RequestResponseMessage *read, const RequestResponseMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->source_seq_num[i] == written->source_seq_num[i]); }
@@ -308,6 +344,7 @@ static void check_request_response_message(void) {
 
   any_request_response_message(&sent);
   assert(encode_request_response_message(&sent, wire, 0) == 28);
+  lies_request_response_message(&sent, wire, 0);
   assert(decode_request_response_message(&got, wire, 0) == 28);
   equal_request_response_message(&got, &sent);
 
@@ -351,6 +388,13 @@ static size_t decode_retransmission_request_message(RetransmissionRequestMessage
   return at;
 }
 
+/* every field of Retransmission Request Message lies on the wire at its own offset */
+static void lies_retransmission_request_message(const RetransmissionRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->begin_seq_num[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->end_seq_num[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 8 + i] == record->source_id[i]); }
+}
+
 /* what was read of Retransmission Request Message is what was written, byte for byte */
 static void equal_retransmission_request_message(const RetransmissionRequestMessage *read, const RetransmissionRequestMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->begin_seq_num[i] == written->begin_seq_num[i]); }
@@ -367,6 +411,7 @@ static void check_retransmission_request_message(void) {
 
   any_retransmission_request_message(&sent);
   assert(encode_retransmission_request_message(&sent, wire, 0) == 28);
+  lies_retransmission_request_message(&sent, wire, 0);
   assert(decode_retransmission_request_message(&got, wire, 0) == 28);
   equal_retransmission_request_message(&got, &sent);
 
@@ -406,6 +451,12 @@ static size_t decode_book_refresh_request_message(BookRefreshRequestMessage *rec
   return at;
 }
 
+/* every field of Book Refresh Request Message lies on the wire at its own offset */
+static void lies_book_refresh_request_message(const BookRefreshRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 16; i++) { assert(wire[at + 0 + i] == record->symbol_16[i]); }
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 16 + i] == record->source_id[i]); }
+}
+
 /* what was read of Book Refresh Request Message is what was written, byte for byte */
 static void equal_book_refresh_request_message(const BookRefreshRequestMessage *read, const BookRefreshRequestMessage *written) {
   for (size_t i = 0; i < 16; i++) { assert(read->symbol_16[i] == written->symbol_16[i]); }
@@ -421,6 +472,7 @@ static void check_book_refresh_request_message(void) {
 
   any_book_refresh_request_message(&sent);
   assert(encode_book_refresh_request_message(&sent, wire, 0) == 36);
+  lies_book_refresh_request_message(&sent, wire, 0);
   assert(decode_book_refresh_request_message(&got, wire, 0) == 36);
   equal_book_refresh_request_message(&got, &sent);
 
@@ -456,6 +508,11 @@ static size_t decode_heartbeat_response_message(HeartbeatResponseMessage *record
   return at;
 }
 
+/* every field of Heartbeat Response Message lies on the wire at its own offset */
+static void lies_heartbeat_response_message(const HeartbeatResponseMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->source_id[i]); }
+}
+
 /* what was read of Heartbeat Response Message is what was written, byte for byte */
 static void equal_heartbeat_response_message(const HeartbeatResponseMessage *read, const HeartbeatResponseMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->source_id[i] == written->source_id[i]); }
@@ -470,6 +527,7 @@ static void check_heartbeat_response_message(void) {
 
   any_heartbeat_response_message(&sent);
   assert(encode_heartbeat_response_message(&sent, wire, 0) == 20);
+  lies_heartbeat_response_message(&sent, wire, 0);
   assert(decode_heartbeat_response_message(&got, wire, 0) == 20);
   equal_heartbeat_response_message(&got, &sent);
 
@@ -513,6 +571,13 @@ static size_t decode_extended_book_refresh_request_message(ExtendedBookRefreshRe
   return at;
 }
 
+/* every field of Extended Book Refresh Request Message lies on the wire at its own offset */
+static void lies_extended_book_refresh_request_message(const ExtendedBookRefreshRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->source_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->symbol_index[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 24 + i] == record->msg_type[i]); }
+}
+
 /* what was read of Extended Book Refresh Request Message is what was written, byte for byte */
 static void equal_extended_book_refresh_request_message(const ExtendedBookRefreshRequestMessage *read, const ExtendedBookRefreshRequestMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->source_id[i] == written->source_id[i]); }
@@ -529,6 +594,7 @@ static void check_extended_book_refresh_request_message(void) {
 
   any_extended_book_refresh_request_message(&sent);
   assert(encode_extended_book_refresh_request_message(&sent, wire, 0) == 26);
+  lies_extended_book_refresh_request_message(&sent, wire, 0);
   assert(decode_extended_book_refresh_request_message(&got, wire, 0) == 26);
   equal_extended_book_refresh_request_message(&got, &sent);
 
@@ -568,6 +634,12 @@ static size_t decode_symbol_index_mapping_request_message(SymbolIndexMappingRequ
   return at;
 }
 
+/* every field of Symbol Index Mapping Request Message lies on the wire at its own offset */
+static void lies_symbol_index_mapping_request_message(const SymbolIndexMappingRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->source_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 20 + i] == record->symbol_index[i]); }
+}
+
 /* what was read of Symbol Index Mapping Request Message is what was written, byte for byte */
 static void equal_symbol_index_mapping_request_message(const SymbolIndexMappingRequestMessage *read, const SymbolIndexMappingRequestMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->source_id[i] == written->source_id[i]); }
@@ -583,6 +655,7 @@ static void check_symbol_index_mapping_request_message(void) {
 
   any_symbol_index_mapping_request_message(&sent);
   assert(encode_symbol_index_mapping_request_message(&sent, wire, 0) == 24);
+  lies_symbol_index_mapping_request_message(&sent, wire, 0);
   assert(decode_symbol_index_mapping_request_message(&got, wire, 0) == 24);
   equal_symbol_index_mapping_request_message(&got, &sent);
 

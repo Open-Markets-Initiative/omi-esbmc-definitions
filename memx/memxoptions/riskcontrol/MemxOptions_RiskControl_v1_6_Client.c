@@ -2,11 +2,12 @@
 /*
  * The Members Exchange Risk Control
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -93,6 +94,12 @@ static size_t decode_common_header(CommonHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Common Header lies on the wire at its own offset */
+static void lies_common_header(const CommonHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->message_type);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->message_length[i]); }
+}
+
 /* what was read of Common Header is what was written, byte for byte */
 static void equal_common_header(const CommonHeader *read, const CommonHeader *written) {
   assert(read->message_type == written->message_type);
@@ -108,6 +115,7 @@ static void check_common_header(void) {
 
   any_common_header(&sent);
   assert(encode_common_header(&sent, wire, 0) == 3);
+  lies_common_header(&sent, wire, 0);
   assert(decode_common_header(&got, wire, 0) == 3);
   equal_common_header(&got, &sent);
 
@@ -151,6 +159,13 @@ static size_t decode_replay_request_message(ReplayRequestMessage *record, const 
   return at;
 }
 
+/* every field of Replay Request Message lies on the wire at its own offset */
+static void lies_replay_request_message(const ReplayRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 16 + i] == record->count[i]); }
+}
+
 /* what was read of Replay Request Message is what was written, byte for byte */
 static void equal_replay_request_message(const ReplayRequestMessage *read, const ReplayRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -167,6 +182,7 @@ static void check_replay_request_message(void) {
 
   any_replay_request_message(&sent);
   assert(encode_replay_request_message(&sent, wire, 0) == 20);
+  lies_replay_request_message(&sent, wire, 0);
   assert(decode_replay_request_message(&got, wire, 0) == 20);
   equal_replay_request_message(&got, &sent);
 
@@ -202,6 +218,11 @@ static size_t decode_replay_all_request_message(ReplayAllRequestMessage *record,
   return at;
 }
 
+/* every field of Replay All Request Message lies on the wire at its own offset */
+static void lies_replay_all_request_message(const ReplayAllRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+}
+
 /* what was read of Replay All Request Message is what was written, byte for byte */
 static void equal_replay_all_request_message(const ReplayAllRequestMessage *read, const ReplayAllRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -216,6 +237,7 @@ static void check_replay_all_request_message(void) {
 
   any_replay_all_request_message(&sent);
   assert(encode_replay_all_request_message(&sent, wire, 0) == 8);
+  lies_replay_all_request_message(&sent, wire, 0);
   assert(decode_replay_all_request_message(&got, wire, 0) == 8);
   equal_replay_all_request_message(&got, &sent);
 
@@ -255,6 +277,12 @@ static size_t decode_stream_request_message(StreamRequestMessage *record, const 
   return at;
 }
 
+/* every field of Stream Request Message lies on the wire at its own offset */
+static void lies_stream_request_message(const StreamRequestMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 0 + i] == record->session_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 8 + i] == record->next_sequence_number[i]); }
+}
+
 /* what was read of Stream Request Message is what was written, byte for byte */
 static void equal_stream_request_message(const StreamRequestMessage *read, const StreamRequestMessage *written) {
   for (size_t i = 0; i < 8; i++) { assert(read->session_id[i] == written->session_id[i]); }
@@ -270,6 +298,7 @@ static void check_stream_request_message(void) {
 
   any_stream_request_message(&sent);
   assert(encode_stream_request_message(&sent, wire, 0) == 16);
+  lies_stream_request_message(&sent, wire, 0);
   assert(decode_stream_request_message(&got, wire, 0) == 16);
   equal_stream_request_message(&got, &sent);
 
@@ -317,6 +346,14 @@ static size_t decode_sbe_header(SbeHeader *record, const uint8_t *wire, size_t a
   return at;
 }
 
+/* every field of Sbe Header lies on the wire at its own offset */
+static void lies_sbe_header(const SbeHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->block_length[i]); }
+  assert(wire[at + 2] == record->template_id);
+  assert(wire[at + 3] == record->schema_id);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 4 + i] == record->version[i]); }
+}
+
 /* what was read of Sbe Header is what was written, byte for byte */
 static void equal_sbe_header(const SbeHeader *read, const SbeHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->block_length[i] == written->block_length[i]); }
@@ -334,6 +371,7 @@ static void check_sbe_header(void) {
 
   any_sbe_header(&sent);
   assert(encode_sbe_header(&sent, wire, 0) == 6);
+  lies_sbe_header(&sent, wire, 0);
   assert(decode_sbe_header(&got, wire, 0) == 6);
   equal_sbe_header(&got, &sent);
 
@@ -369,6 +407,11 @@ static size_t decode_risk_settings_query_message(RiskSettingsQueryMessage *recor
   return at;
 }
 
+/* every field of Risk Settings Query Message lies on the wire at its own offset */
+static void lies_risk_settings_query_message(const RiskSettingsQueryMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+}
+
 /* what was read of Risk Settings Query Message is what was written, byte for byte */
 static void equal_risk_settings_query_message(const RiskSettingsQueryMessage *read, const RiskSettingsQueryMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -383,6 +426,7 @@ static void check_risk_settings_query_message(void) {
 
   any_risk_settings_query_message(&sent);
   assert(encode_risk_settings_query_message(&sent, wire, 0) == 20);
+  lies_risk_settings_query_message(&sent, wire, 0);
   assert(decode_risk_settings_query_message(&got, wire, 0) == 20);
   equal_risk_settings_query_message(&got, &sent);
 
@@ -430,6 +474,14 @@ static size_t decode_active_risk_threshold_change_req_message(ActiveRiskThreshol
   return at;
 }
 
+/* every field of Active Risk Threshold Change Req Message lies on the wire at its own offset */
+static void lies_active_risk_threshold_change_req_message(const ActiveRiskThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->threshold_quantity[i]); }
+}
+
 /* what was read of Active Risk Threshold Change Req Message is what was written, byte for byte */
 static void equal_active_risk_threshold_change_req_message(const ActiveRiskThresholdChangeReqMessage *read, const ActiveRiskThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -447,6 +499,7 @@ static void check_active_risk_threshold_change_req_message(void) {
 
   any_active_risk_threshold_change_req_message(&sent);
   assert(encode_active_risk_threshold_change_req_message(&sent, wire, 0) == 34);
+  lies_active_risk_threshold_change_req_message(&sent, wire, 0);
   assert(decode_active_risk_threshold_change_req_message(&got, wire, 0) == 34);
   equal_active_risk_threshold_change_req_message(&got, &sent);
 
@@ -494,6 +547,14 @@ static size_t decode_active_risk_acknowledgement_req_message(ActiveRiskAcknowled
   return at;
 }
 
+/* every field of Active Risk Acknowledgement Req Message lies on the wire at its own offset */
+static void lies_active_risk_acknowledgement_req_message(const ActiveRiskAcknowledgementReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->quantity[i]); }
+}
+
 /* what was read of Active Risk Acknowledgement Req Message is what was written, byte for byte */
 static void equal_active_risk_acknowledgement_req_message(const ActiveRiskAcknowledgementReqMessage *read, const ActiveRiskAcknowledgementReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -511,6 +572,7 @@ static void check_active_risk_acknowledgement_req_message(void) {
 
   any_active_risk_acknowledgement_req_message(&sent);
   assert(encode_active_risk_acknowledgement_req_message(&sent, wire, 0) == 34);
+  lies_active_risk_acknowledgement_req_message(&sent, wire, 0);
   assert(decode_active_risk_acknowledgement_req_message(&got, wire, 0) == 34);
   equal_active_risk_acknowledgement_req_message(&got, &sent);
 
@@ -566,6 +628,16 @@ static size_t decode_cp_volume_threshold_change_req_message(CpVolumeThresholdCha
   return at;
 }
 
+/* every field of Cp Volume Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_volume_threshold_change_req_message(const CpVolumeThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->volume[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Volume Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_volume_threshold_change_req_message(const CpVolumeThresholdChangeReqMessage *read, const CpVolumeThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -585,6 +657,7 @@ static void check_cp_volume_threshold_change_req_message(void) {
 
   any_cp_volume_threshold_change_req_message(&sent);
   assert(encode_cp_volume_threshold_change_req_message(&sent, wire, 0) == 44);
+  lies_cp_volume_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_volume_threshold_change_req_message(&got, wire, 0) == 44);
   equal_cp_volume_threshold_change_req_message(&got, &sent);
 
@@ -640,6 +713,16 @@ static size_t decode_cp_executed_notional_threshold_change_req_message(CpExecute
   return at;
 }
 
+/* every field of Cp Executed Notional Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_executed_notional_threshold_change_req_message(const CpExecutedNotionalThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->price_in_dollars[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 40 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Executed Notional Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_executed_notional_threshold_change_req_message(const CpExecutedNotionalThresholdChangeReqMessage *read, const CpExecutedNotionalThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -659,6 +742,7 @@ static void check_cp_executed_notional_threshold_change_req_message(void) {
 
   any_cp_executed_notional_threshold_change_req_message(&sent);
   assert(encode_cp_executed_notional_threshold_change_req_message(&sent, wire, 0) == 44);
+  lies_cp_executed_notional_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_executed_notional_threshold_change_req_message(&got, wire, 0) == 44);
   equal_cp_executed_notional_threshold_change_req_message(&got, &sent);
 
@@ -714,6 +798,16 @@ static size_t decode_cp_total_executions_threshold_change_req_message(CpTotalExe
   return at;
 }
 
+/* every field of Cp Total Executions Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_total_executions_threshold_change_req_message(const CpTotalExecutionsThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->total_executions[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Total Executions Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_total_executions_threshold_change_req_message(const CpTotalExecutionsThresholdChangeReqMessage *read, const CpTotalExecutionsThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -733,6 +827,7 @@ static void check_cp_total_executions_threshold_change_req_message(void) {
 
   any_cp_total_executions_threshold_change_req_message(&sent);
   assert(encode_cp_total_executions_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_total_executions_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_total_executions_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_total_executions_threshold_change_req_message(&got, &sent);
 
@@ -784,6 +879,15 @@ static size_t decode_cp_percent_outstanding_contracts_threshold_change_req_messa
   return at;
 }
 
+/* every field of Cp Percent Outstanding Contracts Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_percent_outstanding_contracts_threshold_change_req_message(const CpPercentOutstandingContractsThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 30 + i] == record->percent[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 34 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Percent Outstanding Contracts Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_percent_outstanding_contracts_threshold_change_req_message(const CpPercentOutstandingContractsThresholdChangeReqMessage *read, const CpPercentOutstandingContractsThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -802,6 +906,7 @@ static void check_cp_percent_outstanding_contracts_threshold_change_req_message(
 
   any_cp_percent_outstanding_contracts_threshold_change_req_message(&sent);
   assert(encode_cp_percent_outstanding_contracts_threshold_change_req_message(&sent, wire, 0) == 38);
+  lies_cp_percent_outstanding_contracts_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_percent_outstanding_contracts_threshold_change_req_message(&got, wire, 0) == 38);
   equal_cp_percent_outstanding_contracts_threshold_change_req_message(&got, &sent);
 
@@ -857,6 +962,16 @@ static size_t decode_cp_breach_count_threshold_change_req_message(CpBreachCountT
   return at;
 }
 
+/* every field of Cp Breach Count Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_breach_count_threshold_change_req_message(const CpBreachCountThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->count[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Breach Count Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_breach_count_threshold_change_req_message(const CpBreachCountThresholdChangeReqMessage *read, const CpBreachCountThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -876,6 +991,7 @@ static void check_cp_breach_count_threshold_change_req_message(void) {
 
   any_cp_breach_count_threshold_change_req_message(&sent);
   assert(encode_cp_breach_count_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_breach_count_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_breach_count_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_breach_count_threshold_change_req_message(&got, &sent);
 
@@ -927,6 +1043,15 @@ static size_t decode_manual_cp_breach_trigger_req_message(ManualCpBreachTriggerR
   return at;
 }
 
+/* every field of Manual Cp Breach Trigger Req Message lies on the wire at its own offset */
+static void lies_manual_cp_breach_trigger_req_message(const ManualCpBreachTriggerReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  assert(wire[at + 32] == record->send_cancels);
+}
+
 /* what was read of Manual Cp Breach Trigger Req Message is what was written, byte for byte */
 static void equal_manual_cp_breach_trigger_req_message(const ManualCpBreachTriggerReqMessage *read, const ManualCpBreachTriggerReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -945,6 +1070,7 @@ static void check_manual_cp_breach_trigger_req_message(void) {
 
   any_manual_cp_breach_trigger_req_message(&sent);
   assert(encode_manual_cp_breach_trigger_req_message(&sent, wire, 0) == 33);
+  lies_manual_cp_breach_trigger_req_message(&sent, wire, 0);
   assert(decode_manual_cp_breach_trigger_req_message(&got, wire, 0) == 33);
   equal_manual_cp_breach_trigger_req_message(&got, &sent);
 
@@ -984,6 +1110,12 @@ static size_t decode_cp_clear_breach_req_message(CpClearBreachReqMessage *record
   return at;
 }
 
+/* every field of Cp Clear Breach Req Message lies on the wire at its own offset */
+static void lies_cp_clear_breach_req_message(const CpClearBreachReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 20 + i] == record->breach_id_optional[i]); }
+}
+
 /* what was read of Cp Clear Breach Req Message is what was written, byte for byte */
 static void equal_cp_clear_breach_req_message(const CpClearBreachReqMessage *read, const CpClearBreachReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -999,6 +1131,7 @@ static void check_cp_clear_breach_req_message(void) {
 
   any_cp_clear_breach_req_message(&sent);
   assert(encode_cp_clear_breach_req_message(&sent, wire, 0) == 28);
+  lies_cp_clear_breach_req_message(&sent, wire, 0);
   assert(decode_cp_clear_breach_req_message(&got, wire, 0) == 28);
   equal_cp_clear_breach_req_message(&got, &sent);
 
@@ -1050,6 +1183,15 @@ static size_t decode_single_order_allow_iso_orders_change_req_message(SingleOrde
   return at;
 }
 
+/* every field of Single Order Allow Iso Orders Change Req Message lies on the wire at its own offset */
+static void lies_single_order_allow_iso_orders_change_req_message(const SingleOrderAllowIsoOrdersChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  assert(wire[at + 32] == record->allow_iso_orders);
+}
+
 /* what was read of Single Order Allow Iso Orders Change Req Message is what was written, byte for byte */
 static void equal_single_order_allow_iso_orders_change_req_message(const SingleOrderAllowIsoOrdersChangeReqMessage *read, const SingleOrderAllowIsoOrdersChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1068,6 +1210,7 @@ static void check_single_order_allow_iso_orders_change_req_message(void) {
 
   any_single_order_allow_iso_orders_change_req_message(&sent);
   assert(encode_single_order_allow_iso_orders_change_req_message(&sent, wire, 0) == 33);
+  lies_single_order_allow_iso_orders_change_req_message(&sent, wire, 0);
   assert(decode_single_order_allow_iso_orders_change_req_message(&got, wire, 0) == 33);
   equal_single_order_allow_iso_orders_change_req_message(&got, &sent);
 
@@ -1119,6 +1262,15 @@ static size_t decode_single_order_allow_orders_in_crossed_market_change_req_mess
   return at;
 }
 
+/* every field of Single Order Allow Orders In Crossed Market Change Req Message lies on the wire at its own offset */
+static void lies_single_order_allow_orders_in_crossed_market_change_req_message(const SingleOrderAllowOrdersInCrossedMarketChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  assert(wire[at + 32] == record->allow_orders);
+}
+
 /* what was read of Single Order Allow Orders In Crossed Market Change Req Message is what was written, byte for byte */
 static void equal_single_order_allow_orders_in_crossed_market_change_req_message(const SingleOrderAllowOrdersInCrossedMarketChangeReqMessage *read, const SingleOrderAllowOrdersInCrossedMarketChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1137,6 +1289,7 @@ static void check_single_order_allow_orders_in_crossed_market_change_req_message
 
   any_single_order_allow_orders_in_crossed_market_change_req_message(&sent);
   assert(encode_single_order_allow_orders_in_crossed_market_change_req_message(&sent, wire, 0) == 33);
+  lies_single_order_allow_orders_in_crossed_market_change_req_message(&sent, wire, 0);
   assert(decode_single_order_allow_orders_in_crossed_market_change_req_message(&got, wire, 0) == 33);
   equal_single_order_allow_orders_in_crossed_market_change_req_message(&got, &sent);
 
@@ -1188,6 +1341,15 @@ static size_t decode_single_order_max_notional_change_req_message(SingleOrderMax
   return at;
 }
 
+/* every field of Single Order Max Notional Change Req Message lies on the wire at its own offset */
+static void lies_single_order_max_notional_change_req_message(const SingleOrderMaxNotionalChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->max_notional_in_dollars[i]); }
+}
+
 /* what was read of Single Order Max Notional Change Req Message is what was written, byte for byte */
 static void equal_single_order_max_notional_change_req_message(const SingleOrderMaxNotionalChangeReqMessage *read, const SingleOrderMaxNotionalChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1206,6 +1368,7 @@ static void check_single_order_max_notional_change_req_message(void) {
 
   any_single_order_max_notional_change_req_message(&sent);
   assert(encode_single_order_max_notional_change_req_message(&sent, wire, 0) == 40);
+  lies_single_order_max_notional_change_req_message(&sent, wire, 0);
   assert(decode_single_order_max_notional_change_req_message(&got, wire, 0) == 40);
   equal_single_order_max_notional_change_req_message(&got, &sent);
 
@@ -1257,6 +1420,15 @@ static size_t decode_single_order_max_contracts_change_req_message(SingleOrderMa
   return at;
 }
 
+/* every field of Single Order Max Contracts Change Req Message lies on the wire at its own offset */
+static void lies_single_order_max_contracts_change_req_message(const SingleOrderMaxContractsChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->max_contracts[i]); }
+}
+
 /* what was read of Single Order Max Contracts Change Req Message is what was written, byte for byte */
 static void equal_single_order_max_contracts_change_req_message(const SingleOrderMaxContractsChangeReqMessage *read, const SingleOrderMaxContractsChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1275,6 +1447,7 @@ static void check_single_order_max_contracts_change_req_message(void) {
 
   any_single_order_max_contracts_change_req_message(&sent);
   assert(encode_single_order_max_contracts_change_req_message(&sent, wire, 0) == 36);
+  lies_single_order_max_contracts_change_req_message(&sent, wire, 0);
   assert(decode_single_order_max_contracts_change_req_message(&got, wire, 0) == 36);
   equal_single_order_max_contracts_change_req_message(&got, &sent);
 
@@ -1326,6 +1499,15 @@ static size_t decode_cp_gross_notional_threshold_change_req_message(CpGrossNotio
   return at;
 }
 
+/* every field of Cp Gross Notional Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_gross_notional_threshold_change_req_message(const CpGrossNotionalThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->price_in_dollars[i]); }
+}
+
 /* what was read of Cp Gross Notional Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_gross_notional_threshold_change_req_message(const CpGrossNotionalThresholdChangeReqMessage *read, const CpGrossNotionalThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1344,6 +1526,7 @@ static void check_cp_gross_notional_threshold_change_req_message(void) {
 
   any_cp_gross_notional_threshold_change_req_message(&sent);
   assert(encode_cp_gross_notional_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_gross_notional_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_gross_notional_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_gross_notional_threshold_change_req_message(&got, &sent);
 
@@ -1395,6 +1578,15 @@ static size_t decode_cp_market_order_gross_notional_threshold_change_req_message
   return at;
 }
 
+/* every field of Cp Market Order Gross Notional Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_market_order_gross_notional_threshold_change_req_message(const CpMarketOrderGrossNotionalThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->price_in_dollars[i]); }
+}
+
 /* what was read of Cp Market Order Gross Notional Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_market_order_gross_notional_threshold_change_req_message(const CpMarketOrderGrossNotionalThresholdChangeReqMessage *read, const CpMarketOrderGrossNotionalThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1413,6 +1605,7 @@ static void check_cp_market_order_gross_notional_threshold_change_req_message(vo
 
   any_cp_market_order_gross_notional_threshold_change_req_message(&sent);
   assert(encode_cp_market_order_gross_notional_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_market_order_gross_notional_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_market_order_gross_notional_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_market_order_gross_notional_threshold_change_req_message(&got, &sent);
 
@@ -1464,6 +1657,15 @@ static size_t decode_cp_net_notional_threshold_change_req_message(CpNetNotionalT
   return at;
 }
 
+/* every field of Cp Net Notional Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_net_notional_threshold_change_req_message(const CpNetNotionalThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->price_in_dollars[i]); }
+}
+
 /* what was read of Cp Net Notional Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_net_notional_threshold_change_req_message(const CpNetNotionalThresholdChangeReqMessage *read, const CpNetNotionalThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1482,6 +1684,7 @@ static void check_cp_net_notional_threshold_change_req_message(void) {
 
   any_cp_net_notional_threshold_change_req_message(&sent);
   assert(encode_cp_net_notional_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_net_notional_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_net_notional_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_net_notional_threshold_change_req_message(&got, &sent);
 
@@ -1533,6 +1736,15 @@ static size_t decode_cp_market_order_net_notional_threshold_change_req_message(C
   return at;
 }
 
+/* every field of Cp Market Order Net Notional Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_market_order_net_notional_threshold_change_req_message(const CpMarketOrderNetNotionalThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 32 + i] == record->price_in_dollars[i]); }
+}
+
 /* what was read of Cp Market Order Net Notional Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_market_order_net_notional_threshold_change_req_message(const CpMarketOrderNetNotionalThresholdChangeReqMessage *read, const CpMarketOrderNetNotionalThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1551,6 +1763,7 @@ static void check_cp_market_order_net_notional_threshold_change_req_message(void
 
   any_cp_market_order_net_notional_threshold_change_req_message(&sent);
   assert(encode_cp_market_order_net_notional_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_market_order_net_notional_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_market_order_net_notional_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_market_order_net_notional_threshold_change_req_message(&got, &sent);
 
@@ -1610,6 +1823,17 @@ static size_t decode_cp_duplicate_order_threshold_change_req_message(CpDuplicate
   return at;
 }
 
+/* every field of Cp Duplicate Order Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_duplicate_order_threshold_change_req_message(const CpDuplicateOrderThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->max_dup_orders[i]); }
+  assert(wire[at + 36] == record->use_order_price_in_dup_check_optional);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 37 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Duplicate Order Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_duplicate_order_threshold_change_req_message(const CpDuplicateOrderThresholdChangeReqMessage *read, const CpDuplicateOrderThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1630,6 +1854,7 @@ static void check_cp_duplicate_order_threshold_change_req_message(void) {
 
   any_cp_duplicate_order_threshold_change_req_message(&sent);
   assert(encode_cp_duplicate_order_threshold_change_req_message(&sent, wire, 0) == 41);
+  lies_cp_duplicate_order_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_duplicate_order_threshold_change_req_message(&got, wire, 0) == 41);
   equal_cp_duplicate_order_threshold_change_req_message(&got, &sent);
 
@@ -1685,6 +1910,16 @@ static size_t decode_cp_order_rate_threshold_change_req_message(CpOrderRateThres
   return at;
 }
 
+/* every field of Cp Order Rate Threshold Change Req Message lies on the wire at its own offset */
+static void lies_cp_order_rate_threshold_change_req_message(const CpOrderRateThresholdChangeReqMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 20; i++) { assert(wire[at + 0 + i] == record->cl_ord_id[i]); }
+  for (size_t i = 0; i < 6; i++) { assert(wire[at + 20 + i] == record->underlier_optional[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 26 + i] == record->efid_optional[i]); }
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 30 + i] == record->risk_group_id[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 32 + i] == record->max_order_msgs[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 36 + i] == record->period_in_milli_seconds[i]); }
+}
+
 /* what was read of Cp Order Rate Threshold Change Req Message is what was written, byte for byte */
 static void equal_cp_order_rate_threshold_change_req_message(const CpOrderRateThresholdChangeReqMessage *read, const CpOrderRateThresholdChangeReqMessage *written) {
   for (size_t i = 0; i < 20; i++) { assert(read->cl_ord_id[i] == written->cl_ord_id[i]); }
@@ -1704,6 +1939,7 @@ static void check_cp_order_rate_threshold_change_req_message(void) {
 
   any_cp_order_rate_threshold_change_req_message(&sent);
   assert(encode_cp_order_rate_threshold_change_req_message(&sent, wire, 0) == 40);
+  lies_cp_order_rate_threshold_change_req_message(&sent, wire, 0);
   assert(decode_cp_order_rate_threshold_change_req_message(&got, wire, 0) == 40);
   equal_cp_order_rate_threshold_change_req_message(&got, &sent);
 

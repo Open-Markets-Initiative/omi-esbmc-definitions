@@ -2,11 +2,12 @@
 /*
  * TMX Group Quantum Feed Level 1 Recovery
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -112,6 +113,17 @@ static size_t decode_frame_header(FrameHeader *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Frame Header lies on the wire at its own offset */
+static void lies_frame_header(const FrameHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->start_of_frame);
+  assert(wire[at + 1] == record->protocol_name);
+  assert(wire[at + 2] == record->protocol_version);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 3 + i] == record->message_length[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 5 + i] == record->session_id[i]); }
+  assert(wire[at + 9] == record->ack_required_poss_dup);
+  assert(wire[at + 10] == record->num_body);
+}
+
 /* what was read of Frame Header is what was written, byte for byte */
 static void equal_frame_header(const FrameHeader *read, const FrameHeader *written) {
   assert(read->start_of_frame == written->start_of_frame);
@@ -132,6 +144,7 @@ static void check_frame_header(void) {
 
   any_frame_header(&sent);
   assert(encode_frame_header(&sent, wire, 0) == 11);
+  lies_frame_header(&sent, wire, 0);
   assert(decode_frame_header(&got, wire, 0) == 11);
   equal_frame_header(&got, &sent);
 
@@ -171,6 +184,12 @@ static size_t decode_body_header(BodyHeader *record, const uint8_t *wire, size_t
   return at;
 }
 
+/* every field of Body Header lies on the wire at its own offset */
+static void lies_body_header(const BodyHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->msg_length[i]); }
+  assert(wire[at + 2] == record->msg_type);
+}
+
 /* what was read of Body Header is what was written, byte for byte */
 static void equal_body_header(const BodyHeader *read, const BodyHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->msg_length[i] == written->msg_length[i]); }
@@ -186,6 +205,7 @@ static void check_body_header(void) {
 
   any_body_header(&sent);
   assert(encode_body_header(&sent, wire, 0) == 3);
+  lies_body_header(&sent, wire, 0);
   assert(decode_body_header(&got, wire, 0) == 3);
   equal_body_header(&got, &sent);
 

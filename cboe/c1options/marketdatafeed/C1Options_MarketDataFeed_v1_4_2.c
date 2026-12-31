@@ -2,11 +2,12 @@
 /*
  * Chicago Board Options Exchange Market Data Feed
  *
- * Generated from the binary model. Every record is a run of fields, and esbmc checks two
+ * Generated from the binary model. Every record is a run of fields, and esbmc checks three
  * claims of each, for every value its bytes can take rather than for chosen ones: that any
- * record written to the wire and read back is that record, and that any bytes read off the
- * wire and written back are those bytes. Each takes exactly the record's width, and no
- * write or read leaves the buffer it is made on.
+ * record written to the wire and read back is that record, that each field written lies at
+ * the offset the model gives it, and that any bytes read off the wire and written back are
+ * those bytes. Each takes exactly the record's width, and no write or read leaves the
+ * buffer it is made on.
  *
  * A field is the bytes it occupies. Nothing is read as an integer, so nothing is read in a
  * byte order, and no rule stated here depends on a value.
@@ -102,6 +103,15 @@ static size_t decode_packet_header(PacketHeader *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Packet Header lies on the wire at its own offset */
+static void lies_packet_header(const PacketHeader *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->version);
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 1 + i] == record->packet_length[i]); }
+  for (size_t i = 0; i < 8; i++) { assert(wire[at + 3 + i] == record->sending_time[i]); }
+  assert(wire[at + 11] == record->message_count);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 12 + i] == record->first_msg_seq_num[i]); }
+}
+
 /* what was read of Packet Header is what was written, byte for byte */
 static void equal_packet_header(const PacketHeader *read, const PacketHeader *written) {
   assert(read->version == written->version);
@@ -120,6 +130,7 @@ static void check_packet_header(void) {
 
   any_packet_header(&sent);
   assert(encode_packet_header(&sent, wire, 0) == 16);
+  lies_packet_header(&sent, wire, 0);
   assert(decode_packet_header(&got, wire, 0) == 16);
   equal_packet_header(&got, &sent);
 
@@ -166,6 +177,14 @@ static size_t decode_message_header(MessageHeader *record, const uint8_t *wire, 
   return at;
 }
 
+/* every field of Message Header lies on the wire at its own offset */
+static void lies_message_header(const MessageHeader *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 2; i++) { assert(wire[at + 0 + i] == record->message_length[i]); }
+  assert(wire[at + 2] == record->template_id);
+  assert(wire[at + 3] == record->message_type);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->msg_seq_num[i]); }
+}
+
 /* what was read of Message Header is what was written, byte for byte */
 static void equal_message_header(const MessageHeader *read, const MessageHeader *written) {
   for (size_t i = 0; i < 2; i++) { assert(read->message_length[i] == written->message_length[i]); }
@@ -183,6 +202,7 @@ static void check_message_header(void) {
 
   any_message_header(&sent);
   assert(encode_message_header(&sent, wire, 0) == 8);
+  lies_message_header(&sent, wire, 0);
   assert(decode_message_header(&got, wire, 0) == 8);
   equal_message_header(&got, &sent);
 
@@ -221,6 +241,12 @@ static size_t decode_strike_price(StrikePrice *record, const uint8_t *wire, size
   return at;
 }
 
+/* every field of Strike Price lies on the wire at its own offset */
+static void lies_strike_price(const StrikePrice *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->strike_price_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->strike_price_mantissa[i]); }
+}
+
 /* what was read of Strike Price is what was written, byte for byte */
 static void equal_strike_price(const StrikePrice *read, const StrikePrice *written) {
   assert(read->strike_price_exponent == written->strike_price_exponent);
@@ -236,6 +262,7 @@ static void check_strike_price(void) {
 
   any_strike_price(&sent);
   assert(encode_strike_price(&sent, wire, 0) == 5);
+  lies_strike_price(&sent, wire, 0);
   assert(decode_strike_price(&got, wire, 0) == 5);
   equal_strike_price(&got, &sent);
 
@@ -274,6 +301,12 @@ static size_t decode_minimum_strike_price_fraction(MinimumStrikePriceFraction *r
   return at;
 }
 
+/* every field of Minimum Strike Price Fraction lies on the wire at its own offset */
+static void lies_minimum_strike_price_fraction(const MinimumStrikePriceFraction *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->minimum_strike_price_fraction_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->minimum_strike_price_fraction_mantissa[i]); }
+}
+
 /* what was read of Minimum Strike Price Fraction is what was written, byte for byte */
 static void equal_minimum_strike_price_fraction(const MinimumStrikePriceFraction *read, const MinimumStrikePriceFraction *written) {
   assert(read->minimum_strike_price_fraction_exponent == written->minimum_strike_price_fraction_exponent);
@@ -289,6 +322,7 @@ static void check_minimum_strike_price_fraction(void) {
 
   any_minimum_strike_price_fraction(&sent);
   assert(encode_minimum_strike_price_fraction(&sent, wire, 0) == 5);
+  lies_minimum_strike_price_fraction(&sent, wire, 0);
   assert(decode_minimum_strike_price_fraction(&got, wire, 0) == 5);
   equal_minimum_strike_price_fraction(&got, &sent);
 
@@ -327,6 +361,12 @@ static size_t decode_max_strike_price(MaxStrikePrice *record, const uint8_t *wir
   return at;
 }
 
+/* every field of Max Strike Price lies on the wire at its own offset */
+static void lies_max_strike_price(const MaxStrikePrice *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->max_strike_price_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->max_strike_price_mantissa[i]); }
+}
+
 /* what was read of Max Strike Price is what was written, byte for byte */
 static void equal_max_strike_price(const MaxStrikePrice *read, const MaxStrikePrice *written) {
   assert(read->max_strike_price_exponent == written->max_strike_price_exponent);
@@ -342,6 +382,7 @@ static void check_max_strike_price(void) {
 
   any_max_strike_price(&sent);
   assert(encode_max_strike_price(&sent, wire, 0) == 5);
+  lies_max_strike_price(&sent, wire, 0);
   assert(decode_max_strike_price(&got, wire, 0) == 5);
   equal_max_strike_price(&got, &sent);
 
@@ -380,6 +421,12 @@ static size_t decode_premium_break_point(PremiumBreakPoint *record, const uint8_
   return at;
 }
 
+/* every field of Premium Break Point lies on the wire at its own offset */
+static void lies_premium_break_point(const PremiumBreakPoint *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->premium_break_point_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->premium_break_point_mantissa[i]); }
+}
+
 /* what was read of Premium Break Point is what was written, byte for byte */
 static void equal_premium_break_point(const PremiumBreakPoint *read, const PremiumBreakPoint *written) {
   assert(read->premium_break_point_exponent == written->premium_break_point_exponent);
@@ -395,6 +442,7 @@ static void check_premium_break_point(void) {
 
   any_premium_break_point(&sent);
   assert(encode_premium_break_point(&sent, wire, 0) == 5);
+  lies_premium_break_point(&sent, wire, 0);
   assert(decode_premium_break_point(&got, wire, 0) == 5);
   equal_premium_break_point(&got, &sent);
 
@@ -433,6 +481,12 @@ static size_t decode_minimum_above_premium_fraction(MinimumAbovePremiumFraction 
   return at;
 }
 
+/* every field of Minimum Above Premium Fraction lies on the wire at its own offset */
+static void lies_minimum_above_premium_fraction(const MinimumAbovePremiumFraction *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->minimum_above_premium_fraction_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->minimum_above_premium_fraction_mantissa[i]); }
+}
+
 /* what was read of Minimum Above Premium Fraction is what was written, byte for byte */
 static void equal_minimum_above_premium_fraction(const MinimumAbovePremiumFraction *read, const MinimumAbovePremiumFraction *written) {
   assert(read->minimum_above_premium_fraction_exponent == written->minimum_above_premium_fraction_exponent);
@@ -448,6 +502,7 @@ static void check_minimum_above_premium_fraction(void) {
 
   any_minimum_above_premium_fraction(&sent);
   assert(encode_minimum_above_premium_fraction(&sent, wire, 0) == 5);
+  lies_minimum_above_premium_fraction(&sent, wire, 0);
   assert(decode_minimum_above_premium_fraction(&got, wire, 0) == 5);
   equal_minimum_above_premium_fraction(&got, &sent);
 
@@ -486,6 +541,12 @@ static size_t decode_minimum_below_premium_fraction(MinimumBelowPremiumFraction 
   return at;
 }
 
+/* every field of Minimum Below Premium Fraction lies on the wire at its own offset */
+static void lies_minimum_below_premium_fraction(const MinimumBelowPremiumFraction *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->minimum_below_premium_fraction_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->minimum_below_premium_fraction_mantissa[i]); }
+}
+
 /* what was read of Minimum Below Premium Fraction is what was written, byte for byte */
 static void equal_minimum_below_premium_fraction(const MinimumBelowPremiumFraction *read, const MinimumBelowPremiumFraction *written) {
   assert(read->minimum_below_premium_fraction_exponent == written->minimum_below_premium_fraction_exponent);
@@ -501,6 +562,7 @@ static void check_minimum_below_premium_fraction(void) {
 
   any_minimum_below_premium_fraction(&sent);
   assert(encode_minimum_below_premium_fraction(&sent, wire, 0) == 5);
+  lies_minimum_below_premium_fraction(&sent, wire, 0);
   assert(decode_minimum_below_premium_fraction(&got, wire, 0) == 5);
   equal_minimum_below_premium_fraction(&got, &sent);
 
@@ -539,6 +601,12 @@ static size_t decode_md_entry_px(MdEntryPx *record, const uint8_t *wire, size_t 
   return at;
 }
 
+/* every field of Md Entry Px lies on the wire at its own offset */
+static void lies_md_entry_px(const MdEntryPx *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->md_entry_px_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->md_entry_px_mantissa[i]); }
+}
+
 /* what was read of Md Entry Px is what was written, byte for byte */
 static void equal_md_entry_px(const MdEntryPx *read, const MdEntryPx *written) {
   assert(read->md_entry_px_exponent == written->md_entry_px_exponent);
@@ -554,6 +622,7 @@ static void check_md_entry_px(void) {
 
   any_md_entry_px(&sent);
   assert(encode_md_entry_px(&sent, wire, 0) == 5);
+  lies_md_entry_px(&sent, wire, 0);
   assert(decode_md_entry_px(&got, wire, 0) == 5);
   equal_md_entry_px(&got, &sent);
 
@@ -592,6 +661,12 @@ static size_t decode_prev_close_px(PrevClosePx *record, const uint8_t *wire, siz
   return at;
 }
 
+/* every field of Prev Close Px lies on the wire at its own offset */
+static void lies_prev_close_px(const PrevClosePx *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->prev_close_px_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->prev_close_px_mantissa[i]); }
+}
+
 /* what was read of Prev Close Px is what was written, byte for byte */
 static void equal_prev_close_px(const PrevClosePx *read, const PrevClosePx *written) {
   assert(read->prev_close_px_exponent == written->prev_close_px_exponent);
@@ -607,6 +682,7 @@ static void check_prev_close_px(void) {
 
   any_prev_close_px(&sent);
   assert(encode_prev_close_px(&sent, wire, 0) == 5);
+  lies_prev_close_px(&sent, wire, 0);
   assert(decode_prev_close_px(&got, wire, 0) == 5);
   equal_prev_close_px(&got, &sent);
 
@@ -645,6 +721,12 @@ static size_t decode_eop(Eop *record, const uint8_t *wire, size_t at) {
   return at;
 }
 
+/* every field of Eop lies on the wire at its own offset */
+static void lies_eop(const Eop *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->eop_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->eop_mantissa[i]); }
+}
+
 /* what was read of Eop is what was written, byte for byte */
 static void equal_eop(const Eop *read, const Eop *written) {
   assert(read->eop_exponent == written->eop_exponent);
@@ -660,6 +742,7 @@ static void check_eop(void) {
 
   any_eop(&sent);
   assert(encode_eop(&sent, wire, 0) == 5);
+  lies_eop(&sent, wire, 0);
   assert(decode_eop(&got, wire, 0) == 5);
   equal_eop(&got, &sent);
 
@@ -715,6 +798,16 @@ static size_t decode_expected_opening_price_and_size_message(ExpectedOpeningPric
   return at;
 }
 
+/* every field of Expected Opening Price And Size Message lies on the wire at its own offset */
+static void lies_expected_opening_price_and_size_message(const ExpectedOpeningPriceAndSizeMessage *record, const uint8_t *wire, size_t at) {
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 0 + i] == record->class_key[i]); }
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 4 + i] == record->security_id[i]); }
+  lies_eop(&record->eop, wire, at + 8);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 13 + i] == record->eos[i]); }
+  assert(wire[at + 17] == record->eop_type);
+  assert(wire[at + 18] == record->legal_market);
+}
+
 /* what was read of Expected Opening Price And Size Message is what was written, byte for byte */
 static void equal_expected_opening_price_and_size_message(const ExpectedOpeningPriceAndSizeMessage *read, const ExpectedOpeningPriceAndSizeMessage *written) {
   for (size_t i = 0; i < 4; i++) { assert(read->class_key[i] == written->class_key[i]); }
@@ -734,6 +827,7 @@ static void check_expected_opening_price_and_size_message(void) {
 
   any_expected_opening_price_and_size_message(&sent);
   assert(encode_expected_opening_price_and_size_message(&sent, wire, 0) == 19);
+  lies_expected_opening_price_and_size_message(&sent, wire, 0);
   assert(decode_expected_opening_price_and_size_message(&got, wire, 0) == 19);
   equal_expected_opening_price_and_size_message(&got, &sent);
 
@@ -772,6 +866,12 @@ static size_t decode_net_chg_prev_day(NetChgPrevDay *record, const uint8_t *wire
   return at;
 }
 
+/* every field of Net Chg Prev Day lies on the wire at its own offset */
+static void lies_net_chg_prev_day(const NetChgPrevDay *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->net_chg_prev_day_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->net_chg_prev_day_mantissa[i]); }
+}
+
 /* what was read of Net Chg Prev Day is what was written, byte for byte */
 static void equal_net_chg_prev_day(const NetChgPrevDay *read, const NetChgPrevDay *written) {
   assert(read->net_chg_prev_day_exponent == written->net_chg_prev_day_exponent);
@@ -787,6 +887,7 @@ static void check_net_chg_prev_day(void) {
 
   any_net_chg_prev_day(&sent);
   assert(encode_net_chg_prev_day(&sent, wire, 0) == 5);
+  lies_net_chg_prev_day(&sent, wire, 0);
   assert(decode_net_chg_prev_day(&got, wire, 0) == 5);
   equal_net_chg_prev_day(&got, &sent);
 
@@ -825,6 +926,12 @@ static size_t decode_underlying_px(UnderlyingPx *record, const uint8_t *wire, si
   return at;
 }
 
+/* every field of Underlying Px lies on the wire at its own offset */
+static void lies_underlying_px(const UnderlyingPx *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->underlying_px_exponent);
+  for (size_t i = 0; i < 4; i++) { assert(wire[at + 1 + i] == record->underlying_px_mantissa[i]); }
+}
+
 /* what was read of Underlying Px is what was written, byte for byte */
 static void equal_underlying_px(const UnderlyingPx *read, const UnderlyingPx *written) {
   assert(read->underlying_px_exponent == written->underlying_px_exponent);
@@ -840,6 +947,7 @@ static void check_underlying_px(void) {
 
   any_underlying_px(&sent);
   assert(encode_underlying_px(&sent, wire, 0) == 5);
+  lies_underlying_px(&sent, wire, 0);
   assert(decode_underlying_px(&got, wire, 0) == 5);
   equal_underlying_px(&got, &sent);
 
@@ -875,6 +983,11 @@ static size_t decode_market_data_control_message(MarketDataControlMessage *recor
   return at;
 }
 
+/* every field of Market Data Control Message lies on the wire at its own offset */
+static void lies_market_data_control_message(const MarketDataControlMessage *record, const uint8_t *wire, size_t at) {
+  assert(wire[at + 0] == record->md_control_type);
+}
+
 /* what was read of Market Data Control Message is what was written, byte for byte */
 static void equal_market_data_control_message(const MarketDataControlMessage *read, const MarketDataControlMessage *written) {
   assert(read->md_control_type == written->md_control_type);
@@ -889,6 +1002,7 @@ static void check_market_data_control_message(void) {
 
   any_market_data_control_message(&sent);
   assert(encode_market_data_control_message(&sent, wire, 0) == 1);
+  lies_market_data_control_message(&sent, wire, 0);
   assert(decode_market_data_control_message(&got, wire, 0) == 1);
   equal_market_data_control_message(&got, &sent);
 
